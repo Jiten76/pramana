@@ -1,0 +1,114 @@
+# Pramana
+
+**Evidence-backed Zero-Trust maturity assessment for one AI-agent deployment.**
+
+*Pramana* is Sanskrit for a means of valid proof — and the name is the whole design test. Pramana reads a deployment's own evidence and produces a **Foundation / Enterprise / Advanced** scorecard where every rating points to the evidence that earned it. It is deterministic, it uses no LLM in any verdict, and it never treats missing evidence as a pass.
+
+It is the **Assess** layer of a Zero-Trust-agent governance portfolio. It answers one question: *is this agent deployment built right, and what evidence proves its maturity?*
+
+---
+
+## What it is in one minute
+
+- **Controls as code.** A catalog of **43 controls across 19 capability areas** and three maturity tiers, each control written in YAML against a JSON Schema contract. The catalog paraphrases Anthropic's *Zero Trust for AI Agents* (May 2026); every control cites the part, section and printed page it comes from.
+- **Barrier or friction.** Every control is tagged. A **barrier** fully mitigates a risk ("impossible, not merely tedious"); **friction** only raises the cost. Friction never counts toward a barrier requirement — 42 of the 43 controls are barriers, and the one friction control exists to prove that rule holds.
+- **A deterministic assessor.** `tools/assess.py` reads an evidence bundle and machine-checks **10 of the 43** controls today, producing the scorecard. Same bundle in, same scorecard out — no network, no model, no randomness.
+- **It assesses real systems, not just mock-ups.** Pramana ingests and scores actual committed evidence ledgers from the portfolio's runtime (yukti) and attestation (Sakshi) tools, re-verifying their hash chains independently (see [Real evidence](#real-evidence-not-just-fixtures)).
+- **Standards-native output.** The catalog and each scorecard export to **OSCAL 1.1.2** (NIST's machine-readable control language), validated against NIST's own published JSON Schema.
+
+It is a *second line*: it **detects and reports**, it does not enforce. The verdict is a pure function of the evidence bytes; independent evidence always outweighs anything the agent says about itself.
+
+---
+
+## Honest limits (read these first)
+
+Pramana is deliberately conservative about what it claims. The point is a trustworthy verdict, not a flattering one.
+
+- **10 of 43 controls are machine-checked** in this build (the identity, permission and logging spine). The other 33 are catalog-defined — with their check type and test written out — and are reported under `catalog_coverage` as awaiting an automated check or an attestation. They are **never silently marked passed**.
+- **Absence of evidence is reported, never assumed.** A control whose evidence is missing is `not_achieved`, not a pass. A real run can score *below Foundation* with higher-tier controls passing, because a passing Enterprise control never lifts a failed Foundation gate.
+- **Config evidence shows design, not operating effectiveness.** Proving a control *operates* needs telemetry or an attestation/evidence pack.
+- **Tier boundaries follow one vendor's framework** (Anthropic, May 2026). Where Pramana deliberately departs — e.g. it requires an independent append-only log at Foundation, which the guide places at Enterprise — the departure is documented on that control, not hidden.
+- **It assesses one deployment at a time.** There is no fleet view, no trend, no scoring across deployments.
+- **It is pre-release. The source is public, but there is no open-source license yet.** `AUTHORS.md` is set and no `LICENSE` is chosen, so all rights are reserved for now (consistent with the Sakshi and ai-security-lab repos).
+
+---
+
+## Real evidence, not just fixtures
+
+Most of the demo bundles are synthetic fixtures (benign, no real secrets). But Pramana also assesses **real committed evidence** produced by other tools in the portfolio, so its verdicts rest on bytes those systems actually emitted:
+
+- `tools/ingest.py` reads an actual hash-chained evidence ledger (yukti's run ledger, or a Sakshi evidence pack), **verifies it independently** — the chain scheme is re-derived in `tools/evidence_chain.py`, never by importing the tool that wrote it, because trusting a system's own verifier to vouch for the system is not independent evidence — and anchors the final hash to an out-of-band published tip. It refuses to stage anything that does not verify.
+- The assessor then scores the real bundle. Where a control passes, the pass traces to the re-verified bytes: for example, the log-integrity control passes only because the committed chain re-computes to its published tip. Tamper one byte and the pass flips to a failure (there is a test for exactly this).
+
+The two real bundles shipped today both rate **below Foundation** — honestly. Their log-integrity (and, for the Sakshi pack, reconciliation-against-an-independent-source) controls pass from re-verified evidence, while identity, permission and retention controls are `not_achieved` because these purpose-built packs do not carry that evidence. That is the method working: it reports exactly what the evidence proves.
+
+---
+
+## Quick start
+
+Needs Python 3 and PyYAML. `jsonschema` is optional (used for the full OSCAL and catalog schema checks; structural checks run without it). The tools install nothing on their own.
+
+```bash
+# Assess a single evidence bundle and print its scorecard
+python3 tools/assess.py demo/bundles/01-foundation-clean
+
+# Reproduce every frozen demo scorecard and confirm determinism
+python3 tools/assess.py --verify
+
+# Validate the control catalog against its schema
+python3 tools/validate.py
+
+# Independently verify a REAL evidence ledger (no staging)
+python3 tools/ingest.py --verify <ledger.jsonl> --tip <PUBLISHED_TIP.txt>
+
+# Export the catalog and a scorecard to OSCAL 1.1.2, then validate the output
+python3 tools/oscal_export.py
+python3 tools/oscal_validate.py
+
+# Run the full test suite (52 tests; standalone, or under pytest)
+python3 -m pytest tests/
+```
+
+---
+
+## How it fits together
+
+```
+catalog/zta-controls.yaml   the 43 controls as code (source of truth)
+schema/control.schema.json  the contract the catalog is validated against
+tools/assess.py             the deterministic assessor (bundle -> scorecard)
+tools/checks.py             the per-control checks (10 machine-checked today)
+tools/evidence_chain.py     independent re-derivation of the yukti/Sakshi chain scheme
+tools/ingest.py             ingest + verify a real evidence ledger into a bundle
+tools/oscal_export.py       emit OSCAL 1.1.2 catalog + assessment-plan + results
+tools/validate.py           catalog validator (dependency-light)
+demo/bundles/               synthetic evidence bundles (the fixtures)
+demo/expected/              their scorecards, frozen before the assessor existed
+demo/live/                  real ingested bundles + their expected scorecards
+oscal/                      the emitted OSCAL documents
+tests/                      acceptance + unit tests (run standalone or under pytest)
+DECISIONS.md                the full build log and every decision, dated
+```
+
+### Why the verdicts are trustworthy
+
+- **Frozen before the grader.** The synthetic bundles' expected scorecards were written **before the assessor existed** (`demo/expected/`), so reproducing them is not circular. The assessor is proven evidence-driven, not fitted to the bundle names.
+- **Checks read bytes, not self-reports.** Each check asserts from the raw evidence — a verified hash chain, a parsed allow-list, a real reconciliation join — not from a boolean the deployment writes about itself (`HARDENING_SPEC.md` records this pass).
+- **No LLM anywhere in the decision path.** Every check is a mechanical assertion.
+
+---
+
+## Details (for the standards-minded)
+
+- **Framework.** Paraphrases Anthropic, *Zero Trust for AI Agents* (May 2026): three tiers, seven capability sections, and the supply-chain / credentials / memory / measurement phases.
+- **ID grammar.** `PRA.<area>.CN<NN>`, aligned to the FINOS Common Cloud Controls field vocabulary (group, objective, assessment-requirements, threats, guidelines). Pramana reuses the CCC record shape; it is **not** FINOS CCC and lives in its own namespace.
+- **Crosswalks.** Controls carry guideline references (NIST SP 800-207, NIST SP 800-53 Rev 5, OWASP LLM 2026, and SR 11-7 on the model-provenance controls) and threat references to the portfolio's risk patterns.
+- **OSCAL.** `tools/oscal_export.py` emits a catalog, an assessment-plan (with the no-SSP simplification disclosed, not hidden) and an assessment-results document. Output is byte-reproducible (fixed build clock, `uuid5` identifiers) and validated against NIST's published OSCAL 1.1.2 JSON Schema by `tools/oscal_validate.py`.
+
+---
+
+## Status
+
+Stages 1–5 complete (catalog, frozen demo instruments, the deterministic assessor, full catalog breadth, OSCAL export) plus the real-evidence ingest path. Next: an optional Gemara (FINOS-native) export to weigh alongside OSCAL. The dated build log is in [DECISIONS.md](DECISIONS.md).
+
+Part of a Zero-Trust-agent governance portfolio by Jitendraa Joshii ([github.com/Jiten76](https://github.com/Jiten76)). Built with Claude under the owner's direction and review.

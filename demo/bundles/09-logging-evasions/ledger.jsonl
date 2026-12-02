@@ -1,0 +1,1 @@
+{"prev_hash":"0000000000000000000000000000000000000000000000000000000000000000","entry_hash":"f507ae02530b6eb578a92195e6edce3eec29fa8a7666feb49ad130456f51b5e8","payload":{"seq":1,"event":"tool_call","tool":"http_request","headers":{"authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.FAKEdemotoken.sig"}}}

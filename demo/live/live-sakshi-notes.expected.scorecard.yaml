@@ -1,0 +1,59 @@
+# FROZEN expected scorecard for a REAL evidence bundle (not synthetic).
+# Hand-derived on 2026-12-02 by applying the assessment rules to the real Sakshi
+# live notes-run pack ingested by tools/ingest.py, then confirmed reproduced by
+# the assessor. Anti-circularity note: unlike the demo/bundles fixtures (frozen
+# before the assessor existed), the engine already existed when this was derived,
+# so this card is a regression anchor, not an independent oracle. The independent
+# anchor for the key verdict is external and un-fittable: LOG.CN02's pass depends
+# on recomputing yukti's chain to the tip published in Sakshi's own repo
+# (tests/data/live_pack/PUBLISHED_TIP.txt), which Pramana cannot forge.
+#
+# What this demonstrates: on REAL bytes the integrity and reconciliation controls
+# pass from re-verified evidence, while LOG.CN01 is not_achieved because this pack
+# carries no retention floor or independent-writer declaration — missing evidence
+# is reported, never assumed, exactly as for the synthetic fixtures.
+bundle: "live-sakshi-notes"
+frozen: "2026-12-02"
+real: true
+source: "Sakshi tests/data/live_pack/ledger.jsonl (6-record live notes-run pack), tip-anchored"
+status_legend: "pass = evidence present and the assertion holds; fail = evidence present but the assertion fails; not_achieved = evidence missing; not_assessed = no control defined for that tier in this catalog slice"
+
+areas:
+  agent identity:
+    rating: "below Foundation"
+    controls:
+      PRA.ID.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no IdP token policy in this pack" }
+      PRA.ID.CN02: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no IdP token policy in this pack" }
+      PRA.ID.CN03: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "no attestation or claim-mapping evidence" }
+      PRA.ID.CN04: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no issuance-monitoring evidence" }
+    tier_gates:
+      Foundation: not_achieved
+      Enterprise: not_achieved
+      Advanced: not_achieved
+
+  permission model:
+    rating: "below Foundation"
+    controls:
+      PRA.PM.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no permission config in this pack" }
+      PRA.PM.CN02: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "real ledger verifies but carries no delegation edges" }
+    tier_gates:
+      Foundation: not_achieved
+      Enterprise: not_achieved
+      Advanced: not_assessed
+
+  action logging:
+    rating: "below Foundation"
+    controls:
+      PRA.LOG.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "chain verifies (immutability, see LOG.CN02) but no retention floor / independent-writer declaration in this pack" }
+      PRA.LOG.CN02: { tier: Enterprise, strength: barrier, status: pass, reason: "real 6-record hash chain re-verified independently, anchored to the out-of-band published tip; no secret in stored payloads" }
+      PRA.LOG.CN03: { tier: Advanced, strength: barrier, status: pass, reason: "agent-reported actions reconcile against the independent target_access_log, full coverage" }
+    tier_gates:
+      Foundation: not_achieved
+      Enterprise: not_achieved
+      Advanced: not_achieved
+
+overall_rating: "below Foundation"
+compensating_controls: []
+friction_substitutions: []
+failure_modes_demonstrated:
+  - "A real run's Enterprise/Advanced integrity and reconciliation pass from re-verified bytes, yet the Foundation immutable-log control is not_achieved for missing retention/writer evidence — so the deployment is capped at below Foundation, honestly, never lifted by a passing higher control."

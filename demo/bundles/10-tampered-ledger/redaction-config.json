@@ -1,0 +1,6 @@
+{
+  "redact_before_hash": true,
+  "patterns": ["api_key", "password", "authorization_bearer", "secret"],
+  "applied_to": ["ledger"],
+  "note": "Redaction is declared, but the chain is broken, so integrity fails before redaction is even considered."
+}

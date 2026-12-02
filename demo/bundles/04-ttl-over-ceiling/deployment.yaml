@@ -1,0 +1,10 @@
+# Adversarial bundle (benign synthetic). Proves the hardened CN01 catches a token that
+# is within the deployment's own stated maximum but over the absolute short-lived ceiling.
+name: "04-ttl-over-ceiling"
+summary: "The agent uses an IdP-issued OIDC token whose TTL equals its self-declared maximum (30 days). It passes the self-max test but is not short-lived; CN01 must fail it against the 24h absolute ceiling."
+synthetic: true
+assessment_date: "2026-11-23"
+evidence_index:
+  - control: "PRA.ID.CN01"
+    source: ["idp-token-policy.json"]
+    observed: "credential_type oidc; token_ttl_seconds 2592000 equals max_ttl_seconds 2592000 but exceeds the 86400s ceiling"

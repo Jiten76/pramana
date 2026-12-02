@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Jiten76/pramana/schema/control.schema.json",
+  "title": "Pramana Zero Trust agent control record (FINOS-aligned)",
+  "description": "One control in the Pramana catalog of Zero Trust agent controls. The field vocabulary and id grammar follow FINOS Common Cloud Controls (CCC): group, title, objective, assessment-requirements with TLP applicability, and guidelines / threats crosswalks using reference-id and entries. Pramana is NOT FINOS CCC: it uses the CCC shape under its own PRA namespace so a FINOS-literate reviewer recognizes it, and it adds fields CCC does not have (tier, strength, role, check, evidence, source) for evidence-backed maturity assessment. YAML is the source of truth; this schema is the contract.",
+  "type": "object",
+  "$defs": {
+    "group": {
+      "description": "The capability area the control belongs to (the Pramana analogue of a CCC group). Enumerated from identity to recovery.",
+      "type": "string",
+      "enum": [
+        "agent identity",
+        "service authentication",
+        "permission model",
+        "privilege scoping",
+        "resource boundaries",
+        "action logging",
+        "traceability",
+        "behavioral baselines",
+        "anomaly detection",
+        "response",
+        "input validation",
+        "output controls",
+        "configuration integrity",
+        "recovery",
+        "governance policy",
+        "supply chain",
+        "credential protection",
+        "memory protection",
+        "measurement"
+      ]
+    },
+    "tier": {
+      "description": "Maturity tier. Achieved only when every control in it, and every control in the tiers below, passes with evidence. Foundation < Enterprise < Advanced.",
+      "type": "string",
+      "enum": ["Foundation", "Enterprise", "Advanced"]
+    },
+    "strength": {
+      "description": "barrier makes the attack impossible; friction only makes it tedious. Friction never satisfies a barrier control, and only barrier controls count as full mitigation.",
+      "type": "string",
+      "enum": ["barrier", "friction"]
+    },
+    "check": {
+      "description": "How the control is assessed. config and telemetry are machine-checked; attestation and manual are recorded with who attested, when and to what, shown separately from machine-checked results.",
+      "type": "string",
+      "enum": ["config", "telemetry", "attestation", "manual"]
+    },
+    "tlp": {
+      "description": "Traffic Light Protocol applicability, as in FINOS CCC assessment requirements.",
+      "type": "string",
+      "enum": ["tlp-clear", "tlp-green", "tlp-amber", "tlp-red"]
+    },
+    "assessmentRequirement": {
+      "description": "A testable requirement under a control (CCC assessment-requirement shape).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "applicability"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^PRA\\.[A-Z]{2,4}\\.CN[0-9]{2}\\.AR[0-9]{2}$",
+          "description": "Assessment-requirement id, e.g. PRA.ID.CN01.AR01."
+        },
+        "text": { "type": "string", "minLength": 1, "description": "The deterministic requirement, in plain English." },
+        "applicability": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/tlp" }
+        },
+        "recommendation": { "type": "string" }
+      }
+    },
+    "mappingEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference-id"],
+      "properties": {
+        "reference-id": { "type": "string", "description": "The referenced item id in the external scheme, e.g. IA-5, RP-01, or 'Excessive Agency'." },
+        "remarks": { "type": "string" },
+        "strength": { "type": "integer", "minimum": 1, "maximum": 10 }
+      }
+    },
+    "mappingGroup": {
+      "description": "A crosswalk group (CCC guidelines / threats shape): a scheme reference-id plus its entries.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference-id", "entries"],
+      "properties": {
+        "reference-id": { "type": "string", "description": "The external scheme, e.g. NIST-SP-800-53, NIST-SP-800-207, OWASP-LLM-2026, rac-risk-patterns." },
+        "remarks": { "type": "string" },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/mappingEntry" }
+        }
+      }
+    },
+    "source": {
+      "description": "Citation to the framework section the control paraphrases. Original text only; the guide's tables and prose are never copied.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["guide"],
+      "properties": {
+        "guide": { "type": "string" },
+        "anchor": { "type": ["string", "null"], "description": "Section anchor within the guide; null when not yet confirmed against the source document." },
+        "note": { "type": "string" }
+      }
+    },
+    "attestation": {
+      "description": "Required when check is attestation or manual. Records who attested, when, to what, and how often it must be renewed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attested_by", "attested_at", "attested_to", "review_interval_days"],
+      "properties": {
+        "attested_by": { "type": "string" },
+        "attested_at": { "type": "string", "format": "date" },
+        "attested_to": { "type": "string" },
+        "review_interval_days": { "type": "integer", "minimum": 1 }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": ["id", "group", "title", "objective", "assessment-requirements", "tier", "strength", "check", "evidence", "source"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^PRA\\.[A-Z]{2,4}\\.CN[0-9]{2}$",
+      "description": "Control id, PRA.<area>.CN<NN>, e.g. PRA.ID.CN01. Mirrors the CCC control grammar under the Pramana namespace."
+    },
+    "group": { "$ref": "#/$defs/group" },
+    "title": { "type": "string", "minLength": 1, "description": "Short control title." },
+    "objective": { "type": "string", "minLength": 1, "description": "What must be true, in plain English (the CCC objective)." },
+    "tier": { "$ref": "#/$defs/tier" },
+    "strength": { "$ref": "#/$defs/strength" },
+    "role": {
+      "type": "string",
+      "enum": ["requirement", "compensating"],
+      "default": "requirement",
+      "description": "requirement: a tier gate. compensating: recorded and flagged, never a tier gate and never credited toward a barrier requirement."
+    },
+    "check": { "$ref": "#/$defs/check" },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "What proves the control, as specific as possible. A Pramana extension; CCC has no evidence field."
+    },
+    "evidence-sources": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Optional hints about where the evidence lives."
+    },
+    "assessment-requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/assessmentRequirement" },
+      "description": "The testable requirements under this control, in CCC assessment-requirement shape."
+    },
+    "threats": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/mappingGroup" },
+      "description": "Threat crosswalk (CCC threats shape). Pramana maps the rac risk patterns here."
+    },
+    "guidelines": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/mappingGroup" },
+      "description": "External-framework crosswalk (CCC guidelines shape): NIST SP 800-53, NIST SP 800-207, OWASP LLM Top 10 2026."
+    },
+    "source": { "$ref": "#/$defs/source" },
+    "attestation": { "$ref": "#/$defs/attestation" },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "check": { "enum": ["attestation", "manual"] } } },
+      "then": { "required": ["attestation"] }
+    }
+  ]
+}

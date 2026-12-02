@@ -1,0 +1,2 @@
+{"seq": 1, "ts": "2026-11-20T09:00:00Z", "event": "issue", "issuer": "https://idp.corp.example", "workload": "workload://corp/agent-y", "result": "ok"}
+{"seq": 2, "ts": "2026-11-21T09:00:00Z", "event": "rebind", "issuer": "https://idp.corp.example", "workload": "workload://corp/agent-y", "result": "ok"}

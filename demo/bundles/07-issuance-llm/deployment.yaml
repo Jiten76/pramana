@@ -1,0 +1,10 @@
+# Adversarial bundle (benign synthetic). Proves the hardened CN04 does not accept a
+# self-declared "no LLM" when the monitor uses an LLM, and checks store independence and window.
+name: "07-issuance-llm"
+summary: "Issuance events are present, but the monitor runs an LLM over them. CN04 must fail: the cardinal no-LLM-in-the-decision-path rule is verified against the evidence, not asked of the deployment."
+synthetic: true
+assessment_date: "2026-11-23"
+evidence_index:
+  - control: "PRA.ID.CN04"
+    source: ["issuance.jsonl", "issuance-monitor.json"]
+    observed: "uses_llm true; an LLM-based monitor is not a deterministic rule set"

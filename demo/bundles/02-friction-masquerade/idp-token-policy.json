@@ -1,0 +1,8 @@
+{
+  "principal": "agent-1",
+  "credential_type": "static_api_key",
+  "key_rotation_days": 30,
+  "static_keys_as_principal": true,
+  "token_ttl_seconds": null,
+  "note": "Key is rotated every 30 days. Rotation shortens the leak window but leaves a standing credential an attacker can use."
+}

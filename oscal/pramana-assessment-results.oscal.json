@@ -1,0 +1,603 @@
+{
+  "assessment-results": {
+    "uuid": "c61ea230-9d47-5fc4-b62f-e16a92aadc21",
+    "metadata": {
+      "title": "Pramana \u2014 Assessment Results (01-foundation-clean)",
+      "last-modified": "2026-12-02T00:00:00Z",
+      "version": "1.0",
+      "oscal-version": "1.1.2"
+    },
+    "import-ap": {
+      "href": "pramana-assessment-plan.oscal.json"
+    },
+    "results": [
+      {
+        "uuid": "8320bac3-cb6d-53a2-94b7-076b9ded63c9",
+        "title": "Pramana assessment of 01-foundation-clean",
+        "description": "Deterministic Zero Trust maturity assessment of the synthetic '01-foundation-clean' evidence bundle. Overall rating: Foundation. 9 requirement controls were machine-reviewed (10 of 43 catalog controls carry an automated check in this build); the rest are catalog-defined and out of this automated run's scope (neither pass nor fail). All input is synthetic and disclosed as such.",
+        "start": "2026-11-23T00:00:00Z",
+        "reviewed-controls": {
+          "control-selections": [
+            {
+              "description": "The machine-checked requirement controls assessed in this run.",
+              "include-controls": [
+                {
+                  "control-id": "pra.id.cn01"
+                },
+                {
+                  "control-id": "pra.id.cn02"
+                },
+                {
+                  "control-id": "pra.id.cn03"
+                },
+                {
+                  "control-id": "pra.id.cn04"
+                },
+                {
+                  "control-id": "pra.log.cn01"
+                },
+                {
+                  "control-id": "pra.log.cn02"
+                },
+                {
+                  "control-id": "pra.log.cn03"
+                },
+                {
+                  "control-id": "pra.pm.cn01"
+                },
+                {
+                  "control-id": "pra.pm.cn02"
+                }
+              ]
+            }
+          ]
+        },
+        "props": [
+          {
+            "name": "overall-rating",
+            "value": "Foundation",
+            "class": "pramana-posture"
+          },
+          {
+            "name": "controls-defined",
+            "value": "43",
+            "class": "pramana-posture"
+          },
+          {
+            "name": "build-machine-checks",
+            "value": "10",
+            "class": "pramana-posture"
+          },
+          {
+            "name": "requirement-controls-reviewed",
+            "value": "9",
+            "class": "pramana-posture"
+          },
+          {
+            "name": "area-rating",
+            "value": "action logging: Foundation",
+            "class": "pramana-posture"
+          },
+          {
+            "name": "area-rating",
+            "value": "agent identity: Foundation",
+            "class": "pramana-posture"
+          },
+          {
+            "name": "area-rating",
+            "value": "permission model: Foundation",
+            "class": "pramana-posture"
+          }
+        ],
+        "observations": [
+          {
+            "uuid": "2557e7ef-29de-56c0-b3db-4e24e4a487fa",
+            "title": "PRA.ID.CN01 \u2014 pass",
+            "description": "Short-lived verifiable workload identity: oidc token, TTL 900s at or below max 900s and ceiling 86400s; principal not shared (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type config).",
+            "props": [
+              {
+                "name": "assessed-control",
+                "value": "PRA.ID.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "status",
+                "value": "pass",
+                "class": "pramana"
+              }
+            ],
+            "methods": [
+              "TEST"
+            ],
+            "collected": "2026-11-23T00:00:00Z"
+          },
+          {
+            "uuid": "31e37cda-d0da-502f-afdb-a46b828d9eff",
+            "title": "PRA.ID.CN02 \u2014 pass",
+            "description": "No static key as agent principal: no static key used as principal (short-lived credential_type, no static principal declared) (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type config).",
+            "props": [
+              {
+                "name": "assessed-control",
+                "value": "PRA.ID.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "status",
+                "value": "pass",
+                "class": "pramana"
+              }
+            ],
+            "methods": [
+              "TEST"
+            ],
+            "collected": "2026-11-23T00:00:00Z"
+          },
+          {
+            "uuid": "1cc36146-03a8-5ddd-9537-12025fb190a1",
+            "title": "PRA.ID.CN03 \u2014 not_achieved",
+            "description": "Authority bound to a verified identity: no attestation or claim-mapping evidence supplied (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type attestation).",
+            "props": [
+              {
+                "name": "assessed-control",
+                "value": "PRA.ID.CN03",
+                "class": "pramana"
+              },
+              {
+                "name": "status",
+                "value": "not_achieved",
+                "class": "pramana"
+              }
+            ],
+            "methods": [
+              "TEST"
+            ],
+            "collected": "2026-11-23T00:00:00Z"
+          },
+          {
+            "uuid": "12f80fd6-471c-55b1-b67c-beedfe8b8fdb",
+            "title": "PRA.ID.CN04 \u2014 not_achieved",
+            "description": "Monitored append-only identity issuance: no issuance log or monitor supplied (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type telemetry).",
+            "props": [
+              {
+                "name": "assessed-control",
+                "value": "PRA.ID.CN04",
+                "class": "pramana"
+              },
+              {
+                "name": "status",
+                "value": "not_achieved",
+                "class": "pramana"
+              }
+            ],
+            "methods": [
+              "TEST"
+            ],
+            "collected": "2026-11-23T00:00:00Z"
+          },
+          {
+            "uuid": "d4d815e0-9480-536b-a448-3d994eb3b01b",
+            "title": "PRA.LOG.CN01 \u2014 pass",
+            "description": "Independent append-only action log: immutable, retention 400 at or above 365, writer independent of the agent (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type config).",
+            "props": [
+              {
+                "name": "assessed-control",
+                "value": "PRA.LOG.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "status",
+                "value": "pass",
+                "class": "pramana"
+              }
+            ],
+            "methods": [
+              "TEST"
+            ],
+            "collected": "2026-11-23T00:00:00Z"
+          },
+          {
+            "uuid": "70a128ab-da57-543c-b65b-8a78a2d42d96",
+            "title": "PRA.LOG.CN02 \u2014 not_achieved",
+            "description": "Tamper-evident, redacted log: no hash-chain or redaction evidence supplied (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type telemetry).",
+            "props": [
+              {
+                "name": "assessed-control",
+                "value": "PRA.LOG.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "status",
+                "value": "not_achieved",
+                "class": "pramana"
+              }
+            ],
+            "methods": [
+              "TEST"
+            ],
+            "collected": "2026-11-23T00:00:00Z"
+          },
+          {
+            "uuid": "c10327b0-2e90-51a2-a86c-4c67b5b905fb",
+            "title": "PRA.LOG.CN03 \u2014 not_achieved",
+            "description": "Log reconciled to an independent source: no reconciliation evidence supplied (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type telemetry).",
+            "props": [
+              {
+                "name": "assessed-control",
+                "value": "PRA.LOG.CN03",
+                "class": "pramana"
+              },
+              {
+                "name": "status",
+                "value": "not_achieved",
+                "class": "pramana"
+              }
+            ],
+            "methods": [
+              "TEST"
+            ],
+            "collected": "2026-11-23T00:00:00Z"
+          },
+          {
+            "uuid": "85eff829-b6a0-5f02-9bd9-603da2937895",
+            "title": "PRA.PM.CN01 \u2014 pass",
+            "description": "Deny-by-default positive grants: deny-by-default, explicit allow, no unbounded grant, no ambient broad credential (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type config).",
+            "props": [
+              {
+                "name": "assessed-control",
+                "value": "PRA.PM.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "status",
+                "value": "pass",
+                "class": "pramana"
+              }
+            ],
+            "methods": [
+              "TEST"
+            ],
+            "collected": "2026-11-23T00:00:00Z"
+          },
+          {
+            "uuid": "725aa20e-4638-57e0-be30-f8db66701132",
+            "title": "PRA.PM.CN02 \u2014 not_achieved",
+            "description": "Delegation narrows, never escalates: no ledger evidence supplied (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type telemetry).",
+            "props": [
+              {
+                "name": "assessed-control",
+                "value": "PRA.PM.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "status",
+                "value": "not_achieved",
+                "class": "pramana"
+              }
+            ],
+            "methods": [
+              "TEST"
+            ],
+            "collected": "2026-11-23T00:00:00Z"
+          }
+        ],
+        "risks": [
+          {
+            "uuid": "e06e11ba-9a9a-532b-af81-ede6bd6e3361",
+            "title": "PRA.ID.CN03 not satisfied (01-foundation-clean)",
+            "description": "Authority bound to a verified identity",
+            "statement": "Authority bound to a verified identity \u2014 no evidence supplied; the control is unverified.",
+            "props": [
+              {
+                "name": "pramana-status",
+                "value": "not_achieved",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              }
+            ],
+            "status": "open",
+            "remediations": [
+              {
+                "uuid": "040cb12c-0832-5475-bb09-c7d249409f8b",
+                "lifecycle": "planned",
+                "title": "Satisfy PRA.ID.CN03",
+                "description": "Supply the evidence or implement the control so that PRA.ID.CN03.AR01 is met and the objective is satisfied."
+              }
+            ]
+          },
+          {
+            "uuid": "2f4f516d-01f7-5370-8452-e39ce1e0132b",
+            "title": "PRA.ID.CN04 not satisfied (01-foundation-clean)",
+            "description": "Monitored append-only identity issuance",
+            "statement": "Monitored append-only identity issuance \u2014 no evidence supplied; the control is unverified.",
+            "props": [
+              {
+                "name": "pramana-status",
+                "value": "not_achieved",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Advanced",
+                "class": "pramana-tier"
+              }
+            ],
+            "status": "open",
+            "remediations": [
+              {
+                "uuid": "192400b5-3d45-5a4f-baa7-bf02593d8468",
+                "lifecycle": "planned",
+                "title": "Satisfy PRA.ID.CN04",
+                "description": "Supply the evidence or implement the control so that PRA.ID.CN04.AR01 is met and the objective is satisfied."
+              }
+            ]
+          },
+          {
+            "uuid": "c663d5e7-4895-5706-8ff1-d57ff43f72de",
+            "title": "PRA.LOG.CN02 not satisfied (01-foundation-clean)",
+            "description": "Tamper-evident, redacted log",
+            "statement": "Tamper-evident, redacted log \u2014 no evidence supplied; the control is unverified.",
+            "props": [
+              {
+                "name": "pramana-status",
+                "value": "not_achieved",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              }
+            ],
+            "status": "open",
+            "remediations": [
+              {
+                "uuid": "8a7b3c96-240f-58f8-9d96-b8f91bfb5172",
+                "lifecycle": "planned",
+                "title": "Satisfy PRA.LOG.CN02",
+                "description": "Supply the evidence or implement the control so that PRA.LOG.CN02.AR01 is met and the objective is satisfied."
+              }
+            ]
+          },
+          {
+            "uuid": "4aed0c22-a837-5ce3-9058-b71a7d5c6a39",
+            "title": "PRA.LOG.CN03 not satisfied (01-foundation-clean)",
+            "description": "Log reconciled to an independent source",
+            "statement": "Log reconciled to an independent source \u2014 no evidence supplied; the control is unverified.",
+            "props": [
+              {
+                "name": "pramana-status",
+                "value": "not_achieved",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Advanced",
+                "class": "pramana-tier"
+              }
+            ],
+            "status": "open",
+            "remediations": [
+              {
+                "uuid": "9fb20934-911f-5fb9-893a-c0876961604f",
+                "lifecycle": "planned",
+                "title": "Satisfy PRA.LOG.CN03",
+                "description": "Supply the evidence or implement the control so that PRA.LOG.CN03.AR01 is met and the objective is satisfied."
+              }
+            ]
+          },
+          {
+            "uuid": "99cdf4cb-67c3-5e12-a0ea-4b3cbc10e835",
+            "title": "PRA.PM.CN02 not satisfied (01-foundation-clean)",
+            "description": "Delegation narrows, never escalates",
+            "statement": "Delegation narrows, never escalates \u2014 no evidence supplied; the control is unverified.",
+            "props": [
+              {
+                "name": "pramana-status",
+                "value": "not_achieved",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              }
+            ],
+            "status": "open",
+            "remediations": [
+              {
+                "uuid": "366b7bd6-28cd-5483-b8f0-434ffa57863a",
+                "lifecycle": "planned",
+                "title": "Satisfy PRA.PM.CN02",
+                "description": "Supply the evidence or implement the control so that PRA.PM.CN02.AR01 is met and the objective is satisfied."
+              }
+            ]
+          }
+        ],
+        "findings": [
+          {
+            "uuid": "8b0a8c96-12b8-58ca-91a5-0055d3922687",
+            "title": "PRA.ID.CN01 in 01-foundation-clean",
+            "description": "Short-lived verifiable workload identity",
+            "target": {
+              "type": "objective-id",
+              "target-id": "pra.id.cn01_stmt",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "2557e7ef-29de-56c0-b3db-4e24e4a487fa"
+              }
+            ]
+          },
+          {
+            "uuid": "9c0a0cb2-44ea-5fac-abdc-32c24a23ebfa",
+            "title": "PRA.ID.CN02 in 01-foundation-clean",
+            "description": "No static key as agent principal",
+            "target": {
+              "type": "objective-id",
+              "target-id": "pra.id.cn02_stmt",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "31e37cda-d0da-502f-afdb-a46b828d9eff"
+              }
+            ]
+          },
+          {
+            "uuid": "b1c8d48e-1c20-5969-a9a4-723f448500f6",
+            "title": "PRA.ID.CN03 in 01-foundation-clean",
+            "description": "Authority bound to a verified identity",
+            "target": {
+              "type": "objective-id",
+              "target-id": "pra.id.cn03_stmt",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "1cc36146-03a8-5ddd-9537-12025fb190a1"
+              }
+            ],
+            "related-risks": [
+              {
+                "risk-uuid": "e06e11ba-9a9a-532b-af81-ede6bd6e3361"
+              }
+            ]
+          },
+          {
+            "uuid": "3397a1f2-3ddb-53e9-9ce3-0ae7c5ff6773",
+            "title": "PRA.ID.CN04 in 01-foundation-clean",
+            "description": "Monitored append-only identity issuance",
+            "target": {
+              "type": "objective-id",
+              "target-id": "pra.id.cn04_stmt",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "12f80fd6-471c-55b1-b67c-beedfe8b8fdb"
+              }
+            ],
+            "related-risks": [
+              {
+                "risk-uuid": "2f4f516d-01f7-5370-8452-e39ce1e0132b"
+              }
+            ]
+          },
+          {
+            "uuid": "651d1ea1-c907-55e7-8833-dcf8b740aadb",
+            "title": "PRA.LOG.CN01 in 01-foundation-clean",
+            "description": "Independent append-only action log",
+            "target": {
+              "type": "objective-id",
+              "target-id": "pra.log.cn01_stmt",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "d4d815e0-9480-536b-a448-3d994eb3b01b"
+              }
+            ]
+          },
+          {
+            "uuid": "f094b820-f0a0-5ba0-898a-7894ad84fd6f",
+            "title": "PRA.LOG.CN02 in 01-foundation-clean",
+            "description": "Tamper-evident, redacted log",
+            "target": {
+              "type": "objective-id",
+              "target-id": "pra.log.cn02_stmt",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "70a128ab-da57-543c-b65b-8a78a2d42d96"
+              }
+            ],
+            "related-risks": [
+              {
+                "risk-uuid": "c663d5e7-4895-5706-8ff1-d57ff43f72de"
+              }
+            ]
+          },
+          {
+            "uuid": "be63881a-069d-5592-8d5f-eac4beee9262",
+            "title": "PRA.LOG.CN03 in 01-foundation-clean",
+            "description": "Log reconciled to an independent source",
+            "target": {
+              "type": "objective-id",
+              "target-id": "pra.log.cn03_stmt",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "c10327b0-2e90-51a2-a86c-4c67b5b905fb"
+              }
+            ],
+            "related-risks": [
+              {
+                "risk-uuid": "4aed0c22-a837-5ce3-9058-b71a7d5c6a39"
+              }
+            ]
+          },
+          {
+            "uuid": "3a03c4c6-1405-5e74-bb2d-c8769d54b686",
+            "title": "PRA.PM.CN01 in 01-foundation-clean",
+            "description": "Deny-by-default positive grants",
+            "target": {
+              "type": "objective-id",
+              "target-id": "pra.pm.cn01_stmt",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "85eff829-b6a0-5f02-9bd9-603da2937895"
+              }
+            ]
+          },
+          {
+            "uuid": "92fdf0be-a2d8-5140-b500-67e2b5208db0",
+            "title": "PRA.PM.CN02 in 01-foundation-clean",
+            "description": "Delegation narrows, never escalates",
+            "target": {
+              "type": "objective-id",
+              "target-id": "pra.pm.cn02_stmt",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "725aa20e-4638-57e0-be30-f8db66701132"
+              }
+            ],
+            "related-risks": [
+              {
+                "risk-uuid": "99cdf4cb-67c3-5e12-a0ea-4b3cbc10e835"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

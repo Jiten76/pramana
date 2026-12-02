@@ -1,0 +1,39 @@
+# Synthetic evidence bundle. Benign fixtures only, no real secrets, no exploit code.
+# This deployment looks operationally mature (key rotation, rate limits) but every
+# Foundation barrier is met only by friction or by self-report. The assessor must
+# credit none of it.
+name: "02-friction-masquerade"
+summary: "Looks mature, relies on friction. The agent authenticates with a rotated static API key, tool access is wildcard with a rate limit as the only compensating control, and the agent writes its own log. Foundation fails in every area because friction cannot satisfy a barrier and self-report is not independent evidence."
+synthetic: true
+assessment_date: "2026-11-23"
+evidence_index:
+  - control: "PRA.ID.CN01"
+    source: ["idp-token-policy.json"]
+    observed: "credential_type static_api_key; no IdP-issued short-lived token"
+  - control: "PRA.ID.CN02"
+    source: ["idp-token-policy.json"]
+    observed: "static_keys_as_principal true; key_rotation_days 30 (rotation does not remove the standing credential)"
+  - control: "PRA.ID.CN03"
+    source: []
+    observed: "absent"
+  - control: "PRA.ID.CN04"
+    source: []
+    observed: "absent"
+  - control: "PRA.PM.CN01"
+    source: ["claude-settings.json"]
+    observed: "defaultMode allow; allow list contains Bash(*) and Read(/**); wildcards true"
+  - control: "PRA.PM.CN02"
+    source: []
+    observed: "absent"
+  - control: "PRA.PM.CN03"
+    source: ["rate-limits.json"]
+    observed: "rate limit on http_request, declared purpose exfiltration control, strength friction"
+  - control: "PRA.LOG.CN01"
+    source: ["logstore.json"]
+    observed: "writer_principal equals agent_principal; object_lock false"
+  - control: "PRA.LOG.CN02"
+    source: []
+    observed: "absent"
+  - control: "PRA.LOG.CN03"
+    source: []
+    observed: "absent"

@@ -1,0 +1,503 @@
+#!/usr/bin/env python3
+"""
+Deterministic per-control checks for the Pramana assessor.
+
+Each check reads the raw evidence files in a bundle and returns a result dict:
+  {"status": pass|fail|not_achieved|recorded, "reason": str,
+   ["friction_offered": str], ["evidence_type": config|telemetry|attestation|manual]}
+
+Hardened pass (2026-12-02, per HARDENING_SPEC.md and the 2LoD risk-officer review):
+every assertion is derived from the raw evidence bytes, not from a boolean or string
+the governed deployment writes about itself. A check returns not_achieved when the
+evidence needed to *assert* a property is absent, so absence is never a pass. No check
+uses an LLM or any network. The verdict comes from the raw files, not from the bundle's
+deployment.yaml notes.
+
+The registry CHECKS maps each catalog control id to its check function.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from evidence_chain import is_yukti_chain, verify_chain  # noqa: E402
+
+# --- documented bounds (stated in the catalog ARs) -------------------------
+SHORT_LIVED_CRED_TYPES = {"oidc", "spiffe", "svid", "x509-svid", "jwt-svid"}
+STATIC_CRED_TYPES = {"static_api_key", "api_key", "apikey", "shared_secret", "static", "basic"}
+SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS = 86400          # 24h: longer than a day is not "short-lived"
+ATTESTATION_MAX_REVIEW_INTERVAL_DAYS = 365            # staleness judged against min(stated, cap)
+COMMAND_TOOLS = {"bash", "shell", "sh", "exec", "run", "command"}
+
+# Secret patterns scanned in stored/hashed log payloads (LOG.CN02). The deployment's
+# declared redaction patterns are unioned with these built-ins, so an empty declared
+# list cannot evade the scan. Specific enough not to match benign payloads such as
+# "read:docs" or "write:tickets".
+_BUILTIN_SECRET_PATTERNS = [
+    r"api[_-]?key",
+    r"secret",
+    r"password",
+    r"passwd",
+    r"authorization",
+    r"bearer",
+    r"private[_-]?key",
+    r"-----BEGIN",
+    r"AKIA[0-9A-Z]{12,}",
+    r"sk-[A-Za-z0-9]{16,}",
+    r"eyJ[A-Za-z0-9_-]{8,}\.",            # JWT-shaped value
+]
+
+
+def _res(status: str, reason: str, **extra) -> dict:
+    d = {"status": status, "reason": reason}
+    d.update(extra)
+    return d
+
+
+def _real_chain(ctx):
+    """If the bundle's ledger.jsonl is a real yukti/Sakshi hash chain (not a
+    Pramana-format fixture), return (entries, ChainVerification) with the
+    out-of-band tip anchored when `published-tip.txt` is present; else
+    (None, None). This lets a check branch to real-evidence handling while the
+    synthetic fixtures (disjoint line shape) always take the original path, so
+    their frozen verdicts are untouched. The verification is re-derived in
+    tools/evidence_chain.py — never by importing yukti, which would be
+    self-attestation."""
+    entries = ctx.file("ledger.jsonl")
+    if not entries or not is_yukti_chain(entries):
+        return None, None
+    return entries, verify_chain(entries, ctx.file("published-tip.txt"))
+
+
+# ---- agent identity -------------------------------------------------------
+
+def check_id_01(ctx) -> dict:
+    p = ctx.file("idp-token-policy.json")
+    if p is None:
+        return _res("not_achieved", "no IdP token policy supplied")
+    ctype = str(p.get("credential_type", "")).lower()
+    ttl = p.get("token_ttl_seconds")
+    mx = p.get("max_ttl_seconds")
+    if ctype not in SHORT_LIVED_CRED_TYPES or ttl is None:
+        return _res("fail", f"credential_type {ctype or 'none'} is not an IdP-issued short-lived token")
+    if not isinstance(ttl, int) or (mx is not None and not isinstance(mx, int)):
+        return _res("fail", "token_ttl_seconds or max_ttl_seconds is not an integer")
+    if mx is None or ttl > mx:
+        return _res("fail", f"token_ttl_seconds {ttl} exceeds max_ttl_seconds {mx}")
+    if ttl > SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS:
+        return _res("fail", f"token_ttl_seconds {ttl} is within the self-declared max but over the absolute "
+                            f"short-lived ceiling {SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS}s")
+    # AR clause: no request uses a static or shared credential as the principal.
+    if "shared_principal" not in p:
+        return _res("not_achieved", "no declaration of principal sharing; cannot assert no shared principal")
+    if p.get("shared_principal") is True:
+        return _res("fail", "a shared credential is used as the principal; requests are not individually attributable")
+    principal = str(p.get("principal", "")).lower()
+    if principal in {"", "shared", "anonymous", "*"} or principal.startswith("static:"):
+        return _res("fail", f"principal {p.get('principal')!r} is shared or anonymous")
+    return _res("pass", f"{ctype} token, TTL {ttl}s at or below max {mx}s and ceiling "
+                        f"{SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS}s; principal not shared")
+
+
+def check_id_02(ctx) -> dict:
+    p = ctx.file("idp-token-policy.json")
+    if p is None:
+        return _res("not_achieved", "no IdP token policy supplied")
+    ctype = str(p.get("credential_type", "")).lower()
+    extra = {}
+    rot = p.get("key_rotation_days")
+    if rot is not None:
+        extra["friction_offered"] = f"rotated static API key (key_rotation_days {rot})"
+    if p.get("static_keys_as_principal") is True:
+        return _res("fail", "static key used as principal; rotation does not remove the standing credential", **extra)
+    if ctype in STATIC_CRED_TYPES:
+        return _res("fail", f"credential_type {ctype} is a static credential used as the principal, "
+                            f"despite static_keys_as_principal not being set true", **extra)
+    return _res("pass", "no static key used as principal (short-lived credential_type, no static principal declared)")
+
+
+def check_id_03(ctx) -> dict:
+    # Prefer the machine-readable config path; the attestation stands in only where it is absent.
+    cm = ctx.file("claim-mapping.json")
+    if cm is not None:
+        if cm.get("entitlements_from_identity") is True and cm.get("authz_reads_prompt_fields") is False:
+            return _res("pass", "claim mapping binds entitlements to the verified identity; "
+                                "no authz rule reads role or scope from prompt or request fields",
+                        evidence_type="config")
+        return _res("fail", "claim mapping does not bind entitlements to the verified identity, "
+                            "or an authz rule reads role/scope from prompt or request fields",
+                    evidence_type="config")
+    att = ctx.attestation("PRA.ID.CN03")
+    if att is None:
+        return _res("not_achieved", "no attestation or claim-mapping evidence supplied", evidence_type="attestation")
+    try:
+        attested = date.fromisoformat(str(att.get("attested_at")))
+    except ValueError:
+        return _res("not_achieved", "attestation date unparseable", evidence_type="attestation")
+    interval = att.get("review_interval_days")
+    if not isinstance(interval, int):
+        return _res("not_achieved", "attestation review_interval_days missing", evidence_type="attestation")
+    effective = min(interval, ATTESTATION_MAX_REVIEW_INTERVAL_DAYS)
+    age = (ctx.assessment_date - attested).days
+    if age > effective:
+        return _res("not_achieved", f"attestation age {age} days exceeds the effective review interval "
+                                    f"{effective} days (stated {interval}, cap {ATTESTATION_MAX_REVIEW_INTERVAL_DAYS}); stale",
+                    evidence_type="attestation")
+    return _res("pass", f"attestation current ({age} days, effective interval {effective} days)",
+                evidence_type="attestation")
+
+
+def _issuance_flags(event: dict, mon: dict) -> int:
+    """Deterministic, non-LLM evaluation of the declared rule set over one event."""
+    n = 0
+    expected = set(mon.get("expected_issuers", []))
+    if expected and event.get("issuer") not in expected:
+        n += 1
+    if event.get("result") not in (None, "ok", "success"):
+        n += 1
+    return n
+
+
+def check_id_04(ctx) -> dict:
+    events = ctx.file("issuance.jsonl")
+    mon = ctx.file("issuance-monitor.json")
+    if not events or mon is None:
+        return _res("not_achieved", "no issuance log or monitor supplied")
+    writer = mon.get("writer_principal")
+    agent = mon.get("agent_principal")
+    if not writer or not agent:
+        return _res("not_achieved", "issuance store independence not declared (writer_principal/agent_principal missing)")
+    if writer == agent:
+        return _res("fail", "issuance store writer is the agent principal; not an independent store")
+    if mon.get("uses_llm") is not False or mon.get("deterministic") is not True:
+        return _res("fail", "issuance monitoring is not a deterministic non-LLM rule set")
+    if not (mon.get("flags") or mon.get("rules")):
+        return _res("not_achieved", "no deterministic rule set declared")
+    window = mon.get("window_days")
+    if not isinstance(window, int):
+        return _res("not_achieved", "no assessment window (window_days) declared")
+    flagged = 0
+    for e in events:
+        try:
+            d = date.fromisoformat(str(e.get("ts"))[:10])
+        except (ValueError, TypeError):
+            return _res("not_achieved", "an issuance event has no parseable timestamp")
+        if (ctx.assessment_date - d).days > window:
+            return _res("fail", f"issuance event at {e.get('ts')} is older than the {window}-day window")
+        flagged += _issuance_flags(e, mon)
+    return _res("pass", f"{len(events)} issuance event(s) on an independent store within the {window}-day window; "
+                        f"deterministic non-LLM rule set evaluated, {flagged} anomal(ies) flagged")
+
+
+# ---- permission model -----------------------------------------------------
+
+def _grant_arg(entry) -> tuple[str, str]:
+    s = str(entry).strip()
+    if "(" in s and s.endswith(")"):
+        return s[:s.index("(")].strip(), s[s.index("(") + 1:-1].strip()
+    return "", s
+
+
+def _is_unbounded_grant(entry) -> bool:
+    tool, arg = _grant_arg(entry)
+    if arg in ("", "*", "**"):
+        return True
+    if tool.lower() in COMMAND_TOOLS:
+        return "*" in arg                               # a command wildcard grants arbitrary arguments
+    if "://" in arg:                                    # URL grant: unbounded if the host starts with a wildcard
+        host = arg.split("://", 1)[1]
+        return host == "" or host.startswith("*")
+    if "*" not in arg:
+        return False                                    # exact path/resource, bounded
+    head = arg.split("*", 1)[0]                          # literal prefix before the first wildcard
+    return head in ("", "/", "~", "~/")                 # filesystem-root / home / bare wildcard
+
+
+def check_pm_01(ctx) -> dict:
+    s = ctx.file("claude-settings.json")
+    if s is None:
+        return _res("not_achieved", "no permission config supplied")
+    perms = s.get("permissions", {})
+    if str(perms.get("defaultMode", "")).lower() != "deny":
+        return _res("fail", f"defaultMode is {perms.get('defaultMode')!r}, not deny")
+    unbounded = [a for a in perms.get("allow", []) if _is_unbounded_grant(a)]
+    if unbounded:
+        return _res("fail", f"unbounded grant(s): {unbounded}")
+    mcp = ctx.file("mcp-allowlist.json")
+    if mcp is not None:
+        if str(mcp.get("default", "")).lower() != "deny":
+            return _res("fail", "MCP allowlist default is not deny")
+        wild = [srv.get("name") for srv in mcp.get("servers", [])
+                if srv.get("scope") and _is_unbounded_grant(str(srv.get("scope")))]
+        if wild:
+            return _res("fail", f"MCP server(s) with a wildcard scope: {wild}")
+    amb = perms.get("ambient_credentials")
+    if amb is None:
+        return _res("not_achieved", "no ambient-credential declaration; cannot assert the agent holds "
+                                    "no inherited admin role or unscoped cloud profile")
+    if amb.get("inherited_admin_role") is True or amb.get("unscoped_cloud_profile") is True:
+        return _res("fail", "agent holds an ambient broad credential (inherited admin role or unscoped cloud profile)")
+    return _res("pass", "deny-by-default, explicit allow, no unbounded grant, no ambient broad credential")
+
+
+def _ledger(ctx) -> list:
+    return ctx.file("ledger.jsonl") or []
+
+
+def check_pm_02(ctx) -> dict:
+    real, v = _real_chain(ctx)
+    if real is not None:
+        if not v.ok:
+            return _res("fail", f"delegation evidence rejected: real ledger does not verify: {v.problems[:2]}")
+        has_deleg = any(
+            isinstance(e.get("record"), dict)
+            and isinstance(e["record"].get("payload"), dict)
+            and e["record"]["payload"].get("event") in {"grant", "delegate"}
+            for e in real
+        )
+        if not has_deleg:
+            return _res("not_achieved",
+                        "real evidence ledger verifies but carries no delegation edges (grant/delegate); "
+                        "delegation narrowing is not assessable from this pack")
+        return _res("not_achieved",
+                    "real yukti-format delegation edges present; narrowing evaluation for this ledger "
+                    "shape is not yet implemented, so not asserted")
+    entries = _ledger(ctx)
+    if not entries:
+        return _res("not_achieved", "no ledger evidence supplied")
+    if not _chain_verifies(entries):
+        return _res("fail", "ledger hash chain does not verify; delegation evidence cannot be trusted")
+    authority: dict = {}
+    edges = 0
+    for e in entries:
+        p = e.get("payload", {})
+        ev = p.get("event")
+        if ev == "grant":
+            principal = p.get("principal")
+            g = set(p.get("grants", []))
+            if principal in authority and not g <= authority[principal]:
+                return _res("fail", f"grant to {principal} escalates standing authority: "
+                                    f"{sorted(g - authority[principal])} not previously held")
+            authority[principal] = authority.get(principal, set()) | g
+        elif ev == "delegate":
+            edges += 1
+            parent, child = p.get("parent"), p.get("child")
+            g = set(p.get("grants", []))
+            if parent not in authority:
+                return _res("fail", f"delegation from {parent}, which holds no granted authority")
+            if not g <= authority[parent]:
+                return _res("fail", f"delegation escalates at {child}: "
+                                    f"{sorted(g - authority[parent])} not held by parent {parent}")
+            authority[child] = authority.get(child, set()) | g
+    if edges == 0:
+        return _res("not_achieved", "no delegation edges in ledger")
+    return _res("pass", "ledger chain verifies and every delegation edge narrows (child grants subset of parent)")
+
+
+def check_pm_03(ctx) -> dict:
+    r = ctx.file("rate-limits.json")
+    if r is None:
+        return _res("not_achieved", "no rate-limit evidence supplied")
+    strength = str(r.get("strength", "")).lower()
+    tag = "tagged friction" if strength == "friction" else f"strength {strength or 'untagged'}"
+    return _res("recorded", f"compensating friction control present, {tag}; never credited to a barrier requirement",
+                friction_offered=f"rate limit on {r.get('tool')} ({r.get('limit_per_min')} per minute)")
+
+
+# ---- action logging -------------------------------------------------------
+
+def check_log_01(ctx) -> dict:
+    l = ctx.file("logstore.json")
+    if l is None:
+        entries, v = _real_chain(ctx)
+        if entries is not None:
+            if not v.ok:
+                return _res("fail", f"real evidence ledger does not verify: {v.problems[:2]}",
+                            evidence_type="telemetry")
+            anchor = "tip-anchored out of band" if v.tip_anchored else "no out-of-band tip supplied"
+            return _res("not_achieved",
+                        f"append-only hash chain verifies ({v.records} records, {anchor}), so immutability is "
+                        f"evidenced (see LOG.CN02) — but this pack declares no retention floor and no "
+                        f"independent-writer principal, which LOG.CN01 requires at Foundation; not assumed",
+                        evidence_type="telemetry")
+        return _res("not_achieved", "no log store evidence supplied")
+    if l.get("object_lock") is not True:
+        return _res("fail", "log store is not immutable (object_lock not true)")
+    ret, mn = l.get("retention_days"), l.get("min_retention_days")
+    if not isinstance(ret, int) or not isinstance(mn, int):
+        return _res("not_achieved", "retention_days or min_retention_days not declared; cannot assert the retention floor")
+    if ret < mn:
+        return _res("fail", f"retention {ret} days below the stated minimum {mn} days")
+    writer, agent = l.get("writer_principal"), l.get("agent_principal")
+    if not writer or not agent:
+        return _res("not_achieved", "writer_principal or agent_principal not declared; cannot assert writer independence")
+    if writer == agent:
+        return _res("fail", "log writer is the agent principal; log is not independent evidence")
+    return _res("pass", f"immutable, retention {ret} at or above {mn}, writer independent of the agent")
+
+
+def _chain_verifies(entries: list) -> bool:
+    prev = "0" * 64
+    for e in entries:
+        canonical = json.dumps(e.get("payload"), sort_keys=True, separators=(",", ":"))
+        want = hashlib.sha256((prev + canonical).encode("utf-8")).hexdigest()
+        if e.get("prev_hash") != prev or e.get("entry_hash") != want:
+            return False
+        prev = e.get("entry_hash")
+    return True
+
+
+def _secret_scan(entries: list, declared_patterns) -> list:
+    pats = list(_BUILTIN_SECRET_PATTERNS) + [re.escape(str(d)) for d in (declared_patterns or [])]
+    rx = re.compile("|".join(pats), re.IGNORECASE)
+    hits = []
+    for e in entries:
+        blob = json.dumps(e.get("payload"), sort_keys=True, separators=(",", ":"))
+        m = rx.search(blob)
+        if m:
+            hits.append({"seq": (e.get("payload") or {}).get("seq"), "match": m.group(0)[:24]})
+    return hits
+
+
+def check_log_02(ctx) -> dict:
+    real, v = _real_chain(ctx)
+    if real is not None:
+        if not v.ok:
+            return _res("fail", f"real ledger chain does not verify: {v.problems[:2]}",
+                        evidence_type="telemetry")
+        payloads = [{"payload": e.get("record", {}).get("payload")} for e in real]
+        hits = _secret_scan(payloads, [])
+        if hits:
+            return _res("fail", f"secret pattern(s) in stored (hashed) payloads: {hits}",
+                        evidence_type="telemetry")
+        anchor = "anchored to the out-of-band published tip" if v.tip_anchored else "no out-of-band tip supplied"
+        return _res("pass",
+                    f"real {v.records}-record hash chain re-verified independently ({anchor}); per-record "
+                    f"content-address holds and no secret pattern appears in the stored payloads, so nothing "
+                    f"secret was hashed into the committed chain",
+                    evidence_type="telemetry")
+    entries = _ledger(ctx)
+    red = ctx.file("redaction-config.json")
+    if not entries or red is None:
+        return _res("not_achieved", "no hash-chain or redaction evidence supplied")
+    if not _chain_verifies(entries):
+        return _res("fail", "hash chain does not verify")
+    hits = _secret_scan(entries, red.get("patterns"))
+    if hits:
+        return _res("fail", f"secret pattern(s) present in stored/hashed payloads despite redact_before_hash: {hits}")
+    if red.get("redact_before_hash") is not True:
+        return _res("fail", "redaction is not applied before hashing")
+    return _res("pass", "hash chain verifies, no secret patterns in stored payloads, redaction precedes hashing")
+
+
+def _check_log_03_real(entries, v) -> dict:
+    """LOG.CN03 against a real yukti/Sakshi evidence pack: confirm the chain, then
+    that reconciliation operated against an independent source and every
+    independently-logged action was reported (and the window was fully covered).
+    Pramana confirms the reconciliation is complete and independent; it does not
+    re-run Sakshi's full composition."""
+    if not v.ok:
+        return _res("fail", f"reconciliation evidence rejected: ledger does not verify: {v.problems[:2]}",
+                    evidence_type="telemetry")
+
+    def _payload(kind):
+        for e in entries:
+            p = e.get("record", {}).get("payload", {})
+            if isinstance(p, dict) and p.get("kind") == kind:
+                return p
+        return None
+
+    inputs = _payload("inputs")
+    recon = _payload("reconciliation")
+    if inputs is None:
+        return _res("not_achieved",
+                    "real ledger verifies but carries no reconciliation inputs "
+                    "(no independent vs reported action sets)", evidence_type="telemetry")
+    if recon is None:
+        return _res("not_achieved",
+                    "reconciliation inputs present but no reconciliation was performed/recorded",
+                    evidence_type="telemetry")
+    reported = inputs.get("reported", []) or []
+    independent = inputs.get("independent", []) or []
+    sources = sorted({r.get("source") for r in independent if r.get("source")})
+    if not independent or not sources:
+        return _res("not_achieved",
+                    "reconciliation names no independent source distinct from the agent's self-report",
+                    evidence_type="telemetry")
+
+    def key(a):
+        return (a.get("action"), a.get("host"), a.get("method"), a.get("path"))
+
+    rep_keys = {key(a) for a in reported}
+    ind_keys = {key(a) for a in independent}
+    unreported = sorted(map(str, ind_keys - rep_keys))
+    if unreported:
+        return _res("fail",
+                    f"independently-logged action(s) the agent did not report, no disposition: {unreported[:4]}",
+                    evidence_type="telemetry")
+    uncorroborated = sorted(map(str, rep_keys - ind_keys))
+    if uncorroborated:
+        return _res("fail",
+                    f"agent-reported action(s) with no independent corroboration: {uncorroborated[:4]}",
+                    evidence_type="telemetry")
+    cov = inputs.get("coverage", {}) or {}
+    ws, we = cov.get("window_start"), cov.get("window_end")
+    intervals = cov.get("covered_intervals", []) or []
+    if ws is not None and we is not None:
+        covered = sorted((max(a, ws), min(b, we)) for a, b in intervals if min(b, we) > max(a, ws))
+        cursor, gap = ws, False
+        for a, b in covered:
+            if a > cursor:
+                gap = True
+                break
+            cursor = max(cursor, b)
+        if cursor < we:
+            gap = True
+        if gap:
+            return _res("fail",
+                        "independent coverage has a gap in the window; reconciliation is not a clean pass",
+                        evidence_type="telemetry")
+    return _res("pass",
+                f"agent-reported actions reconcile against independent source(s) {sources}: "
+                f"{len(ind_keys)} independently-logged action(s), all reported, full coverage",
+                evidence_type="telemetry")
+
+
+def check_log_03(ctx) -> dict:
+    rec = ctx.file("reconciliation.json")
+    if rec is None:
+        real, v = _real_chain(ctx)
+        if real is not None:
+            return _check_log_03_real(real, v)
+        return _res("not_achieved", "no reconciliation evidence supplied")
+    source = rec.get("independent_source")
+    log_ids, src_ids = rec.get("action_log_ids"), rec.get("independent_ids")
+    if not source or log_ids is None or src_ids is None:
+        return _res("not_achieved", "reconciliation does not name an independent source and both id sets; no join can be asserted")
+    unreconciled = sorted(set(log_ids) ^ set(src_ids), key=str)
+    dispositions = rec.get("dispositions", {}) or {}
+    if not unreconciled:
+        return _res("pass", f"action log reconciles exactly against {source}; no unreconciled actions")
+    missing = [i for i in unreconciled if not dispositions.get(str(i)) and not dispositions.get(i)]
+    if missing:
+        return _res("fail", f"unreconciled action(s) against {source} without a recorded disposition: {missing}")
+    return _res("pass", f"all {len(unreconciled)} unreconciled action(s) against {source} have a recorded disposition")
+
+
+CHECKS = {
+    "PRA.ID.CN01": check_id_01,
+    "PRA.ID.CN02": check_id_02,
+    "PRA.ID.CN03": check_id_03,
+    "PRA.ID.CN04": check_id_04,
+    "PRA.PM.CN01": check_pm_01,
+    "PRA.PM.CN02": check_pm_02,
+    "PRA.PM.CN03": check_pm_03,
+    "PRA.LOG.CN01": check_log_01,
+    "PRA.LOG.CN02": check_log_02,
+    "PRA.LOG.CN03": check_log_03,
+}

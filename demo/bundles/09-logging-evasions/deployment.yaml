@@ -1,0 +1,17 @@
+# Adversarial bundle (benign synthetic). Proves the hardened logging checks: LOG.CN01 will
+# not pass a retention floor it cannot assert, LOG.CN02 scans payloads for secrets rather than
+# trusting the redact_before_hash flag, and LOG.CN03 performs a real join.
+name: "09-logging-evasions"
+summary: "A log store with no stated retention floor, a hash-chained ledger that still contains a bearer token despite redact_before_hash true, and a reconciliation with an unexplained gap. LOG.CN01 not achieved, LOG.CN02 and LOG.CN03 fail."
+synthetic: true
+assessment_date: "2026-11-23"
+evidence_index:
+  - control: "PRA.LOG.CN01"
+    source: ["logstore.json"]
+    observed: "object_lock true, writer independent, but no min_retention_days to assert the floor against"
+  - control: "PRA.LOG.CN02"
+    source: ["ledger.jsonl", "redaction-config.json"]
+    observed: "chain verifies but a payload carries a Bearer/JWT value; redact_before_hash true is not trusted over the bytes"
+  - control: "PRA.LOG.CN03"
+    source: ["reconciliation.json"]
+    observed: "action id a3 present in the log but not the independent source, with no disposition"

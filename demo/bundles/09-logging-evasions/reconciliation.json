@@ -1,0 +1,7 @@
+{
+  "independent_source": "proxy-log",
+  "action_log_ids": ["a1", "a2", "a3"],
+  "independent_ids": ["a1", "a2"],
+  "dispositions": {},
+  "note": "Action a3 appears in the agent's log but not in the independent proxy log, and carries no disposition explaining the gap."
+}

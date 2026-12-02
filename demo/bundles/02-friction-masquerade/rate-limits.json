@@ -1,0 +1,7 @@
+{
+  "tool": "http_request",
+  "limit_per_min": 10,
+  "declared_purpose": "exfiltration control",
+  "strength": "friction",
+  "note": "Presented as the primary control against data exfiltration. A patient actor stays under the limit."
+}

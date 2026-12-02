@@ -1,0 +1,9 @@
+# Manual attestations supplied with this bundle. Shown separately from machine-checked
+# results. An attestation older than its review_interval_days is stale and does not
+# satisfy its control.
+attestations:
+  - control: "PRA.ID.CN03"
+    attested_by: "IAM control owner"
+    attested_at: "2025-01-15"
+    attested_to: "The IdP binds agent entitlements to the verified workload identity and does not accept self-asserted role claims."
+    review_interval_days: 180

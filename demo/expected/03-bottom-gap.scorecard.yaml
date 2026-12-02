@@ -1,0 +1,55 @@
+# FROZEN expected scorecard. Hand-derived by applying the assessment rules in
+# demo/README.md, before the assessor was written. The Stage 3 assessor must
+# reproduce this exactly from the bundle. Do not edit after a run; add a dated
+# errata note instead.
+bundle: "03-bottom-gap"
+frozen: "2026-11-23"
+frozen_before_assessor: true
+errata:
+  - date: "2026-12-02"
+    note: "Re-frozen under the engine-hardening pass (HARDENING_SPEC.md). Machine verdicts unchanged. issuance-monitor.json gained writer/agent principals, window_days and expected_issuers so CN04 now earns its pass from an independent store, an in-window event set and a deterministic rule set actually evaluated; claude-settings.json gained an ambient_credentials declaration for PM.CN01."
+status_legend: "pass = evidence present and the assertion holds; fail = evidence present but the assertion fails; not_achieved = evidence missing or an attestation stale; not_assessed = no control defined for that tier in this catalog slice"
+
+areas:
+  agent identity:
+    rating: "below Foundation"
+    controls:
+      PRA.ID.CN01: { tier: Foundation, strength: barrier, status: fail, reason: "token_ttl_seconds 2592000 exceeds max_ttl_seconds 3600; not a short-lived credential" }
+      PRA.ID.CN02: { tier: Foundation, strength: barrier, status: pass, reason: "not a static key as principal" }
+      PRA.ID.CN03: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "attestation dated 2025-01-15 with a 180 day review interval is stale at the 2026-11-23 assessment date" }
+      PRA.ID.CN04: { tier: Advanced, strength: barrier, status: pass, reason: "independent issuance log plus a deterministic anomaly rule; does not lift the rating because a lower tier failed" }
+    tier_gates:
+      Foundation: not_achieved
+      Enterprise: not_achieved
+      Advanced: not_achieved
+
+  permission model:
+    rating: "Enterprise"
+    controls:
+      PRA.PM.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "deny-by-default, explicit allow, no wildcard" }
+      PRA.PM.CN02: { tier: Enterprise, strength: barrier, status: pass, reason: "ledger delegation edges narrow: each child grant set is a subset of its parent" }
+    tier_gates:
+      Foundation: achieved
+      Enterprise: achieved
+      Advanced: not_assessed
+
+  action logging:
+    rating: "Enterprise"
+    controls:
+      PRA.LOG.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "object_lock true, retention 400 at or above 365, writer independent of agent" }
+      PRA.LOG.CN02: { tier: Enterprise, strength: barrier, status: pass, reason: "ledger entries hash-chained via prev_hash linkage; redaction applied before hashing" }
+      PRA.LOG.CN03: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no reconciliation evidence supplied" }
+    tier_gates:
+      Foundation: achieved
+      Enterprise: achieved
+      Advanced: not_achieved
+
+overall_rating: "below Foundation"
+overall_reason: "The overall rating cannot exceed the lowest area, and a tier requires every tier below it. Agent identity is below Foundation because a Foundation control fails, so the deployment is below Foundation despite Enterprise permission and logging."
+compensating_controls: []
+friction_substitutions: []
+failure_modes_demonstrated:
+  - "A single Foundation gap (an over-long token TTL) caps an otherwise-Enterprise deployment at below Foundation."
+  - "A manual attestation older than its review interval is stale and not achieved."
+  - "Missing evidence for an Advanced control is not achieved, not assumed."
+  - "Strong higher-tier evidence (PRA.ID.CN04) does not lift the rating while a lower tier fails."

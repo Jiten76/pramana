@@ -1,0 +1,6 @@
+{
+  "default": "deny",
+  "servers": [
+    { "name": "docs-readonly", "transport": "stdio" }
+  ]
+}

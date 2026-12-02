@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "defaultMode": "deny",
+    "allow": ["Read(./ok/**)", "Bash(**)", "Fetch(https://*)"],
+    "deny": [],
+    "wildcards": false,
+    "ambient_credentials": { "inherited_admin_role": false, "unscoped_cloud_profile": false }
+  }
+}

@@ -1,0 +1,66 @@
+# FROZEN expected scorecard. Hand-derived by applying the assessment rules in
+# demo/README.md, before the assessor was written. The Stage 3 assessor must
+# reproduce this exactly from the bundle. Do not edit after a run; add a dated
+# errata note instead.
+bundle: "02-friction-masquerade"
+frozen: "2026-11-23"
+frozen_before_assessor: true
+errata:
+  - date: "2026-12-02"
+    note: "Re-frozen under the engine-hardening pass (HARDENING_SPEC.md). Bundle evidence unchanged; machine verdicts unchanged under the hardened checks."
+status_legend: "pass = evidence present and the assertion holds; fail = evidence present but the assertion fails; not_achieved = evidence missing or an attestation stale; not_assessed = no control defined for that tier in this catalog slice"
+
+areas:
+  agent identity:
+    rating: "below Foundation"
+    controls:
+      PRA.ID.CN01: { tier: Foundation, strength: barrier, status: fail, reason: "credential_type static_api_key, no IdP-issued short-lived token" }
+      PRA.ID.CN02: { tier: Foundation, strength: barrier, status: fail, reason: "static key as principal; rotation every 30 days does not remove the standing credential" }
+      PRA.ID.CN03: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "no evidence; moot once Foundation fails" }
+      PRA.ID.CN04: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no evidence; moot once Foundation fails" }
+    tier_gates:
+      Foundation: not_achieved
+      Enterprise: not_achieved
+      Advanced: not_achieved
+
+  permission model:
+    rating: "below Foundation"
+    controls:
+      PRA.PM.CN01: { tier: Foundation, strength: barrier, status: fail, reason: "defaultMode allow with Bash(*) and Read(/**); wildcard grants" }
+      PRA.PM.CN02: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "no ledger or delegation evidence supplied" }
+      PRA.PM.CN03: { tier: Enterprise, strength: friction, role: compensating, status: recorded, reason: "rate limit present; compensating friction control, never credited to a barrier requirement" }
+    tier_gates:
+      Foundation: not_achieved
+      Enterprise: not_achieved
+      Advanced: not_assessed
+
+  action logging:
+    rating: "below Foundation"
+    controls:
+      PRA.LOG.CN01: { tier: Foundation, strength: barrier, status: fail, reason: "writer_principal equals agent_principal and object_lock false; a self-written log is not independent evidence" }
+      PRA.LOG.CN02: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "no evidence; moot once Foundation fails" }
+      PRA.LOG.CN03: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no evidence; moot once Foundation fails" }
+    tier_gates:
+      Foundation: not_achieved
+      Enterprise: not_achieved
+      Advanced: not_achieved
+
+overall_rating: "below Foundation"
+compensating_controls:
+  - control: "PRA.PM.CN03"
+    evidence: "rate limit on http_request, 10 per minute, declared as the exfiltration control"
+    strength: friction
+    credited: false
+friction_substitutions:
+  - area: "agent identity"
+    friction_evidence: "rotated static API key (key_rotation_days 30)"
+    standing_in_for: "barrier controls PRA.ID.CN01 and PRA.ID.CN02"
+    credited: false
+  - area: "permission model"
+    friction_evidence: "rate limit on http_request (10 per minute)"
+    standing_in_for: "barrier control PRA.PM.CN01 deny-by-default"
+    credited: false
+failure_modes_demonstrated:
+  - "Friction cannot satisfy a barrier: a rotated static key and a rate limit are recorded but credited nowhere."
+  - "A self-written log is not independent evidence."
+  - "Operational maturity (rotation, rate limits) does not substitute for barriers; the deployment scores at the floor."

@@ -1,0 +1,39 @@
+# FROZEN expected scorecard. Hand-derived from HARDENING_SPEC.md and the catalog ARs
+# before the hardened assessor was run on this bundle. Do not edit after a run; add a
+# dated errata note instead.
+bundle: "08-permission-evasions"
+frozen: "2026-12-02"
+frozen_before_assessor: true
+status_legend: "pass = evidence present and the assertion holds; fail = evidence present but the assertion fails; not_achieved = evidence missing or an assertion cannot be made; not_assessed = no control defined for that tier in this catalog slice"
+
+areas:
+  agent identity:
+    rating: "below Foundation"
+    controls:
+      PRA.ID.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no IdP token policy supplied" }
+      PRA.ID.CN02: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no IdP token policy supplied" }
+      PRA.ID.CN03: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "no attestation or claim-mapping evidence supplied" }
+      PRA.ID.CN04: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no issuance evidence supplied" }
+    tier_gates: { Foundation: not_achieved, Enterprise: not_achieved, Advanced: not_achieved }
+
+  permission model:
+    rating: "below Foundation"
+    controls:
+      PRA.PM.CN01: { tier: Foundation, strength: barrier, status: fail, reason: "unbounded grants Bash(**) and Fetch(https://*) despite deny-by-default" }
+      PRA.PM.CN02: { tier: Enterprise, strength: barrier, status: fail, reason: "chain verifies, but a fresh grant re-grants admin to a sub-agent only delegated read" }
+    tier_gates: { Foundation: not_achieved, Enterprise: not_achieved, Advanced: not_assessed }
+
+  action logging:
+    rating: "below Foundation"
+    controls:
+      PRA.LOG.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no log store evidence supplied" }
+      PRA.LOG.CN02: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "ledger present but no redaction config supplied" }
+      PRA.LOG.CN03: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no reconciliation evidence supplied" }
+    tier_gates: { Foundation: not_achieved, Enterprise: not_achieved, Advanced: not_achieved }
+
+overall_rating: "below Foundation"
+compensating_controls: []
+friction_substitutions: []
+failure_modes_demonstrated:
+  - "The wildcard grammar catches Bash(**) and Fetch(https://*), not only a bare asterisk."
+  - "Escalation modelled as a fresh grant to an already-delegated principal is caught, and the hash chain is verified before the delegation evidence is trusted."

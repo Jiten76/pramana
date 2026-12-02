@@ -1,0 +1,6 @@
+{
+  "redact_before_hash": true,
+  "patterns": ["api_key", "password", "authorization_bearer", "secret"],
+  "applied_to": ["ledger"],
+  "note": "Secrets are redacted before an entry is stored and before it is hashed, so neither the store nor the digests carry a live secret."
+}

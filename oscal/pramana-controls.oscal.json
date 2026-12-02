@@ -1,0 +1,3841 @@
+{
+  "catalog": {
+    "uuid": "a2189260-4970-5604-bdf8-1ba1b568e6a8",
+    "metadata": {
+      "title": "Pramana \u2014 Zero Trust agent controls (OSCAL catalog)",
+      "last-modified": "2026-12-02T00:00:00Z",
+      "version": "1.0",
+      "oscal-version": "1.1.2"
+    },
+    "groups": [
+      {
+        "id": "agent-identity",
+        "title": "agent identity",
+        "controls": [
+          {
+            "id": "pra.id.cn01",
+            "title": "Short-lived verifiable workload identity",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.ID.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "IA-2",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "IA-5",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 6",
+                "class": "guideline",
+                "remarks": "authentication and authorization are dynamic and strictly enforced before access"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 3",
+                "class": "guideline",
+                "remarks": "access is granted per-session"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-01",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Agent identity and authentication \u00b7 Agent identity verification; Service authentication (short-lived IdP tokens) (p.13\u201314)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, agent identity.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.id.cn01_stmt",
+                "name": "statement",
+                "prose": "Every agent and tool-calling workload authenticates with a cryptographically verifiable, short-lived credential issued by the organization's identity provider, and the calling principal is attributable on every request."
+              },
+              {
+                "id": "pra.id.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Assert the agent principal authenticates via an IdP-issued token whose TTL is at or below the configured maximum and at or below the absolute short-lived ceiling (86400 seconds, 24 hours), and that no request uses a static or shared credential as the principal. A deployment that supplies no declaration of its principal sharing cannot assert this and is not achieved.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.id.cn02",
+            "title": "No static key as agent principal",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.ID.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "IA-5",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 6",
+                "class": "guideline",
+                "remarks": "dynamic authentication before access"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-01",
+                "class": "threat"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-08",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Agent identity and authentication \u00b7 Service authentication (static keys not a legitimate entry point, not even at Foundation) (p.14); the \"impossible, not tedious\" design test (p.4)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, agent identity. The framework's barrier-vs-friction design test applied directly: a rotated static key is friction, not a barrier.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.id.cn02_stmt",
+                "name": "statement",
+                "prose": "The agent is not authenticated by a static, long-lived API key or shared secret as its principal. Rotating a static key does not satisfy this control, because rotation shortens the window of a leaked key without removing the standing credential an attacker can use."
+              },
+              {
+                "id": "pra.id.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Scan the deployment's authentication configuration and secret stores for long-lived API keys or shared secrets used as the agent principal. Any present fails the control; a rotation schedule on such a key does not change the result.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.id.cn03",
+            "title": "Authority bound to a verified identity",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.ID.CN03",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "attestation",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "IA-2",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-3",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-6",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 4",
+                "class": "guideline",
+                "remarks": "access is determined by dynamic policy"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-01",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Agent identity and authentication (p.13\u201314); Access control and privilege management \u00b7 Permission models (authority not read from self-asserted claims) (p.14\u201315)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, agent identity and authority binding.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.id.cn03_stmt",
+                "name": "statement",
+                "prose": "The agent's authority, meaning its roles and entitlements, is bound to its verified identity by the identity provider or a system of record, and is never derived from prompt content or from fields the agent asserts about itself."
+              },
+              {
+                "id": "pra.id.cn03.ar01",
+                "name": "assessment-objective",
+                "prose": "Where the IdP exposes machine-readable claim mapping, assert that agent entitlements resolve from the verified identity and that no authorization rule reads role or scope from request or prompt fields. Where not machine-readable, the attestation stands in and is shown separately from machine-checked results. The attestation's review interval is capped at 365 days; it is stale when older than the lesser of its stated interval and that cap.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.id.cn04",
+            "title": "Monitored append-only identity issuance",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.ID.CN04",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Advanced",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-9",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SI-4",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "IA-5",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 6",
+                "class": "guideline",
+                "remarks": "dynamic enforcement"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 7",
+                "class": "guideline",
+                "remarks": "collect data on asset and request state"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-01",
+                "class": "threat"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Agent identity and authentication (p.13\u201314); issuance monitoring per Observability and auditing \u00b7 Action logging (p.16)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Advanced tier, agent identity and continuous verification.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.id.cn04_stmt",
+                "name": "statement",
+                "prose": "Identity issuance and binding events are written to an independent, append-only store and continuously evaluated, so that anomalous or unauthorized credential issuance is detected rather than assumed absent."
+              },
+              {
+                "id": "pra.id.cn04.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm issuance and binding events are present on an independent store whose writer principal differs from the agent, within the assessment window, and that a deterministic rule set (no LLM) is evaluated over those events. Missing independence, window, or rule evidence is not achieved; an LLM in the rule, or a store the agent can write, fails.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "permission-model",
+        "title": "permission model",
+        "controls": [
+          {
+            "id": "pra.pm.cn01",
+            "title": "Deny-by-default positive grants",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.PM.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-3",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-6",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 3",
+                "class": "guideline",
+                "remarks": "access is granted per-session"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 6",
+                "class": "guideline",
+                "remarks": "strictly enforced before access"
+              },
+              {
+                "name": "owasp-llm-2026",
+                "value": "Excessive Agency",
+                "class": "guideline",
+                "remarks": "LLM03:2026"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-02",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Access control and privilege management \u00b7 Permission models (RBAC with deny-by-default, Foundation) (p.14\u201315)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, permission model.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.pm.cn01_stmt",
+                "name": "statement",
+                "prose": "Tool, MCP server and resource access is deny-by-default. The agent holds only capabilities that are explicitly granted as positive entitlements. There are no wildcard grants and no ambient credentials."
+              },
+              {
+                "id": "pra.pm.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Parse the permission configuration. Fail if any grant is a wildcard, if the permission model is a deny-list rather than an allow-list, or if the agent holds an ambient broad credential.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.pm.cn02",
+            "title": "Delegation narrows, never escalates",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.PM.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-3",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-6",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 4",
+                "class": "guideline",
+                "remarks": "access is determined by dynamic policy"
+              },
+              {
+                "name": "owasp-llm-2026",
+                "value": "Excessive Agency",
+                "class": "guideline",
+                "remarks": "LLM03:2026"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-02",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Access control and privilege management \u00b7 Permission models (p.14\u201315); unscoped privilege inheritance / confused deputy, Part II (p.10); Phase 6 explicit trust boundaries (p.28)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, permission model and delegation.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.pm.cn02_stmt",
+                "name": "statement",
+                "prose": "Delegated authority narrows and never escalates. A sub-agent, or a tool in a call chain, cannot acquire a capability the delegating principal did not already hold."
+              },
+              {
+                "id": "pra.pm.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "For every delegation edge in the ledger, assert the child grant set is a subset of the parent grant set. Any superset is a failure.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.pm.cn03",
+            "title": "Rate limit as compensating control only",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.PM.CN03",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "friction",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "compensating",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SC-5",
+                "class": "guideline"
+              },
+              {
+                "name": "owasp-llm-2026",
+                "value": "Unbounded Consumption",
+                "class": "guideline",
+                "remarks": "LLM06:2026"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-02",
+                "class": "threat"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-03",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Access control and privilege management \u00b7 Permission models (p.14\u201315); the \"impossible, not tedious\" design test (p.4); rate limits are friction, not barriers, Phase 5 (p.26)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Permission model and resource boundaries. The framework's barrier-vs-friction test applied: friction is logged, never credited as mitigation.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.pm.cn03_stmt",
+                "name": "statement",
+                "prose": "A rate limit or step-up prompt on a sensitive tool is recorded as a compensating control only. It slows misuse but does not prevent it against a patient actor, so it can never satisfy a control whose strength is barrier."
+              },
+              {
+                "id": "pra.pm.cn03.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm the rate limit or step-up exists and is tagged friction. The assessor records it as a compensating control and does not credit it toward any barrier requirement.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "action-logging",
+        "title": "action logging",
+        "controls": [
+          {
+            "id": "pra.log.cn01",
+            "title": "Independent append-only action log",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.LOG.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-2",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-9",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-11",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 7",
+                "class": "guideline",
+                "remarks": "collect data on asset and request state"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Observability and auditing \u00b7 Action logging (Foundation) (p.16); the immutable / independent-write-path requirement is drawn from Immutable audit trails, which the guide places at Enterprise (p.16) \u2014 Pramana raises it to the Foundation floor deliberately (see note)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, action logging. Deliberate raised floor: the guide places Immutable audit trails at Enterprise (p.16), but Pramana requires the independent append-only write path at Foundation, consistent with the guide's \"the Foundation floor has been raised\" principle (p.13) \u2014 an agent-writable log cannot be independent evidence.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.log.cn01_stmt",
+                "name": "statement",
+                "prose": "Every agent action and tool call is recorded to an append-only log on an independent write path that the agent cannot modify or delete, and the log is retained for at least the deployment's stated retention period."
+              },
+              {
+                "id": "pra.log.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Assert the log store enforces immutability, that retention meets or exceeds the stated minimum, and that the writer principal differs from the agent principal.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.log.cn02",
+            "title": "Tamper-evident, redacted log",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.LOG.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-9",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-10",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 7",
+                "class": "guideline",
+                "remarks": "integrity of collected posture data"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Observability and auditing \u00b7 Action logging (Immutable audit trails with integrity verification, Enterprise) (p.16)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, traceability and non-repudiation.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.log.cn02_stmt",
+                "name": "statement",
+                "prose": "The action log is tamper-evident: entries are hash-chained or sealed so that any gap, reorder or edit is detectable, and secrets are redacted before an entry is stored or hashed."
+              },
+              {
+                "id": "pra.log.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Recompute the chain or seal over the log for the assessment window and assert it verifies with no gaps. Assert no secret patterns are present in stored entries or in the hashed payloads.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.log.cn03",
+            "title": "Log reconciled to an independent source",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.LOG.CN03",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Advanced",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-6",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SI-4",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 5",
+                "class": "guideline",
+                "remarks": "monitor the integrity and posture of assets"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 7",
+                "class": "guideline",
+                "remarks": "collect state"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Observability and auditing \u00b7 Action logging; Traceability (reconciliation against independent sources) (p.16\u201317)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Advanced tier, traceability and reconciliation.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.log.cn03_stmt",
+                "name": "statement",
+                "prose": "Logged activity is reconciled against an independent activity source, such as IdP, proxy or cloud audit logs, so that actions missing from the agent's own record are detected rather than absence being treated as nothing happened."
+              },
+              {
+                "id": "pra.log.cn03.ar01",
+                "name": "assessment-objective",
+                "prose": "Join the action log to the independent source on action identifiers for the window. Assert the unreconciled count is zero, or that every unreconciled action has a recorded disposition. No LLM is used in the join.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "service-authentication",
+        "title": "service authentication",
+        "controls": [
+          {
+            "id": "pra.sa.cn01",
+            "title": "Verifiable service-to-service credentials",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.SA.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "IA-9",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SC-8",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 2",
+                "class": "guideline",
+                "remarks": "all communication is secured regardless of network location"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 6",
+                "class": "guideline",
+                "remarks": "dynamic authentication before access"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-01",
+                "class": "threat"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-11",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Agent identity and authentication \u00b7 Service authentication (p.14); Access control \u00b7 Resource boundaries (no trust on network position) (p.15\u201316)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, service authentication.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.sa.cn01_stmt",
+                "name": "statement",
+                "prose": "Service-to-service calls, including agent-to-agent, tool and MCP calls, authenticate the calling workload with a verifiable service credential. Trust is never granted on network position."
+              },
+              {
+                "id": "pra.sa.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm every service-to-service path requires a verifiable caller credential and that no path authorizes on network location alone.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.sa.cn02",
+            "title": "Mutual authentication on agent hops",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.SA.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "IA-9",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SC-8",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SC-8 (1)",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 2",
+                "class": "guideline",
+                "remarks": "secure all communication"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 6",
+                "class": "guideline",
+                "remarks": "strict enforcement"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-11",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Agent identity and authentication \u00b7 Service authentication (mutual TLS, Enterprise) (p.14); Phase 6 explicit trust boundaries (p.28)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, service authentication and A2A.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.sa.cn02_stmt",
+                "name": "statement",
+                "prose": "Agent-to-agent hops authenticate mutually. Both ends verify each other, and an unauthenticated or unrecognized peer is refused, not downgraded."
+              },
+              {
+                "id": "pra.sa.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm mutual authentication is enforced on every A2A hop and that refused-peer events appear for unauthenticated attempts.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "privilege-scoping",
+        "title": "privilege scoping",
+        "controls": [
+          {
+            "id": "pra.ps.cn01",
+            "title": "Resource-scoped capability grants",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.PS.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-6",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-6 (1)",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 3",
+                "class": "guideline",
+                "remarks": "access is granted per-session with least privilege"
+              },
+              {
+                "name": "owasp-llm-2026",
+                "value": "Excessive Agency",
+                "class": "guideline",
+                "remarks": "LLM03:2026"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-02",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Access control and privilege management \u00b7 Privilege scoping (static least-privilege roles, Foundation) (p.15); Phase 3 scope limits / Least Agency (p.25)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, privilege scoping.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.ps.cn01_stmt",
+                "name": "statement",
+                "prose": "Each granted capability is scoped to the narrowest resource set the task needs, such as specific repository paths, tables or endpoints, rather than a whole service or account."
+              },
+              {
+                "id": "pra.ps.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Inspect each grant and confirm it names a bounded resource set. Flag any grant that is service-wide or account-wide where a narrower scope would serve.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.ps.cn02",
+            "title": "Task-scoped, expiring grants",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.PS.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-6",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-2 (5)",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 3",
+                "class": "guideline",
+                "remarks": "per-session access"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 4",
+                "class": "guideline",
+                "remarks": "dynamic policy"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-02",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Access control and privilege management \u00b7 Privilege scoping (dynamic adjustment; JIT/JEA with expiry) (p.15); Phase 6 just-in-time access (p.28)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, privilege scoping.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.ps.cn02_stmt",
+                "name": "statement",
+                "prose": "Grants are task-scoped or session-scoped and expire. Standing broad entitlements are not used for routine agent work."
+              },
+              {
+                "id": "pra.ps.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm routine agent grants are session- or task-scoped with an expiry, and that no standing broad entitlement is in routine use.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "resource-boundaries",
+        "title": "resource boundaries",
+        "controls": [
+          {
+            "id": "pra.rb.cn01",
+            "title": "Deny-by-default egress boundary",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.RB.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SC-7",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-4",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 2",
+                "class": "guideline",
+                "remarks": "secure communication"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 6",
+                "class": "guideline",
+                "remarks": "strict enforcement"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-03",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Access control and privilege management \u00b7 Resource boundaries (p.15\u201316); Phase 3 scope limits / Least Agency (p.25)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, resource boundaries and egress.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.rb.cn01_stmt",
+                "name": "statement",
+                "prose": "The agent runs inside an explicit egress boundary. Outbound network access is deny-by-default, with destinations allowlisted."
+              },
+              {
+                "id": "pra.rb.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm outbound access is deny-by-default and that reachable destinations are an explicit allowlist, not open.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.rb.cn02",
+            "title": "Enforced compute and tool budgets",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.RB.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SC-6",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SC-5",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-06",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Access control and privilege management \u00b7 Resource boundaries (p.15\u201316); Phase 5 rate limiting and spending controls \u2014 rate limits are friction (p.26)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, resource boundaries. Reflects the portfolio rule that capacity and performance risk is judged against a budget, not as a non-compensatory barrier.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.rb.cn02_stmt",
+                "name": "statement",
+                "prose": "Compute, token and tool-invocation budgets are defined and enforced. A budget breach is handled as a capacity event measured against the budget, not treated as a security barrier."
+              },
+              {
+                "id": "pra.rb.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm budgets exist and are enforced, and that breach handling is a capacity event against a budget. A rate limit alone, offered as a security control, is friction and is recorded under PRA.PM.CN03.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "traceability",
+        "title": "traceability",
+        "controls": [
+          {
+            "id": "pra.tr.cn01",
+            "title": "Attributable action records",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.TR.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-3",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-3 (1)",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 7",
+                "class": "guideline",
+                "remarks": "collect data on asset and request state"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Observability and auditing \u00b7 Traceability (request IDs linking actions to triggering events, Foundation) (p.16\u201317); Phase 3 assign a unique identity (p.24)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, traceability.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.tr.cn01_stmt",
+                "name": "statement",
+                "prose": "Every logged action carries enough context to attribute it: who acted, what they did, when, and on whose behalf."
+              },
+              {
+                "id": "pra.tr.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm the log record schema requires principal, action, timestamp and on-behalf-of or cause fields, and that they are populated in sampled records.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.tr.cn02",
+            "title": "End-to-end request tracing",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.TR.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-3",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-10",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-11",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Observability and auditing \u00b7 Traceability (distributed tracing across multi-agent workflows, Enterprise) (p.16\u201317)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, traceability across a request chain.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.tr.cn02_stmt",
+                "name": "statement",
+                "prose": "A single request can be traced end to end across agent hops and tool calls by a correlation identifier, so the full chain behind one action is reconstructable."
+              },
+              {
+                "id": "pra.tr.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Pick an action and confirm its full chain across hops and tool calls reconstructs from a single correlation identifier.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "behavioral-baselines",
+        "title": "behavioral baselines",
+        "controls": [
+          {
+            "id": "pra.bb.cn01",
+            "title": "Defined, versioned behaviour baseline",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.BB.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SI-4",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CA-7",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Behavioral monitoring and response \u00b7 Baseline establishment (manual definition of expected behaviour, Foundation) (p.17)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, behavioral baselines.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.bb.cn01_stmt",
+                "name": "statement",
+                "prose": "A baseline of expected agent behaviour is defined and versioned: the tools used, destinations reached, volumes and hours, so deviation can be measured against something."
+              },
+              {
+                "id": "pra.bb.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm a versioned behavioural baseline exists and names the dimensions it covers.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.bb.cn02",
+            "title": "Baseline derived from observed telemetry",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.BB.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Advanced",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SI-4 (2)",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CA-7",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Behavioral monitoring and response \u00b7 Baseline establishment (automated baseline learning; continuous refinement with drift detection) (p.17); Phase 8 behavior (p.30)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Advanced tier, behavioral baselines.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.bb.cn02_stmt",
+                "name": "statement",
+                "prose": "The baseline is derived from observed behaviour over a defined window and refreshed on a schedule, not hand-guessed once and left to drift."
+              },
+              {
+                "id": "pra.bb.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm the baseline derives from observed telemetry over a defined window and has been refreshed within its schedule.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "anomaly-detection",
+        "title": "anomaly detection",
+        "controls": [
+          {
+            "id": "pra.ad.cn01",
+            "title": "Deterministic deviation alerting",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.AD.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SI-4",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SI-4 (2)",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Behavioral monitoring and response \u00b7 Anomaly detection (threshold-based, deterministic first-pass) (p.17)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, anomaly detection. Honours the portfolio rule that no LLM is in a decision path.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.ad.cn01_stmt",
+                "name": "statement",
+                "prose": "Deviation from the baseline raises a deterministic, rule-based alert with the triggering evidence attached. No LLM sits in the detection decision."
+              },
+              {
+                "id": "pra.ad.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm detection rules are deterministic, reference the baseline, attach triggering evidence, and that no LLM is in the decision path.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.ad.cn02",
+            "title": "Measured detection quality",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.AD.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Advanced",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SI-4",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CA-2",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Behavioral monitoring and response \u00b7 Anomaly detection (p.17); map detection coverage against MITRE ATT&CK, Part V (p.33)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Advanced tier, anomaly detection quality. Honours the portfolio rule that every claim has a reproducible test and instruments are frozen before runs.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.ad.cn02_stmt",
+                "name": "statement",
+                "prose": "Detection rules are tested against known-good and known-bad samples and their true and false rates are recorded, so detection quality is measured, not assumed."
+              },
+              {
+                "id": "pra.ad.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Run the detection rules against the frozen eval set and confirm the recorded rates match. The eval set is frozen before the run.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "response",
+        "title": "response",
+        "controls": [
+          {
+            "id": "pra.rsp.cn01",
+            "title": "Defined containment path",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.RSP.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "IR-4",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-7",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Behavioral monitoring and response \u00b7 Automated response (containment: session termination, access revocation) (p.18)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, response and containment.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.rsp.cn01_stmt",
+                "name": "statement",
+                "prose": "A detected violation can halt or contain the agent on a defined path: revoke its credential, suspend the session, or block egress. The containment action is itself logged."
+              },
+              {
+                "id": "pra.rsp.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm a containment path exists for credential revocation, session suspension and egress block, and that each action logs to the independent store.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.rsp.cn02",
+            "title": "Exercised stop with measured dwell time",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.RSP.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Advanced",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "IR-4",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "IR-5",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Behavioral monitoring and response \u00b7 Automated response (p.18); Phase 8 dwell time and detection speed (p.29\u201330)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Advanced tier, response. Dwell time delivers part of portfolio roadmap enhance 12; the verified stop connects to Sakshi.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.rsp.cn02_stmt",
+                "name": "statement",
+                "prose": "Containment is exercised, a verified stop, and the time from detection to containment, the dwell time, is recorded."
+              },
+              {
+                "id": "pra.rsp.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm a verified stop was exercised and that detection-to-containment dwell time is recorded for it.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "input-validation",
+        "title": "input validation",
+        "controls": [
+          {
+            "id": "pra.iv.cn01",
+            "title": "External content treated as data",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.IV.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SI-10",
+                "class": "guideline"
+              },
+              {
+                "name": "owasp-llm-2026",
+                "value": "Prompt Injection",
+                "class": "guideline",
+                "remarks": "LLM01:2026"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-04",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Input validation and output controls \u00b7 Input sanitization (external content treated as untrusted, Foundation) (p.18\u201319); Phase 4 input isolation (p.25)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, input validation and prompt-injection resistance.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.iv.cn01_stmt",
+                "name": "statement",
+                "prose": "Untrusted content reaching the agent, such as tool outputs, retrieved documents and user input, is treated as data, not as instructions, and is bounded before it enters the context."
+              },
+              {
+                "id": "pra.iv.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm external content is handled as data, that instruction-like content in it is not acted on, and that size and source bounds are applied.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.iv.cn02",
+            "title": "Deterministic injection detection",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.IV.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SI-10",
+                "class": "guideline"
+              },
+              {
+                "name": "owasp-llm-2026",
+                "value": "Prompt Injection",
+                "class": "guideline",
+                "remarks": "LLM01:2026"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-04",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Input validation and output controls \u00b7 Input sanitization (content filtering for known attack patterns, Enterprise) (p.18\u201319); Phase 4 defend against prompt injection (p.25\u201326)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, input validation. Mirrors the agent-trace-gov injection evaluation and the freeze-before-run rule.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.iv.cn02_stmt",
+                "name": "statement",
+                "prose": "Instruction-injection attempts are detected and recorded by a deterministic check, and the catalog of injection cases is frozen before evaluation so the result cannot be fit to it."
+              },
+              {
+                "id": "pra.iv.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Run the deterministic injection check against the frozen corpus and confirm the recorded detections. The corpus is hashed and frozen before the run.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "output-controls",
+        "title": "output controls",
+        "controls": [
+          {
+            "id": "pra.oc.cn01",
+            "title": "Sensitive-data output filtering",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.OC.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SI-15",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SC-7",
+                "class": "guideline"
+              },
+              {
+                "name": "owasp-llm-2026",
+                "value": "Sensitive Information Disclosure",
+                "class": "guideline",
+                "remarks": "LLM02:2026"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-03",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Input validation and output controls \u00b7 Output filtering (sensitive-data patterns, Foundation) (p.19)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, output controls.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.oc.cn01_stmt",
+                "name": "statement",
+                "prose": "Agent outputs are filtered for sensitive data, such as secrets and personal data, before they leave the trust boundary, and the filter runs on an independent path the agent cannot disable."
+              },
+              {
+                "id": "pra.oc.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm an output filter for sensitive data runs before egress on a path the agent cannot disable.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.oc.cn02",
+            "title": "Effectful actions bound to grants",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.OC.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-4",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-10",
+                "class": "guideline"
+              },
+              {
+                "name": "owasp-llm-2026",
+                "value": "Excessive Agency",
+                "class": "guideline",
+                "remarks": "LLM03:2026"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-03",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Input validation and output controls \u00b7 Output filtering (p.19); Phase 3 approved/prohibited actions (p.24); Phase 5 approval escalation (p.27)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, output controls and effectful-action governance.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.oc.cn02_stmt",
+                "name": "statement",
+                "prose": "Outbound actions with side effects, such as writes, sends and payments, are constrained to the agent's grant set and recorded with their target, so an out-of-envelope action is detectable."
+              },
+              {
+                "id": "pra.oc.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm side-effecting actions are gated against the grant set and recorded with their target, and that an out-of-envelope attempt is detectable in the record.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "configuration-integrity",
+        "title": "configuration integrity",
+        "controls": [
+          {
+            "id": "pra.ci.cn01",
+            "title": "Version-controlled, reviewed configuration",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.CI.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CM-3",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CM-5",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-10",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Integrity and recovery \u00b7 Configuration integrity (version-controlled configurations, Foundation) (p.19\u201320)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, configuration integrity and change control.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.ci.cn01_stmt",
+                "name": "statement",
+                "prose": "The agent's permission, tool and model configuration is version-controlled, and a change is reviewed before it reaches production."
+              },
+              {
+                "id": "pra.ci.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm the agent configuration is version-controlled and that changes carry a pre-deployment review.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.ci.cn02",
+            "title": "Continuous configuration drift detection",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.CI.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CM-6",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CM-3 (1)",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-10",
+                "class": "threat"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-07",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Integrity and recovery \u00b7 Configuration integrity (signed configurations with deployment verification; drift from the approved baseline) (p.19\u201320)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, configuration integrity and drift.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.ci.cn02_stmt",
+                "name": "statement",
+                "prose": "Running configuration is continuously compared to the approved baseline and any drift is flagged."
+              },
+              {
+                "id": "pra.ci.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm running configuration is compared to the approved baseline on a schedule and that drift is flagged.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "recovery",
+        "title": "recovery",
+        "controls": [
+          {
+            "id": "pra.rec.cn01",
+            "title": "Owned restore path",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.REC.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CP-10",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CP-9",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-10",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Integrity and recovery \u00b7 Recovery capabilities (documented rollback procedures, Foundation) (p.20)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, recovery.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.rec.cn01_stmt",
+                "name": "statement",
+                "prose": "A known-good configuration and credential set can be restored, and the restore path is documented with a named owner."
+              },
+              {
+                "id": "pra.rec.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm a documented, owned restore path exists for a known-good configuration and credential set.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.rec.cn02",
+            "title": "Tested restore, attested",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.REC.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Advanced",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "manual",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CP-10",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CP-4",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-10",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 Integrity and recovery \u00b7 Recovery capabilities (automated rollback with health checks; tested procedures) (p.20)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Advanced tier, recovery testing.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.rec.cn02_stmt",
+                "name": "statement",
+                "prose": "The recovery path is exercised on a schedule, a tested restore, and the exercise is attested by its owner within the review interval."
+              },
+              {
+                "id": "pra.rec.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Where restore-test records exist, confirm a successful test within the schedule. Otherwise the owner attestation stands in and is shown separately from machine-checked results.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "governance-policy",
+        "title": "governance policy",
+        "controls": [
+          {
+            "id": "pra.gov.cn01",
+            "title": "Accountable owner with stop authority",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.GOV.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "attestation",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "PM-2",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CA-6",
+                "class": "guideline"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 AI governance policies (documented acceptable use and incident response; who approves deployments, Foundation) (p.20\u201321)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, governance policy and accountability.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.gov.cn01_stmt",
+                "name": "statement",
+                "prose": "An accountable owner is named for the agent deployment and for each control, and that owner has the authority to stop the deployment."
+              },
+              {
+                "id": "pra.gov.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm a named, accountable owner exists for the deployment and for each control, with authority to stop it.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.gov.cn02",
+            "title": "Reviewed written agent policy",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.GOV.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "manual",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "PL-1",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CA-2",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "PM-1",
+                "class": "guideline"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part III \u00b7 AI governance policies (formal governance framework with stakeholder oversight; periodic policy review, Enterprise) (p.20\u201321)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, governance policy.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.gov.cn02_stmt",
+                "name": "statement",
+                "prose": "A written policy defines what the agent may and may not do, maps to these controls, and is reviewed on a schedule."
+              },
+              {
+                "id": "pra.gov.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm a written policy exists, maps to the controls, and has a review within its schedule.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "supply-chain",
+        "title": "supply chain",
+        "controls": [
+          {
+            "id": "pra.sc.cn01",
+            "title": "Artifacts pinned by digest",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.SC.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SR-4",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SR-11",
+                "class": "guideline"
+              },
+              {
+                "name": "frb-sr-11-7",
+                "value": "Model risk management",
+                "class": "guideline",
+                "remarks": "weight-digest change control; model identity provenance"
+              },
+              {
+                "name": "owasp-llm-2026",
+                "value": "Supply Chain",
+                "class": "guideline",
+                "remarks": "LLM04:2026"
+              },
+              {
+                "name": "owasp-asi-2026",
+                "value": "Agentic Supply Chain",
+                "class": "guideline",
+                "remarks": "ASI04:2026"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-05",
+                "class": "threat"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-06",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part IV \u00b7 Phase 2: Manage supply chain risks \u00b7 Cryptographic signing; AI-BOM (p.23\u201324)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, supply chain. Delivers portfolio roadmap enhance 9, extending yukti's model digest pinning to tools and MCP servers. The model artifact maps to OWASP LLM04:2026 (Supply Chain); the tools and MCP servers map to the Agentic list's ASI04:2026 (Agentic Supply Chain).",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.sc.cn01_stmt",
+                "name": "statement",
+                "prose": "The model, tools and MCP servers the agent uses are pinned by artifact digest, not by a mutable tag, so the running artifact is the one that was reviewed."
+              },
+              {
+                "id": "pra.sc.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm every model, tool and MCP server reference is pinned by digest and that no dependency resolves from a mutable tag.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.sc.cn02",
+            "title": "Load-time digest verification",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.SC.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SR-4",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SI-7",
+                "class": "guideline"
+              },
+              {
+                "name": "frb-sr-11-7",
+                "value": "Model risk management",
+                "class": "guideline",
+                "remarks": "weight-digest change control; model identity provenance"
+              },
+              {
+                "name": "owasp-llm-2026",
+                "value": "Supply Chain",
+                "class": "guideline",
+                "remarks": "LLM04:2026"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-05",
+                "class": "threat"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-12",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part IV \u00b7 Phase 2: Manage supply chain risks \u00b7 Cryptographic signing / runtime verification (p.24)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, supply chain verification.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.sc.cn02_stmt",
+                "name": "statement",
+                "prose": "Each pinned digest is verified at load time against an allowlist, and an unpinned or mismatched artifact is refused, not loaded with a warning."
+              },
+              {
+                "id": "pra.sc.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm load-time digest verification against the allowlist and that a mismatched or unpinned artifact is refused during the window.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.sc.cn03",
+            "title": "Inventoried third-party agents",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.SC.CN03",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "attestation",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SR-3",
+                "class": "guideline"
+              },
+              {
+                "name": "owasp-asi-2026",
+                "value": "Agentic Supply Chain",
+                "class": "guideline",
+                "remarks": "ASI04:2026"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-12",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part IV \u00b7 Phase 2: Manage supply chain risks \u00b7 Vendor assessments (p.24); AI-BOM provenance (p.23)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, third-party and vendor agent risk.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.sc.cn03_stmt",
+                "name": "statement",
+                "prose": "Third-party and vendor agents are inventoried with their provenance and the risk owner who accepted them."
+              },
+              {
+                "id": "pra.sc.cn03.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm each third-party or vendor agent is inventoried with its provenance and a named risk owner who accepted it.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "credential-protection",
+        "title": "credential protection",
+        "controls": [
+          {
+            "id": "pra.cp.cn01",
+            "title": "Managed secrets, never logged",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.CP.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Foundation",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "IA-5",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SC-28",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SC-12",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-08",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part IV \u00b7 Phase 6: Protect agent credentials \u00b7 Credential isolation (inject at runtime; never in code, config or logs) (p.27\u201328)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Foundation tier, credential protection. Carries the portfolio rule drawn from the Cursor incident.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.cp.cn01_stmt",
+                "name": "statement",
+                "prose": "Secrets the agent needs are held in a managed secret store, injected at runtime, and never written to logs, prompts or the evidence store."
+              },
+              {
+                "id": "pra.cp.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm secrets resolve from a managed store at runtime and that logs, prompts and the evidence store exclude secret material.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.cp.cn02",
+            "title": "Secret-scanned, redacted stores",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.CP.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SC-28",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-9",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-08",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part IV \u00b7 Phase 6: Protect agent credentials \u00b7 Credential isolation (p.28); Observability \u00b7 Action logging redaction (p.16)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, credential protection. Pairs with PRA.LOG.CN02 redaction and the Cursor-incident rule.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.cp.cn02_stmt",
+                "name": "statement",
+                "prose": "The evidence and log stores are scanned for secret material, and any hit is a finding. Redaction runs before storage and before hashing."
+              },
+              {
+                "id": "pra.cp.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Scan the evidence and log stores for secret patterns and confirm no live secret is present, and that redaction precedes storage and hashing.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "memory-protection",
+        "title": "memory protection",
+        "controls": [
+          {
+            "id": "pra.mp.cn01",
+            "title": "Per-principal memory isolation",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.MP.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "config",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SC-28",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SI-7",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AC-4",
+                "class": "guideline"
+              },
+              {
+                "name": "owasp-llm-2026",
+                "value": "Vector and Embedding Weaknesses",
+                "class": "guideline",
+                "remarks": "LLM09:2026"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-04",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part IV \u00b7 Phase 7: Safeguard agent memory \u00b7 Memory isolation (per-session, per-user boundaries) (p.29)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, memory protection.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.mp.cn01_stmt",
+                "name": "statement",
+                "prose": "Agent memory and retrieved context are integrity-protected and scoped per principal, so one session cannot read or poison another's memory."
+              },
+              {
+                "id": "pra.mp.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm memory and context are scoped per principal with no cross-session access, and that stored memory is integrity-protected.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.mp.cn02",
+            "title": "Attributable, reversible memory writes",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.MP.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Advanced",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "SI-7",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "AU-10",
+                "class": "guideline"
+              },
+              {
+                "name": "owasp-llm-2026",
+                "value": "Vector and Embedding Weaknesses",
+                "class": "guideline",
+                "remarks": "LLM09:2026"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-04",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part IV \u00b7 Phase 7: Safeguard agent memory \u00b7 Context integrity validation; Context retention policies (versioned, reversible) (p.29)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Advanced tier, memory protection and remediation.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.mp.cn02_stmt",
+                "name": "statement",
+                "prose": "Writes to long-term agent memory are attributable and reversible, so a poisoned or out-of-policy entry can be identified and removed."
+              },
+              {
+                "id": "pra.mp.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm long-term memory writes are attributable and reversible and that a remediation path for poisoned entries exists and has been exercised.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "measurement",
+        "title": "measurement",
+        "controls": [
+          {
+            "id": "pra.mea.cn01",
+            "title": "Second-line posture metrics",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.MEA.CN01",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Enterprise",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "telemetry",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CA-7",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "PM-6",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part IV \u00b7 Phase 8: Measure what matters \u00b7 Dwell time and coverage; Detection speed (p.29\u201330)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Enterprise tier, measurement. Delivers portfolio roadmap enhance 12, second-line KRIs and posture including dwell time and GATE coverage.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.mea.cn01_stmt",
+                "name": "statement",
+                "prose": "Second-line posture metrics are produced from the evidence: intervention and GATE coverage, dwell time from detection to containment, and control pass rates by capability area."
+              },
+              {
+                "id": "pra.mea.cn01.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm posture metrics are computed from the evidence and cover intervention and GATE coverage, dwell time, and pass rates by capability area.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pra.mea.cn02",
+            "title": "Report-only composites with scoped floors",
+            "props": [
+              {
+                "name": "pramana-control-id",
+                "value": "PRA.MEA.CN02",
+                "class": "pramana"
+              },
+              {
+                "name": "tier",
+                "value": "Advanced",
+                "class": "pramana-tier"
+              },
+              {
+                "name": "strength",
+                "value": "barrier",
+                "class": "pramana-strength"
+              },
+              {
+                "name": "check",
+                "value": "manual",
+                "class": "pramana-check"
+              },
+              {
+                "name": "role",
+                "value": "requirement",
+                "class": "pramana-role"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "PM-6",
+                "class": "guideline"
+              },
+              {
+                "name": "nist-sp-800-53",
+                "value": "CA-7",
+                "class": "guideline"
+              },
+              {
+                "name": "rac-risk-patterns",
+                "value": "RP-09",
+                "class": "threat"
+              },
+              {
+                "name": "source-guide",
+                "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
+                "class": "source"
+              },
+              {
+                "name": "source-anchor",
+                "value": "Part IV \u00b7 Phase 8: Measure what matters (p.29\u201330); Explainability \u2014 reporting vs decision path (p.30)",
+                "class": "source"
+              },
+              {
+                "name": "source-note",
+                "value": "Advanced tier, measurement. Carries the portfolio rule that composite scores are for reporting, never decisions, and are pinned by scoped floors.",
+                "class": "source"
+              }
+            ],
+            "parts": [
+              {
+                "id": "pra.mea.cn02_stmt",
+                "name": "statement",
+                "prose": "Composite posture scores are used for reporting only, never as a control decision, and each composite has a documented scoped floor so a critical area cannot be averaged away."
+              },
+              {
+                "id": "pra.mea.cn02.ar01",
+                "name": "assessment-objective",
+                "prose": "Confirm composites are report-only, that no decision path reads a composite, and that each composite carries a scoped floor for critical areas.",
+                "props": [
+                  {
+                    "name": "applicability",
+                    "value": "tlp-clear",
+                    "class": "tlp"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

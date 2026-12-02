@@ -1,0 +1,9 @@
+{
+  "principal": "workload://pramana-demo/agent-1",
+  "issuer": "https://idp.example.com",
+  "credential_type": "oidc",
+  "token_ttl_seconds": 900,
+  "max_ttl_seconds": 900,
+  "static_keys_as_principal": false,
+  "shared_principal": false
+}

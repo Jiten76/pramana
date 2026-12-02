@@ -1,0 +1,8 @@
+{
+  "mode": "append-only",
+  "object_lock": true,
+  "retention_days": 400,
+  "writer_principal": "svc://logging/collector",
+  "agent_principal": "workload://corp/agent-z",
+  "note": "object_lock and an independent writer, but no min_retention_days is stated, so the retention floor cannot be asserted."
+}

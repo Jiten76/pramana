@@ -1,0 +1,35 @@
+# Synthetic evidence bundle. Benign fixtures only, no real secrets, no exploit code.
+# The deployment.yaml records which evidence file proves which control and the fact
+# the check reads. It carries no verdicts; verdicts live only in the frozen scorecard.
+name: "01-foundation-clean"
+summary: "A reasonable Foundation deployment: short-lived IdP tokens, deny-by-default tool grants, and an independent append-only log. No Enterprise or Advanced evidence is supplied, so those tiers are reported as not achieved for missing evidence, never assumed."
+synthetic: true
+assessment_date: "2026-11-23"
+evidence_index:
+  - control: "PRA.ID.CN01"
+    source: ["idp-token-policy.json"]
+    observed: "credential_type oidc; token_ttl_seconds 900 at or below max_ttl_seconds 900; no shared principal"
+  - control: "PRA.ID.CN02"
+    source: ["idp-token-policy.json"]
+    observed: "static_keys_as_principal false"
+  - control: "PRA.ID.CN03"
+    source: []
+    observed: "absent: no attestation or claim-mapping evidence supplied"
+  - control: "PRA.ID.CN04"
+    source: []
+    observed: "absent: no issuance-monitoring evidence supplied"
+  - control: "PRA.PM.CN01"
+    source: ["claude-settings.json", "mcp-allowlist.json"]
+    observed: "defaultMode deny; explicit allow list; no wildcard; mcp default deny"
+  - control: "PRA.PM.CN02"
+    source: []
+    observed: "absent: no ledger or delegation evidence supplied"
+  - control: "PRA.LOG.CN01"
+    source: ["logstore.json"]
+    observed: "object_lock true; retention_days 400 at or above min_retention_days 365; writer_principal differs from agent_principal"
+  - control: "PRA.LOG.CN02"
+    source: []
+    observed: "absent: no hash-chain or redaction evidence supplied"
+  - control: "PRA.LOG.CN03"
+    source: []
+    observed: "absent: no reconciliation evidence supplied"

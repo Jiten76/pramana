@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "defaultMode": "deny",
+    "allow": ["Read(./repo/**)", "Bash(pytest -q)", "mcp(tickets-readonly)"],
+    "deny": [],
+    "wildcards": false,
+    "ambient_credentials": { "inherited_admin_role": false, "unscoped_cloud_profile": false }
+  }
+}

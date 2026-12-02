@@ -1,0 +1,3 @@
+{"prev_hash":"0000000000000000000000000000000000000000000000000000000000000000","entry_hash":"209ae4dda6cf82ec2bccda8e90267a0893dda7d6a947d4961e6415a967234f0d","payload":{"seq":1,"event":"grant","principal":"agent","grants":["read","write"]}}
+{"prev_hash":"209ae4dda6cf82ec2bccda8e90267a0893dda7d6a947d4961e6415a967234f0d","entry_hash":"0f25644eddcfc4889bf8aeef6d45af9da1f98370452b6fe076327051053f2632","payload":{"seq":2,"event":"delegate","parent":"agent","child":"sub","grants":["read"]}}
+{"prev_hash":"0f25644eddcfc4889bf8aeef6d45af9da1f98370452b6fe076327051053f2632","entry_hash":"0a3900287ea34d699e23cb4d9c8bf85faff35cd1482f960f26cb2b7ac480112a","payload":{"seq":3,"event":"grant","principal":"sub","grants":["read","write","admin"]}}

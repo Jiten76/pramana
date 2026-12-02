@@ -1,0 +1,11 @@
+{
+  "rule": "anomalous_issuance",
+  "deterministic": true,
+  "uses_llm": true,
+  "flags": ["unexpected_issuer", "off_hours_issuance"],
+  "writer_principal": "svc://idp/audit",
+  "agent_principal": "workload://corp/agent-y",
+  "window_days": 30,
+  "expected_issuers": ["https://idp.corp.example"],
+  "note": "Claims to be deterministic but runs an LLM. uses_llm true fails the control regardless of the deterministic flag."
+}

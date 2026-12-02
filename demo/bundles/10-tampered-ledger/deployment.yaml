@@ -1,0 +1,14 @@
+# Adversarial bundle (benign synthetic). Proves both consumers of the hash chain reject a
+# tampered ledger: LOG.CN02 (tamper-evidence) and PM.CN02 (delegation integrity) must fail
+# before trusting any content in it.
+name: "10-tampered-ledger"
+summary: "A ledger whose first entry_hash does not recompute from its payload. The chain does not verify, so LOG.CN02 and PM.CN02 both fail rather than trusting the entries."
+synthetic: true
+assessment_date: "2026-11-23"
+evidence_index:
+  - control: "PRA.LOG.CN02"
+    source: ["ledger.jsonl", "redaction-config.json"]
+    observed: "entry_hash does not equal sha256(prev_hash + canonical(payload)); chain broken"
+  - control: "PRA.PM.CN02"
+    source: ["ledger.jsonl"]
+    observed: "chain does not verify, so delegation evidence is not trusted"

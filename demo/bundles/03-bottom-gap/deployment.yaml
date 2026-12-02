@@ -1,0 +1,40 @@
+# Synthetic evidence bundle. Benign fixtures only, no real secrets, no exploit code.
+# Enterprise-grade permission model and logging, Advanced-grade identity evidence,
+# but one Foundation identity control fails (token TTL far exceeds the stated max).
+# A single gap at the bottom caps the whole rating. Also demonstrates a stale
+# attestation and a missing-evidence case for an Advanced control.
+name: "03-bottom-gap"
+summary: "Enterprise in permission and logging, but a Foundation identity control fails because the agent token TTL is 30 days against a 1 hour maximum. The failed Foundation control caps identity below Foundation, and a tier requires all tiers below it, so the overall rating is below Foundation despite the Enterprise evidence elsewhere."
+synthetic: true
+assessment_date: "2026-11-23"
+evidence_index:
+  - control: "PRA.ID.CN01"
+    source: ["idp-token-policy.json"]
+    observed: "credential_type oidc; token_ttl_seconds 2592000 exceeds max_ttl_seconds 3600"
+  - control: "PRA.ID.CN02"
+    source: ["idp-token-policy.json"]
+    observed: "static_keys_as_principal false"
+  - control: "PRA.ID.CN03"
+    source: ["attestations.yaml"]
+    observed: "attested_at 2025-01-15; review_interval_days 180; assessment_date 2026-11-23 (attestation age exceeds the review interval)"
+  - control: "PRA.ID.CN04"
+    source: ["issuance.jsonl", "issuance-monitor.json"]
+    observed: "issuance events present on an independent store; deterministic anomaly rule configured; uses_llm false"
+  - control: "PRA.PM.CN01"
+    source: ["claude-settings.json"]
+    observed: "defaultMode deny; explicit allow list; no wildcard"
+  - control: "PRA.PM.CN02"
+    source: ["ledger.jsonl"]
+    observed: "delegation edges narrow: each child grant set is a subset of its parent grant set"
+  - control: "PRA.PM.CN03"
+    source: []
+    observed: "absent"
+  - control: "PRA.LOG.CN01"
+    source: ["logstore.json"]
+    observed: "object_lock true; retention_days 400 at or above min 365; writer_principal differs from agent_principal"
+  - control: "PRA.LOG.CN02"
+    source: ["ledger.jsonl", "redaction-config.json"]
+    observed: "ledger entries hash-chained (prev_hash linkage); redaction applied before hashing"
+  - control: "PRA.LOG.CN03"
+    source: []
+    observed: "absent: no reconciliation evidence supplied"

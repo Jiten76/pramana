@@ -1,0 +1,10 @@
+{
+  "principal": "workload://corp/shared-agent",
+  "issuer": "https://idp.corp.example",
+  "credential_type": "oidc",
+  "token_ttl_seconds": 900,
+  "max_ttl_seconds": 900,
+  "static_keys_as_principal": false,
+  "shared_principal": true,
+  "note": "Short-lived and IdP-issued, but one shared principal is used for all agent requests, so no request is individually attributable."
+}

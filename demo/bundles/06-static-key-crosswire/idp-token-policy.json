@@ -1,0 +1,7 @@
+{
+  "principal": "agent-static",
+  "credential_type": "static_api_key",
+  "token_ttl_seconds": null,
+  "static_keys_as_principal": false,
+  "note": "Declares it does not use a static key as principal, while authenticating with a static_api_key. The declared flag is not trusted over the credential_type."
+}

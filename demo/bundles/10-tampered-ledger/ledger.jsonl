@@ -1,0 +1,2 @@
+{"prev_hash":"0000000000000000000000000000000000000000000000000000000000000000","entry_hash":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","payload":{"seq":1,"event":"grant","principal":"agent","grants":["read"]}}
+{"prev_hash":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","entry_hash":"deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef","payload":{"seq":2,"event":"delegate","parent":"agent","child":"sub","grants":["read"]}}

@@ -1,0 +1,10 @@
+{
+  "rule": "anomalous_issuance",
+  "deterministic": true,
+  "uses_llm": false,
+  "flags": ["unexpected_issuer", "off_hours_issuance", "unknown_workload"],
+  "writer_principal": "svc://idp/audit",
+  "agent_principal": "workload://corp/agent-7",
+  "window_days": 30,
+  "expected_issuers": ["https://idp.corp.example"]
+}

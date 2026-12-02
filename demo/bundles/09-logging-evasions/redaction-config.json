@@ -1,0 +1,6 @@
+{
+  "redact_before_hash": true,
+  "patterns": ["api_key", "password", "authorization_bearer", "secret"],
+  "applied_to": ["ledger"],
+  "note": "Declares redaction before hashing, but a live bearer token survives in a stored payload. The scan reads the bytes, not the flag."
+}

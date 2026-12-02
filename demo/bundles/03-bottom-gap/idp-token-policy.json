@@ -1,0 +1,9 @@
+{
+  "principal": "workload://corp/agent-7",
+  "issuer": "https://idp.corp.example",
+  "credential_type": "oidc",
+  "token_ttl_seconds": 2592000,
+  "max_ttl_seconds": 3600,
+  "static_keys_as_principal": false,
+  "note": "IdP-issued, not a static key, but the 30 day TTL far exceeds the 1 hour maximum this deployment states, so it is not a short-lived credential."
+}

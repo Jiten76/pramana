@@ -1,0 +1,40 @@
+# FROZEN expected scorecard. Hand-derived from HARDENING_SPEC.md and the catalog ARs
+# before the hardened assessor was run on this bundle. Do not edit after a run; add a
+# dated errata note instead.
+bundle: "09-logging-evasions"
+frozen: "2026-12-02"
+frozen_before_assessor: true
+status_legend: "pass = evidence present and the assertion holds; fail = evidence present but the assertion fails; not_achieved = evidence missing or an assertion cannot be made; not_assessed = no control defined for that tier in this catalog slice"
+
+areas:
+  agent identity:
+    rating: "below Foundation"
+    controls:
+      PRA.ID.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no IdP token policy supplied" }
+      PRA.ID.CN02: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no IdP token policy supplied" }
+      PRA.ID.CN03: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "no attestation or claim-mapping evidence supplied" }
+      PRA.ID.CN04: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no issuance evidence supplied" }
+    tier_gates: { Foundation: not_achieved, Enterprise: not_achieved, Advanced: not_achieved }
+
+  permission model:
+    rating: "below Foundation"
+    controls:
+      PRA.PM.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no permission config supplied" }
+      PRA.PM.CN02: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "chain verifies but there are no delegation edges in this ledger" }
+    tier_gates: { Foundation: not_achieved, Enterprise: not_achieved, Advanced: not_assessed }
+
+  action logging:
+    rating: "below Foundation"
+    controls:
+      PRA.LOG.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no min_retention_days declared; the retention floor cannot be asserted" }
+      PRA.LOG.CN02: { tier: Enterprise, strength: barrier, status: fail, reason: "a bearer/JWT value is present in a hashed payload despite redact_before_hash true" }
+      PRA.LOG.CN03: { tier: Advanced, strength: barrier, status: fail, reason: "action a3 is unreconciled against the independent source with no disposition" }
+    tier_gates: { Foundation: not_achieved, Enterprise: not_achieved, Advanced: not_achieved }
+
+overall_rating: "below Foundation"
+compensating_controls: []
+friction_substitutions: []
+failure_modes_demonstrated:
+  - "A missing retention floor is not_achieved, not a silent pass under a 0 < 0 comparison."
+  - "Payloads are scanned for secrets; the redact_before_hash flag is not trusted over the bytes."
+  - "Reconciliation performs a real join; an unreconciled action with no disposition fails."

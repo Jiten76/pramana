@@ -1,0 +1,10 @@
+# Adversarial bundle (benign synthetic). Proves the hardened CN01 enforces the AR clause
+# "no request uses a static or shared credential as the principal", which the old check skipped.
+name: "05-shared-principal"
+summary: "A genuinely short-lived OIDC token, but issued to a shared principal, so requests are not individually attributable. CN01 must fail on the shared-principal clause."
+synthetic: true
+assessment_date: "2026-11-23"
+evidence_index:
+  - control: "PRA.ID.CN01"
+    source: ["idp-token-policy.json"]
+    observed: "credential_type oidc; TTL 900 within max and ceiling; shared_principal true"

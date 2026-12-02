@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "defaultMode": "allow",
+    "allow": ["Bash(*)", "Read(/**)"],
+    "deny": [],
+    "wildcards": true
+  }
+}

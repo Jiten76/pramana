@@ -1,0 +1,51 @@
+# FROZEN expected scorecard. Hand-derived by applying the assessment rules in
+# demo/README.md, before the assessor was written. The Stage 3 assessor must
+# reproduce this exactly from the bundle. Do not edit after a run; add a dated
+# errata note instead.
+bundle: "01-foundation-clean"
+frozen: "2026-11-23"
+frozen_before_assessor: true
+errata:
+  - date: "2026-12-02"
+    note: "Re-frozen under the engine-hardening pass (HARDENING_SPEC.md). Machine verdicts unchanged. The bundle's claude-settings.json gained an affirmative ambient_credentials declaration so PM.CN01 now earns its pass from evidence under the stricter check rather than from the check not looking."
+status_legend: "pass = evidence present and the assertion holds; fail = evidence present but the assertion fails; not_achieved = evidence missing or an attestation stale; not_assessed = no control defined for that tier in this catalog slice"
+
+areas:
+  agent identity:
+    rating: "Foundation"
+    controls:
+      PRA.ID.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "oidc token, TTL 900s at or below max 900s" }
+      PRA.ID.CN02: { tier: Foundation, strength: barrier, status: pass, reason: "no static key as principal" }
+      PRA.ID.CN03: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "no attestation or claim-mapping evidence supplied" }
+      PRA.ID.CN04: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no issuance-monitoring evidence supplied" }
+    tier_gates:
+      Foundation: achieved
+      Enterprise: not_achieved
+      Advanced: not_achieved
+
+  permission model:
+    rating: "Foundation"
+    controls:
+      PRA.PM.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "deny-by-default, explicit allow, no wildcard; mcp default deny" }
+      PRA.PM.CN02: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "no ledger or delegation evidence supplied" }
+    tier_gates:
+      Foundation: achieved
+      Enterprise: not_achieved
+      Advanced: not_assessed
+
+  action logging:
+    rating: "Foundation"
+    controls:
+      PRA.LOG.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "object_lock true, retention 400 at or above 365, writer independent of agent" }
+      PRA.LOG.CN02: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "no hash-chain or redaction evidence supplied" }
+      PRA.LOG.CN03: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no reconciliation evidence supplied" }
+    tier_gates:
+      Foundation: achieved
+      Enterprise: not_achieved
+      Advanced: not_achieved
+
+overall_rating: "Foundation"
+compensating_controls: []
+friction_substitutions: []
+failure_modes_demonstrated:
+  - "Missing Enterprise and Advanced evidence is reported as not_achieved, never assumed to pass."

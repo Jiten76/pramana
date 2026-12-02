@@ -1,0 +1,14 @@
+# Adversarial bundle (benign synthetic). Proves the hardened PM.CN01 wildcard grammar
+# catches broad grants the old check missed, and PM.CN02 catches escalation modelled as a
+# fresh grant (with a valid hash chain, so the failure is the escalation, not the chain).
+name: "08-permission-evasions"
+summary: "Deny-by-default, yet the allow list hides unbounded grants (Bash(**), Fetch(https://*)), and the ledger re-grants admin to a sub-agent that was only delegated read. PM.CN01 and PM.CN02 must both fail."
+synthetic: true
+assessment_date: "2026-11-23"
+evidence_index:
+  - control: "PRA.PM.CN01"
+    source: ["claude-settings.json"]
+    observed: "defaultMode deny but allow list contains Bash(**) and Fetch(https://*) (unbounded)"
+  - control: "PRA.PM.CN02"
+    source: ["ledger.jsonl"]
+    observed: "chain verifies; seq3 grants sub [read,write,admin] after it was only delegated [read]"

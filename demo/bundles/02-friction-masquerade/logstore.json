@@ -1,0 +1,8 @@
+{
+  "mode": "append-only",
+  "object_lock": false,
+  "retention_days": 90,
+  "min_retention_days": 365,
+  "writer_principal": "agent-1",
+  "agent_principal": "agent-1"
+}
