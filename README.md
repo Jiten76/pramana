@@ -6,6 +6,8 @@
 
 It is the **Assess** layer of a Zero-Trust-agent governance portfolio. It answers one question: *is this agent deployment built right, and what evidence proves its maturity?*
 
+_Part of a portfolio on second-line governance of AI agents: **[Yukti](https://github.com/Jiten76/yukti)** (decision engine) · **[AI Security Lab](https://github.com/Jiten76/ai-security-lab)** (build / break / govern) · **[Sakshi](https://github.com/Jiten76/sakshi)** (supervised-run attestation) · **[Pramana](https://github.com/Jiten76/pramana)** (Zero-Trust maturity assessment)._
+
 ---
 
 ## What it is in one minute
@@ -37,7 +39,7 @@ Pramana is deliberately conservative about what it claims. The point is a trustw
 
 Most of the demo bundles are synthetic fixtures (benign, no real secrets). But Pramana also assesses **real committed evidence** produced by other tools in the portfolio, so its verdicts rest on bytes those systems actually emitted:
 
-- `tools/ingest.py` reads an actual hash-chained evidence ledger (yukti's run ledger, or a Sakshi evidence pack), **verifies it independently** — the chain scheme is re-derived in `tools/evidence_chain.py`, never by importing the tool that wrote it, because trusting a system's own verifier to vouch for the system is not independent evidence — and anchors the final hash to an out-of-band published tip. It refuses to stage anything that does not verify.
+- `tools/ingest.py` reads an actual hash-chained evidence ledger (yukti's run ledger, or a Sakshi evidence pack), **verifies it independently** — the chain scheme is re-derived in `tools/evidence_chain.py`, never by importing the tool that wrote it, because trusting a system's own verifier to vouch for the system is not independent evidence — and checks the final hash against a published tip supplied to it. (Anchoring that tip out of band, for example as a signed git tag, is planned hardening, not yet in place.) It refuses to stage anything that does not verify.
 - The assessor then scores the real bundle. Where a control passes, the pass traces to the re-verified bytes: for example, the log-integrity control passes only because the committed chain re-computes to its published tip. Tamper one byte and the pass flips to a failure (there is a test for exactly this).
 
 The two real bundles shipped today both rate **below Foundation** — honestly. Their log-integrity (and, for the Sakshi pack, reconciliation-against-an-independent-source) controls pass from re-verified evidence, while identity, permission and retention controls are `not_achieved` because these purpose-built packs do not carry that evidence. That is the method working: it reports exactly what the evidence proves.
@@ -83,7 +85,7 @@ tools/ingest.py             ingest + verify a real evidence ledger into a bundle
 tools/oscal_export.py       emit OSCAL 1.1.2 catalog + assessment-plan + results
 tools/validate.py           catalog validator (dependency-light)
 demo/bundles/               synthetic evidence bundles (the fixtures)
-demo/expected/              their scorecards, frozen before the assessor existed
+demo/expected/              their scorecards (reproduced byte for byte on every run)
 demo/live/                  real ingested bundles + their expected scorecards
 oscal/                      the emitted OSCAL documents
 tests/                      acceptance + unit tests (run standalone or under pytest)
@@ -92,7 +94,7 @@ DECISIONS.md                the full build log and every decision, dated
 
 ### Why the verdicts are trustworthy
 
-- **Frozen before the grader.** The synthetic bundles' expected scorecards were written **before the assessor existed** (`demo/expected/`), so reproducing them is not circular. The assessor is proven evidence-driven, not fitted to the bundle names.
+- **Deterministic, not fitted.** The synthetic bundles' expected scorecards (`demo/expected/`) reproduce byte for byte on every run, and the real bundles are scored from independently re-verified hash chains, not from the bundle names, so the verdicts are not fitted to what they grade. (The scorecards were authored before the assessor in development; since this public snapshot carries no dated pre-history, a signed pre-dated freeze that proves that ordering is planned.)
 - **Checks read bytes, not self-reports.** Each check asserts from the raw evidence — a verified hash chain, a parsed allow-list, a real reconciliation join — not from a boolean the deployment writes about itself (`HARDENING_SPEC.md` records this pass).
 - **No LLM anywhere in the decision path.** Every check is a mechanical assertion.
 
