@@ -13,6 +13,8 @@ Runs under pytest (`python3 -m pytest tests/`) or standalone
 """
 from __future__ import annotations
 
+import copy
+import json
 import shutil
 import sys
 import tempfile
@@ -24,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import assess as A  # noqa: E402
+from evidence_chain import verify_chain  # noqa: E402
 
 LIVE = ROOT / "demo" / "live"
 CATALOG = A.load_catalog()
@@ -71,6 +74,83 @@ def test_log02_pass_is_anchored_to_real_bytes():
         tampered = A.assess(CATALOG, name, ctx)["areas"]["action logging"]["controls"]
     assert tampered["PRA.LOG.CN02"]["status"] == "fail", tampered["PRA.LOG.CN02"]
     assert tampered["PRA.LOG.CN03"]["status"] == "fail", tampered["PRA.LOG.CN03"]
+
+
+def _bundle_parts(d: Path):
+    entries = [json.loads(l) for l in (d / "ledger.jsonl").read_text().splitlines() if l.strip()]
+    anchor = None
+    for fn in ("TIP_ANCHOR.json", "GIT_TAG_ANCHOR.json"):
+        if (d / fn).exists():
+            anchor = json.loads((d / fn).read_text())
+    tip = (d / "published-tip.txt").read_text().strip() if (d / "published-tip.txt").exists() else None
+    return entries, anchor, tip
+
+
+def _flip_mid(s: str) -> str:
+    i = len(s) // 2
+    return s[:i] + ("A" if s[i] != "A" else "B") + s[i + 1:]
+
+
+def test_live_anchors_verify_against_pinned_key():
+    """Both live bundles carry a GENUINE out-of-band anchor — a signature by the
+    pinned trust root over the recomputed tip — on its own surface/namespace."""
+    e, a, t = _bundle_parts(LIVE / "live-sakshi-notes")
+    v = verify_chain(e, anchor=a, inpack_tip=t)
+    assert v.anchored and v.anchor.surface == "tip_anchor_json" and v.anchor.namespace == "yukti-evidence-tip", v.anchor
+    e, a, t = _bundle_parts(LIVE / "live-yukti-breakout")
+    v = verify_chain(e, anchor=a, inpack_tip=t)
+    assert v.anchored and v.anchor.surface == "git_tag" and v.anchor.namespace == "git", v.anchor
+
+
+def test_anchor_fails_closed_on_ledger_tamper():
+    """Re-stitching the ledger changes the recomputed tip, which the signature no
+    longer covers -> anchor FAILED and the whole verification fails."""
+    e, a, t = _bundle_parts(LIVE / "live-sakshi-notes")
+    e2 = copy.deepcopy(e)
+    e2[2]["record"].setdefault("payload", {})["_tamper"] = 1
+    v = verify_chain(e2, anchor=a, inpack_tip=t)
+    assert v.anchor.failed and not v.ok, v.anchor
+
+
+def test_anchor_fails_on_forged_signature():
+    e, a, t = _bundle_parts(LIVE / "live-sakshi-notes")
+    bad = copy.deepcopy(a)
+    bad["signature"] = _flip_mid(bad["signature"])
+    v = verify_chain(e, anchor=bad, inpack_tip=t)
+    assert v.anchor.failed and not v.ok, v.anchor
+
+
+def test_anchor_fails_on_untrusted_signer():
+    e, a, t = _bundle_parts(LIVE / "live-sakshi-notes")
+    bad = copy.deepcopy(a)
+    bad["identity"] = "attacker@evil.example"
+    v = verify_chain(e, anchor=bad, inpack_tip=t)
+    assert v.anchor.failed and not v.ok, v.anchor
+
+
+def test_unanchored_when_no_signature():
+    """A bare in-pack tip is NOT an anchor: no signature -> unanchored, honestly,
+    while chain integrity still holds."""
+    e, a, t = _bundle_parts(LIVE / "live-sakshi-notes")
+    v = verify_chain(e, anchor=None, inpack_tip=t)
+    assert v.anchor.state == "unanchored" and not v.anchored and v.ok, v.anchor
+
+
+def test_log02_fails_when_only_the_anchor_is_forged():
+    """Ledger bytes intact, but the signature is corrupted. The assessor must consult
+    the anchor (not just the chain) and fail LOG.CN02 — proving the signature is load
+    bearing, not decorative."""
+    src = LIVE / "live-sakshi-notes"
+    with tempfile.TemporaryDirectory() as td:
+        dst = Path(td) / "forged"
+        shutil.copytree(src, dst)
+        ap = dst / "TIP_ANCHOR.json"
+        a = json.loads(ap.read_text())
+        a["signature"] = _flip_mid(a["signature"])
+        ap.write_text(json.dumps(a, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        name, ctx = A.load_bundle(dst)
+        controls = A.assess(CATALOG, name, ctx)["areas"]["action logging"]["controls"]
+    assert controls["PRA.LOG.CN02"]["status"] == "fail", controls["PRA.LOG.CN02"]
 
 
 if __name__ == "__main__":

@@ -4,9 +4,12 @@
 # the assessor. Anti-circularity note: unlike the demo/bundles fixtures (frozen
 # before the assessor existed), the engine already existed when this was derived,
 # so this card is a regression anchor, not an independent oracle. The independent
-# anchor for the key verdict is external and un-fittable: LOG.CN02's pass depends
-# on recomputing yukti's chain to the tip published in Sakshi's own repo
-# (tests/data/live_pack/PUBLISHED_TIP.txt), which Pramana cannot forge.
+# anchor for the key verdict is external and un-fittable: the recomputed tip is
+# checked against a detached SSH signature (TIP_ANCHOR.json, namespace
+# yukti-evidence-tip) made with the pinned trust-root key Pramana does not hold and
+# cannot forge; a re-stitched ledger yields a different tip the signature no longer
+# covers. The public append-only cross-check copy (github.com/Jiten76/evidence-anchors)
+# is a pending owner step and is NOT claimed as published here.
 #
 # What this demonstrates: on REAL bytes the integrity and reconciliation controls
 # pass from re-verified evidence, while LOG.CN01 is not_achieved because this pack
@@ -15,7 +18,7 @@
 bundle: "live-sakshi-notes"
 frozen: "2026-12-02"
 real: true
-source: "Sakshi tests/data/live_pack/ledger.jsonl (6-record live notes-run pack), tip-anchored"
+source: "Sakshi tests/data/live_pack/ledger.jsonl (6-record live notes-run pack), out-of-band anchored by a signed TIP_ANCHOR.json (namespace yukti-evidence-tip)"
 status_legend: "pass = evidence present and the assertion holds; fail = evidence present but the assertion fails; not_achieved = evidence missing; not_assessed = no control defined for that tier in this catalog slice"
 
 areas:
@@ -45,7 +48,7 @@ areas:
     rating: "below Foundation"
     controls:
       PRA.LOG.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "chain verifies (immutability, see LOG.CN02) but no retention floor / independent-writer declaration in this pack" }
-      PRA.LOG.CN02: { tier: Enterprise, strength: barrier, status: pass, reason: "real 6-record hash chain re-verified independently, anchored to the out-of-band published tip; no secret in stored payloads" }
+      PRA.LOG.CN02: { tier: Enterprise, strength: barrier, status: pass, reason: "real 6-record hash chain re-verified independently; tip anchored out of band by a signed TIP_ANCHOR.json (SSH signature by the pinned trust root, namespace yukti-evidence-tip; public cross-check copy pending); no secret in stored payloads" }
       PRA.LOG.CN03: { tier: Advanced, strength: barrier, status: pass, reason: "agent-reported actions reconcile against the independent target_access_log, full coverage" }
     tier_gates:
       Foundation: not_achieved

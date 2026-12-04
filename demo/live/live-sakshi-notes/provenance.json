@@ -5,16 +5,21 @@
   "source": {
     "repo": "sakshi",
     "path": "tests/data/live_pack/ledger.jsonl",
-    "git_commit": "515c7d2938ad01ab23e42d264b5d311865dec34c",
-    "published_tip_path": "tests/data/live_pack/PUBLISHED_TIP.txt"
+    "git_commit": "da6cfebe1365bd555793e0a198255f19cca6cd03"
   },
   "chain": {
     "scheme": "yukti.core.evidence.chain_file \u2014 re-derived independently in tools/evidence_chain.py (no yukti import)",
     "records": 6,
-    "computed_tip": "9bcee2ca991624d3941a514a6ec47f14f78af78a32504d550eca2e2cda16e05c",
-    "tip_anchored_out_of_band": true
+    "recomputed_tip": "9bcee2ca991624d3941a514a6ec47f14f78af78a32504d550eca2e2cda16e05c"
   },
-  "verified_at": "2026-12-02T22:59:53Z",
+  "anchor": {
+    "state": "verified",
+    "surface": "tip_anchor_json",
+    "namespace": "yukti-evidence-tip",
+    "signer": "34012423+Jiten76@users.noreply.github.com",
+    "detail": "detached SSH signature over the recomputed tip verifies against the pinned trust root (namespace yukti-evidence-tip)"
+  },
+  "verified_at": "2026-12-04T20:35:56Z",
   "verifier": "pramana tools/ingest.py",
-  "note": "Chain linkage, per-record content-address and the out-of-band tip were all re-verified from the copied bytes. Pramana never re-hashed the payloads; a re-hash would verify Pramana's own arithmetic, not yukti's committed ledger."
+  "note": "Chain linkage and per-record content-address were re-verified from the copied bytes, and the tip was recomputed by chaining on recomputed entry hashes. Pramana never re-hashed the payloads; a re-hash would verify Pramana's own arithmetic, not yukti's committed ledger. The anchor state above is the fail-closed out-of-band verdict: 'verified' means a signature by the pinned trust root signs this exact tip."
 }

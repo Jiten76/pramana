@@ -4,8 +4,8 @@ name: live-yukti-breakout
 real: true
 synthetic: false
 summary: Real 10-record evidence ledger ingested from attempts-ledger.jsonl and independently
-  re-verified in yukti's chain scheme, anchored to the out-of-band published tip.
-assessment_date: '2026-12-02'
+  re-verified in yukti's chain scheme, anchored out of band (git_tag, namespace git).
+assessment_date: '2026-12-04'
 provenance: provenance.json
 note: Evidence is the verbatim committed ledger. Scoring this bundle into the maturity
   scorecard (control mapping + frozen expectation) is the next stage; this bundle

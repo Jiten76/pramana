@@ -61,17 +61,35 @@ def _res(status: str, reason: str, **extra) -> dict:
 
 def _real_chain(ctx):
     """If the bundle's ledger.jsonl is a real yukti/Sakshi hash chain (not a
-    Pramana-format fixture), return (entries, ChainVerification) with the
-    out-of-band tip anchored when `published-tip.txt` is present; else
-    (None, None). This lets a check branch to real-evidence handling while the
-    synthetic fixtures (disjoint line shape) always take the original path, so
-    their frozen verdicts are untouched. The verification is re-derived in
-    tools/evidence_chain.py — never by importing yukti, which would be
+    Pramana-format fixture), return (entries, ChainVerification); else (None, None).
+    This lets a check branch to real-evidence handling while the synthetic fixtures
+    (disjoint line shape) always take the original path, so their frozen verdicts are
+    untouched.
+
+    The out-of-band anchor is verified fail-closed from a signed anchor file when the
+    bundle carries one — TIP_ANCHOR.json (namespace yukti-evidence-tip) or
+    GIT_TAG_ANCHOR.json (a signed git tag, namespace git). A bare `published-tip.txt`
+    is NOT an anchor: the holder writes it, so it is passed only as a self-consistency
+    check (a mismatch is a tamper signal; a match earns no assurance). The verification
+    is re-derived in tools/evidence_chain.py — never by importing yukti, which would be
     self-attestation."""
     entries = ctx.file("ledger.jsonl")
     if not entries or not is_yukti_chain(entries):
         return None, None
-    return entries, verify_chain(entries, ctx.file("published-tip.txt"))
+    anchor = ctx.file("TIP_ANCHOR.json") or ctx.file("GIT_TAG_ANCHOR.json")
+    return entries, verify_chain(entries, anchor=anchor, inpack_tip=ctx.file("published-tip.txt"))
+
+
+def _anchor_phrase(v) -> str:
+    """Honest one-clause rendering of the out-of-band anchor state (spec §5), for a
+    check's free-text reason. Never calls a bare in-pack tip 'anchored'."""
+    a = v.anchor
+    if a.state == "verified":
+        return f"tip anchored out of band — {a.detail}"
+    if a.state == "failed":
+        return f"out-of-band anchor FAILED — {a.detail}"
+    return ("tip recorded in-pack only, not out-of-band anchored — a bare in-pack tip is "
+            "self-reported and earns no assurance against a full re-stitch")
 
 
 # ---- agent identity -------------------------------------------------------
@@ -319,11 +337,11 @@ def check_log_01(ctx) -> dict:
             if not v.ok:
                 return _res("fail", f"real evidence ledger does not verify: {v.problems[:2]}",
                             evidence_type="telemetry")
-            anchor = "tip-anchored out of band" if v.tip_anchored else "no out-of-band tip supplied"
             return _res("not_achieved",
-                        f"append-only hash chain verifies ({v.records} records, {anchor}), so immutability is "
-                        f"evidenced (see LOG.CN02) — but this pack declares no retention floor and no "
-                        f"independent-writer principal, which LOG.CN01 requires at Foundation; not assumed",
+                        f"append-only hash chain verifies ({v.records} records; {_anchor_phrase(v)}), so "
+                        f"immutability is evidenced (see LOG.CN02) — but this pack declares no retention "
+                        f"floor and no independent-writer principal, which LOG.CN01 requires at Foundation; "
+                        f"not assumed",
                         evidence_type="telemetry")
         return _res("not_achieved", "no log store evidence supplied")
     if l.get("object_lock") is not True:
@@ -375,11 +393,10 @@ def check_log_02(ctx) -> dict:
         if hits:
             return _res("fail", f"secret pattern(s) in stored (hashed) payloads: {hits}",
                         evidence_type="telemetry")
-        anchor = "anchored to the out-of-band published tip" if v.tip_anchored else "no out-of-band tip supplied"
         return _res("pass",
-                    f"real {v.records}-record hash chain re-verified independently ({anchor}); per-record "
-                    f"content-address holds and no secret pattern appears in the stored payloads, so nothing "
-                    f"secret was hashed into the committed chain",
+                    f"real {v.records}-record hash chain re-verified independently; {_anchor_phrase(v)}; "
+                    f"per-record content-address holds and no secret pattern appears in the stored payloads, "
+                    f"so nothing secret was hashed into the committed chain",
                     evidence_type="telemetry")
     entries = _ledger(ctx)
     red = ctx.file("redaction-config.json")
