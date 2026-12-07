@@ -31,7 +31,7 @@ Pramana is deliberately conservative about what it claims. The point is a trustw
 - **Config evidence shows design, not operating effectiveness.** Proving a control *operates* needs telemetry or an attestation/evidence pack.
 - **Tier boundaries follow one vendor's framework** (Anthropic, May 2026). Where Pramana deliberately departs — e.g. it requires an independent append-only log at Foundation, which the guide places at Enterprise — the departure is documented on that control, not hidden.
 - **It assesses one deployment at a time.** There is no fleet view, no trend, no scoring across deployments.
-- **It is pre-release. The source is public, but there is no open-source license yet.** `AUTHORS.md` is set and no `LICENSE` is chosen, so all rights are reserved for now (consistent with the Sakshi and ai-security-lab repos).
+- **It is pre-release software, but the source is open-licensed under Apache-2.0** (see `LICENSE`), matching yukti and the portfolio index. `AUTHORS.md` records ownership.
 
 ---
 
