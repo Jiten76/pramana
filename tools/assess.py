@@ -93,6 +93,12 @@ def assess(catalog: dict, name: str, ctx: Context) -> dict:
             continue  # catalog-defined control with no automated check in this build; reported under catalog_coverage
         res = CHECKS[cid](ctx)
         status, reason = res["status"], res.get("reason", "")
+        if status == "not_assessed":
+            # The deployment presents no evidence of this class in this pack. Report it
+            # under catalog_coverage, do not create or rate the area, and never treat it
+            # as a pass. This lets a control engage only when its evidence is supplied, so
+            # packs without that evidence keep their frozen verdicts byte-identical.
+            continue
         areas.setdefault(area, {"controls": {}})
 
         if role == "compensating":

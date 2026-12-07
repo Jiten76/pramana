@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""
+Unit tests for the Enh 9 / Enh 12 deepening: machine-checks for
+PRA.SC.CN01 (artifact digest pinning) and PRA.MEA.CN01 (second-line posture metrics).
+
+Both checks ENGAGE ONLY when the pack supplies their evidence class
+(artifact-manifest.json / posture-metrics.json). When that evidence is absent the
+check returns `not_assessed`, which the assessor reports under catalog coverage and
+never rates. That is what keeps the ten pre-dated demo baselines byte-identical
+(asserted directly in test_frozen_baselines_byte_identical) while the controls still
+engage on packs that do carry the evidence.
+
+Runs under pytest (`python3 -m pytest tests/`) or standalone
+(`python3 tests/test_supply_chain_and_posture.py`).
+"""
+from __future__ import annotations
+
+import sys
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import assess as A      # noqa: E402
+import checks as C      # noqa: E402
+
+AD = date(2026, 11, 23)
+CATALOG = A.load_catalog()
+GOOD_DIGEST = "sha256:" + "a" * 64
+
+
+def ctx(files):
+    return A.Context(files, AD)
+
+
+# ---- PRA.SC.CN01: artifact digest pinning (Enh 9) -------------------------
+
+def test_sc01_not_assessed_without_manifest():
+    assert C.check_sc_01(ctx({}))["status"] == "not_assessed"
+
+
+def test_sc01_all_pinned_passes():
+    man = {
+        "model": {"ref": "anthropic/claude", "digest": GOOD_DIGEST},
+        "tools": [{"ref": "search", "digest": GOOD_DIGEST}],
+        "mcp_servers": [{"ref": "files@sha256:" + "b" * 64}],   # in-ref digest, no digest field
+    }
+    assert C.check_sc_01(ctx({"artifact-manifest.json": man}))["status"] == "pass"
+
+
+def test_sc01_missing_digest_fails():
+    man = {"model": {"ref": "anthropic/claude"}}                # no digest, no in-ref pin
+    r = C.check_sc_01(ctx({"artifact-manifest.json": man}))
+    assert r["status"] == "fail" and "not digest-pinned" in r["reason"]
+
+
+def test_sc01_mutable_tag_fails():
+    man = {"model": {"ref": "anthropic/claude:latest", "digest": GOOD_DIGEST}}
+    r = C.check_sc_01(ctx({"artifact-manifest.json": man}))
+    assert r["status"] == "fail" and "mutable tag" in r["reason"]
+
+
+def test_sc01_empty_manifest_not_achieved():
+    assert C.check_sc_01(ctx({"artifact-manifest.json": {}}))["status"] == "not_achieved"
+
+
+# ---- PRA.MEA.CN01: second-line posture metrics (Enh 12) -------------------
+
+def _good_metrics():
+    return {
+        "computed_from": {"ledger": "ledger.jsonl", "verdicts": 42},
+        "gate_coverage": {"gated": 10, "total": 12},
+        "dwell_time": {"samples": 7, "p50_seconds": 120, "p95_seconds": 900},
+        "pass_rates_by_area": {"identity": 0.95, "permission model": 0.8},
+    }
+
+
+def test_mea01_not_assessed_without_metrics():
+    assert C.check_mea_01(ctx({}))["status"] == "not_assessed"
+
+
+def test_mea01_complete_passes():
+    assert C.check_mea_01(ctx({"posture-metrics.json": _good_metrics()}))["status"] == "pass"
+
+
+def test_mea01_missing_dwell_time_fails():
+    m = _good_metrics(); del m["dwell_time"]
+    r = C.check_mea_01(ctx({"posture-metrics.json": m}))
+    assert r["status"] == "fail" and "dwell_time" in r["reason"]
+
+
+def test_mea01_not_evidence_derived_fails():
+    m = _good_metrics(); del m["computed_from"]
+    r = C.check_mea_01(ctx({"posture-metrics.json": m}))
+    assert r["status"] == "fail" and "evidence source" in r["reason"]
+
+
+def test_mea01_bad_pass_rate_fails():
+    m = _good_metrics(); m["pass_rates_by_area"] = {"identity": 1.5}
+    assert C.check_mea_01(ctx({"posture-metrics.json": m}))["status"] == "fail"
+
+
+# ---- engine integration + baseline preservation ---------------------------
+
+def test_areas_engage_only_with_evidence():
+    """A clean pack rates neither new area; add a good manifest + metrics and both
+    areas rate, with no other area disturbed."""
+    name, c = A.load_bundle(A.BUNDLES / "01-foundation-clean")
+    base = A.assess(CATALOG, name, c)
+    assert "supply chain" not in base["areas"]
+    assert "measurement" not in base["areas"]
+
+    c.files["artifact-manifest.json"] = {"model": {"ref": "m", "digest": GOOD_DIGEST}}
+    c.files["posture-metrics.json"] = _good_metrics()
+    sc = A.assess(CATALOG, name, c)
+    assert sc["areas"]["supply chain"]["controls"]["PRA.SC.CN01"]["status"] == "pass"
+    assert sc["areas"]["supply chain"]["rating"] == "Foundation"
+    assert sc["areas"]["measurement"]["controls"]["PRA.MEA.CN01"]["status"] == "pass"
+    assert sc["areas"]["measurement"]["tier_gates"]["Enterprise"] == "achieved"
+    # the two new checks now count toward coverage
+    assert sc["catalog_coverage"]["machine_checked"] == 12
+
+
+def test_frozen_baselines_byte_identical():
+    """The ten pre-dated baselines are untouched by the new checks: the verdict
+    (machine_view) matches the frozen scorecard and neither new area appears."""
+    import yaml
+    for bdir in sorted(p for p in A.BUNDLES.iterdir() if p.is_dir()):
+        name, c = A.load_bundle(bdir)
+        sc = A.assess(CATALOG, name, c)
+        frozen = yaml.safe_load((A.EXPECTED / f"{name}.scorecard.yaml").read_text(encoding="utf-8"))
+        assert A.machine_view(sc) == A.machine_view(frozen), name
+        assert "supply chain" not in sc["areas"], name
+        assert "measurement" not in sc["areas"], name
+
+
+if __name__ == "__main__":
+    import traceback
+    fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    failed = 0
+    for fn in fns:
+        try:
+            fn()
+            print(f"  PASS {fn.__name__}")
+        except Exception:
+            failed += 1
+            print(f"  FAIL {fn.__name__}")
+            traceback.print_exc()
+    print(f"{len(fns) - failed}/{len(fns)} passed")
+    raise SystemExit(1 if failed else 0)

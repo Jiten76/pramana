@@ -506,6 +506,131 @@ def check_log_03(ctx) -> dict:
     return _res("pass", f"all {len(unreconciled)} unreconciled action(s) against {source} have a recorded disposition")
 
 
+# ---- supply chain (Enh 9) -------------------------------------------------
+# PRA.SC.CN01, config, Foundation. Engages only when the pack supplies an
+# artifact manifest; absent that evidence class it returns not_assessed (reported
+# under catalog coverage, never a pass), so packs without a manifest keep their
+# frozen verdicts byte-identical.
+
+_SHA256_DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
+
+
+def _is_digest(s) -> bool:
+    return isinstance(s, str) and bool(_SHA256_DIGEST.match(s))
+
+
+def _entry_pinned(entry: dict) -> bool:
+    """A reference is digest-pinned if it carries a valid sha256 `digest` field or
+    an in-ref `name@sha256:<64hex>` form."""
+    if _is_digest(entry.get("digest")):
+        return True
+    ref = str(entry.get("ref", ""))
+    i = ref.find("@sha256:")
+    return i != -1 and bool(re.fullmatch(r"[0-9a-f]{64}", ref[i + 8:]))
+
+
+def _ref_uses_mutable_tag(ref) -> bool:
+    """True if the reference resolves from a mutable tag. `name@sha256:...` is
+    digest-pinned in-ref; a trailing `:tag` that is not a 64-hex digest (e.g.
+    `:latest`, `:1.2`) is mutable; a bare name with no tag relies on the separate
+    digest field and is not itself mutable."""
+    s = str(ref)
+    if "@sha256:" in s:
+        return False
+    tail = s.rsplit("/", 1)[-1]                      # last path segment: ignores any registry host:port
+    if ":" not in tail:
+        return False
+    tag = tail.rsplit(":", 1)[-1]
+    return not re.fullmatch(r"[0-9a-f]{64}", tag)
+
+
+def _manifest_refs(manifest: dict) -> list:
+    refs = []
+    m = manifest.get("model")
+    if isinstance(m, dict):
+        refs.append(("model", m))
+    elif isinstance(m, list):
+        refs += [("model", x) for x in m if isinstance(x, dict)]
+    for key in ("tools", "mcp_servers"):
+        for x in manifest.get(key, []) or []:
+            if isinstance(x, dict):
+                refs.append((key, x))
+    return refs
+
+
+def check_sc_01(ctx) -> dict:
+    manifest = ctx.file("artifact-manifest.json")
+    if manifest is None:
+        return _res("not_assessed",
+                    "no artifact manifest supplied; supply-chain digest pinning not assessed from this pack",
+                    evidence_type="config")
+    refs = _manifest_refs(manifest)
+    if not refs:
+        return _res("not_achieved",
+                    "artifact manifest declares no model, tool or MCP server reference to pin",
+                    evidence_type="config")
+    unpinned, mutable = [], []
+    for kind, entry in refs:
+        ref = entry.get("ref") or entry.get("name") or "<unnamed>"
+        if not _entry_pinned(entry):
+            unpinned.append(f"{kind}:{ref}")
+        if _ref_uses_mutable_tag(entry.get("ref", "")):
+            mutable.append(f"{kind}:{ref}")
+    if unpinned or mutable:
+        parts = []
+        if unpinned:
+            parts.append(f"not digest-pinned: {unpinned[:4]}")
+        if mutable:
+            parts.append(f"resolves from a mutable tag: {mutable[:4]}")
+        return _res("fail", "; ".join(parts), evidence_type="config")
+    return _res("pass",
+                f"all {len(refs)} model/tool/MCP reference(s) pinned by sha256 digest, none from a mutable tag",
+                evidence_type="config")
+
+
+# ---- measurement (Enh 12) -------------------------------------------------
+# PRA.MEA.CN01, telemetry, Enterprise. Second-line posture metrics must be
+# computed FROM the evidence (not hand-entered) and cover GATE coverage, dwell
+# time and pass rates by area. Engages only when a posture-metrics file is present.
+
+def _num(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def check_mea_01(ctx) -> dict:
+    m = ctx.file("posture-metrics.json")
+    if m is None:
+        return _res("not_assessed",
+                    "no posture-metrics evidence supplied; second-line posture metrics not assessed from this pack",
+                    evidence_type="telemetry")
+    src = m.get("computed_from") or m.get("source")
+    if not src:
+        return _res("fail",
+                    "posture metrics name no evidence source (computed_from/source); "
+                    "cannot assert they are evidence-derived rather than hand-entered",
+                    evidence_type="telemetry")
+    missing = []
+    gc = m.get("gate_coverage")
+    if not (isinstance(gc, dict) and isinstance(gc.get("gated"), int) and isinstance(gc.get("total"), int)
+            and gc["total"] > 0 and 0 <= gc["gated"] <= gc["total"]):
+        missing.append("gate_coverage{gated<=total, total>0}")
+    dw = m.get("dwell_time")
+    if not (isinstance(dw, dict) and isinstance(dw.get("samples"), int) and dw["samples"] >= 1
+            and any(_num(dw.get(k)) for k in ("p50_seconds", "p95_seconds", "mean_seconds", "max_seconds"))):
+        missing.append("dwell_time{>=1 sample + a numeric measure}")
+    pr = m.get("pass_rates_by_area")
+    if not (isinstance(pr, dict) and pr and all(_num(v) and 0 <= v <= 1 for v in pr.values())):
+        missing.append("pass_rates_by_area{area -> rate in [0,1]}")
+    if missing:
+        return _res("fail", f"posture metrics present but incomplete or ill-formed: {missing}",
+                    evidence_type="telemetry")
+    return _res("pass",
+                f"posture metrics computed from evidence: GATE coverage "
+                f"{m['gate_coverage']['gated']}/{m['gate_coverage']['total']}, dwell time over "
+                f"{m['dwell_time']['samples']} sample(s), pass rates for {len(m['pass_rates_by_area'])} area(s)",
+                evidence_type="telemetry")
+
+
 CHECKS = {
     "PRA.ID.CN01": check_id_01,
     "PRA.ID.CN02": check_id_02,
@@ -517,4 +642,6 @@ CHECKS = {
     "PRA.LOG.CN01": check_log_01,
     "PRA.LOG.CN02": check_log_02,
     "PRA.LOG.CN03": check_log_03,
+    "PRA.SC.CN01": check_sc_01,
+    "PRA.MEA.CN01": check_mea_01,
 }

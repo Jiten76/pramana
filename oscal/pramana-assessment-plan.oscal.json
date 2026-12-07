@@ -14,7 +14,7 @@
     "reviewed-controls": {
       "control-selections": [
         {
-          "description": "The 9 requirement controls reviewed in this run. This build implements automated checks for 10 of 43 catalog controls; the remaining 33 are catalog-defined and awaiting a telemetry check or an attestation. Compensating controls, where present, are recorded in the results rather than reviewed as requirement objectives.",
+          "description": "The 9 requirement controls reviewed in this run. This build implements automated checks for 12 of 43 catalog controls; the remaining 31 are catalog-defined and awaiting a telemetry check or an attestation. Compensating controls, where present, are recorded in the results rather than reviewed as requirement objectives.",
           "include-controls": [
             {
               "control-id": "pra.id.cn01"

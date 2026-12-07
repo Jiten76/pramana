@@ -14,7 +14,7 @@ _Part of a portfolio on second-line governance of AI agents: **[Yukti](https://g
 
 - **Controls as code.** A catalog of **43 controls across 19 capability areas** and three maturity tiers, each control written in YAML against a JSON Schema contract. The catalog paraphrases Anthropic's *Zero Trust for AI Agents* (May 2026); every control cites the part, section and printed page it comes from.
 - **Barrier or friction.** Every control is tagged. A **barrier** fully mitigates a risk ("impossible, not merely tedious"); **friction** only raises the cost. Friction never counts toward a barrier requirement — 42 of the 43 controls are barriers, and the one friction control exists to prove that rule holds.
-- **A deterministic assessor.** `tools/assess.py` reads an evidence bundle and machine-checks **10 of the 43** controls today, producing the scorecard. Same bundle in, same scorecard out — no network, no model, no randomness.
+- **A deterministic assessor.** `tools/assess.py` reads an evidence bundle and machine-checks **12 of the 43** controls today, producing the scorecard. Same bundle in, same scorecard out — no network, no model, no randomness.
 - **It assesses real systems, not just mock-ups.** Pramana ingests and scores actual committed evidence ledgers from the portfolio's runtime (yukti) and attestation (Sakshi) tools, re-verifying their hash chains independently (see [Real evidence](#real-evidence-not-just-fixtures)).
 - **Standards-native output.** The catalog and each scorecard export to **OSCAL 1.1.2** (NIST's machine-readable control language), validated against NIST's own published JSON Schema.
 
@@ -26,7 +26,7 @@ It is a *second line*: it **detects and reports**, it does not enforce. The verd
 
 Pramana is deliberately conservative about what it claims. The point is a trustworthy verdict, not a flattering one.
 
-- **10 of 43 controls are machine-checked** in this build (the identity, permission and logging spine). The other 33 are catalog-defined — with their check type and test written out — and are reported under `catalog_coverage` as awaiting an automated check or an attestation. They are **never silently marked passed**.
+- **12 of 43 controls are machine-checked** in this build: the identity, permission and logging spine (checked on every pack), plus artifact digest pinning (`PRA.SC.CN01`) and second-line posture metrics (`PRA.MEA.CN01`), which engage when a pack supplies an artifact manifest or a posture-metrics file. The other 31 are catalog-defined — with their check type and test written out — and are reported under `catalog_coverage` as awaiting an automated check or an attestation. They are **never silently marked passed**.
 - **Absence of evidence is reported, never assumed.** A control whose evidence is missing is `not_achieved`, not a pass. A real run can score *below Foundation* with higher-tier controls passing, because a passing Enterprise control never lifts a failed Foundation gate.
 - **Config evidence shows design, not operating effectiveness.** Proving a control *operates* needs telemetry or an attestation/evidence pack.
 - **Tier boundaries follow one vendor's framework** (Anthropic, May 2026). Where Pramana deliberately departs — e.g. it requires an independent append-only log at Foundation, which the guide places at Enterprise — the departure is documented on that control, not hidden.
@@ -79,7 +79,7 @@ python3 -m pytest tests/
 catalog/zta-controls.yaml   the 43 controls as code (source of truth)
 schema/control.schema.json  the contract the catalog is validated against
 tools/assess.py             the deterministic assessor (bundle -> scorecard)
-tools/checks.py             the per-control checks (10 machine-checked today)
+tools/checks.py             the per-control checks (12 machine-checked today)
 tools/evidence_chain.py     independent re-derivation of the yukti/Sakshi chain scheme
 tools/ingest.py             ingest + verify a real evidence ledger into a bundle
 tools/oscal_export.py       emit OSCAL 1.1.2 catalog + assessment-plan + results

@@ -14,7 +14,7 @@
       {
         "uuid": "8320bac3-cb6d-53a2-94b7-076b9ded63c9",
         "title": "Pramana assessment of 01-foundation-clean",
-        "description": "Deterministic Zero Trust maturity assessment of the synthetic '01-foundation-clean' evidence bundle. Overall rating: Foundation. 9 requirement controls were machine-reviewed (10 of 43 catalog controls carry an automated check in this build); the rest are catalog-defined and out of this automated run's scope (neither pass nor fail). All input is synthetic and disclosed as such.",
+        "description": "Deterministic Zero Trust maturity assessment of the synthetic '01-foundation-clean' evidence bundle. Overall rating: Foundation. 9 requirement controls were machine-reviewed (12 of 43 catalog controls carry an automated check in this build); the rest are catalog-defined and out of this automated run's scope (neither pass nor fail). All input is synthetic and disclosed as such.",
         "start": "2026-11-23T00:00:00Z",
         "reviewed-controls": {
           "control-selections": [
@@ -65,7 +65,7 @@
           },
           {
             "name": "build-machine-checks",
-            "value": "10",
+            "value": "12",
             "class": "pramana-posture"
           },
           {
