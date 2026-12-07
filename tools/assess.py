@@ -12,8 +12,12 @@ Usage:
                                              # the frozen expected scorecards, and
                                              # check determinism; exit 1 on any miss
 
-The verify mode is the honest test: the expected scorecards in demo/expected were
-frozen before this assessor existed, so reproducing them is not circular.
+The verify mode is the honest test: the expected scorecards in demo/expected are a
+frozen, trust-root-signed independent oracle (hashed in demo/instruments.lock.yaml,
+anchored by the signed freeze-instruments git tag). Reproducing them byte for byte is a
+regression check against a locked baseline, not a fit. A clean-snapshot repo cannot
+cryptographically prove the oracle predated the assessor code; the guarantee is that it
+is frozen, signed and independently verifiable.
 """
 from __future__ import annotations
 

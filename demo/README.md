@@ -1,7 +1,8 @@
 # Pramana demo: frozen evidence bundles and expected scorecards
 
 Three synthetic agent deployments, each an evidence bundle of configuration files and
-telemetry samples, with an expected scorecard frozen before the assessor is written.
+telemetry samples, with an expected scorecard frozen and signed as an independent oracle
+(hashed in `instruments.lock.yaml`, anchored by a signed git tag).
 The Stage 3 assessor must reproduce each frozen scorecard exactly from its bundle. If
 it cannot, the assessor is wrong, not the scorecard.
 
@@ -52,13 +53,23 @@ scorecard. No LLM is in the decision path.
 `tools/freeze.py` hashes every evidence file and every expected scorecard with SHA-256
 and writes `instruments.lock.yaml`. The inputs and the expected outputs are frozen and
 committed before the assessor runs, so neither can be edited silently to make a later
-run agree. The freeze is byte-reproducible (sorted paths, a fixed epoch). Committing
-the lock to git is the anchor; a production deployment would also anchor the digest
-externally. Never edit a frozen instrument after a run; re-freeze only on an intended
-change, and record why.
+run agree. The freeze is byte-reproducible (sorted paths, a fixed epoch).
+
+The lock is anchored out of band by an SSH-signed git tag (`freeze-instruments-<date>`)
+whose message records `sha256(instruments.lock.yaml)`, signed by the same trust-root key
+used across the portfolio (`SHA256:H7P0E5…xv3E`). From that public tag the oracle is
+tamper-evident: an edited fixture or expected scorecard changes the lock hash and breaks
+the tag. This proves the oracle is **frozen, signed and independently verifiable — not
+that it predated the assessor** (a clean-snapshot repo cannot prove that ordering). Never
+edit a frozen instrument after a run; re-freeze only on an intended change, and record why.
 
 ```
-python3 tools/freeze.py            # (re)generate demo/instruments.lock.yaml
+python3 tools/freeze.py 2026-12-02   # (re)generate demo/instruments.lock.yaml at its epoch
+
+# verify the signed freeze offline (trust root = evidence-anchors/allowed_signers):
+git -c gpg.ssh.allowedSignersFile=<allowed_signers> verify-tag freeze-instruments-2026-12-07
+shasum -a 256 demo/instruments.lock.yaml     # must equal the hash in the tag message
+python3 tools/assess.py --verify             # reproduces every expected scorecard
 ```
 
 ## Ledger chain algorithm (for `03-bottom-gap/ledger.jsonl`)

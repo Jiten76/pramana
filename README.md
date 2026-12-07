@@ -94,7 +94,7 @@ DECISIONS.md                the full build log and every decision, dated
 
 ### Why the verdicts are trustworthy
 
-- **Deterministic, not fitted.** The synthetic bundles' expected scorecards (`demo/expected/`) reproduce byte for byte on every run, and the real bundles are scored from independently re-verified hash chains, not from the bundle names, so the verdicts are not fitted to what they grade. (The scorecards were authored before the assessor in development; since this public snapshot carries no dated pre-history, a signed pre-dated freeze that proves that ordering is planned.)
+- **Deterministic, not fitted.** The synthetic bundles' expected scorecards (`demo/expected/`) reproduce byte for byte on every run, and the real bundles are scored from independently re-verified hash chains, not from the bundle names, so the verdicts are not fitted to what they grade. (The expected scorecards and fixtures are hashed in `demo/instruments.lock.yaml`, which is signed by the trust-root key and anchored as an SSH-signed git tag, so from that public point the oracle is tamper-evident and anyone can verify it offline. That proves the oracle is **frozen and independent, not that it predated the assessor** — for a clean-snapshot repo that ordering is not cryptographically provable, so the credibility rests on a locked, signed oracle the assessor must reproduce.)
 - **Checks read bytes, not self-reports.** Each check asserts from the raw evidence — a verified hash chain, a parsed allow-list, a real reconciliation join — not from a boolean the deployment writes about itself (`HARDENING_SPEC.md` records this pass).
 - **No LLM anywhere in the decision path.** Every check is a mechanical assertion.
 
