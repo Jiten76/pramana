@@ -165,7 +165,14 @@ def verify(source: Path, anchor: dict | None, tip_path: Path | None) -> ChainVer
     print(f"  out-of-band anchor: {v.anchor.state.upper()}"
           + (f" [{v.anchor.surface}, namespace {v.anchor.namespace}]" if v.anchor.surface else ""))
     print(f"    {v.anchor.detail}")
-    print(f"  result: {'VERIFIED' if v.ok else 'FAILED'}")
+    if not v.ok:
+        result = "FAILED"
+    elif v.anchored:
+        result = "VERIFIED (out-of-band anchored)"
+    else:
+        result = ("CHAIN INTACT, NOT out-of-band anchored — chain-integrity only, not an "
+                  "attestation; barrier controls (LOG.CN02) will not pass")
+    print(f"  result: {result}")
     for p in v.problems:
         print(f"    - {p}")
     return v
@@ -244,7 +251,11 @@ def stage(source: Path, name: str, anchor: dict | None, tip_path: Path | None, i
         + yaml.safe_dump(deployment, sort_keys=False, default_flow_style=False),
         encoding="utf-8",
     )
-    print(f"\nstaged real evidence bundle -> {out.relative_to(ROOT)}/")
+    try:
+        shown = out.relative_to(ROOT)
+    except ValueError:
+        shown = out  # --into pointed outside the repo; show the absolute path, don't crash
+    print(f"\nstaged real evidence bundle -> {shown}/")
     for f in sorted(out.iterdir()):
         print(f"    {f.name}")
 
@@ -267,7 +278,9 @@ def main(argv: list) -> int:
     if args.verify_only:
         anchor = _load_anchor(args.anchor, args.tag, args.tag_repo, args.anchor_repo_url)
         v = verify(args.verify_only, anchor, args.tip)
-        return 0 if (v is not None and v.ok) else 1
+        # Fail closed: a pure verify passes only when an out-of-band anchor verifies.
+        # An unanchored-but-intact chain is chain-integrity only, not an attestation.
+        return 0 if (v is not None and v.ok and v.anchored) else 1
     if args.source:
         if not args.name:
             ap.error("--name is required with --source")

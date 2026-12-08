@@ -337,9 +337,12 @@ def check_log_01(ctx) -> dict:
             if not v.ok:
                 return _res("fail", f"real evidence ledger does not verify: {v.problems[:2]}",
                             evidence_type="telemetry")
+            immut = ("immutability is evidenced (see LOG.CN02)" if v.anchored else
+                     "immutability is NOT yet evidenced — the pack is unanchored, so a full "
+                     "re-stitch would be undetectable (see LOG.CN02)")
             return _res("not_achieved",
                         f"append-only hash chain verifies ({v.records} records; {_anchor_phrase(v)}), so "
-                        f"immutability is evidenced (see LOG.CN02) — but this pack declares no retention "
+                        f"{immut} — but this pack declares no retention "
                         f"floor and no independent-writer principal, which LOG.CN01 requires at Foundation; "
                         f"not assumed",
                         evidence_type="telemetry")
@@ -392,6 +395,12 @@ def check_log_02(ctx) -> dict:
         hits = _secret_scan(payloads, [])
         if hits:
             return _res("fail", f"secret pattern(s) in stored (hashed) payloads: {hits}",
+                        evidence_type="telemetry")
+        if not v.anchored:
+            return _res("not_achieved",
+                        "Unanchored: chain-integrity only, not an attestation. Without the "
+                        "out-of-band signed anchor a full re-stitch is undetectable, so this pack "
+                        "earns no barrier-strength assurance",
                         evidence_type="telemetry")
         return _res("pass",
                     f"real {v.records}-record hash chain re-verified independently; {_anchor_phrase(v)}; "

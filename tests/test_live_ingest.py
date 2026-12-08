@@ -153,6 +153,24 @@ def test_log02_fails_when_only_the_anchor_is_forged():
     assert controls["PRA.LOG.CN02"]["status"] == "fail", controls["PRA.LOG.CN02"]
 
 
+def test_log02_not_achieved_when_unanchored():
+    """A real ledger with its out-of-band anchor removed is chain-intact but carries no
+    attestation. PRA.LOG.CN02 is a barrier control ('any gap, reorder or edit is
+    detectable'), so it must NOT pass: an unanchored pack can be fully re-stitched by its
+    holder undetectably. It is not_achieved — not pass (no independent anchor) and not fail
+    (the chain shows no defect). This is the missing-anchor fail-open the review caught;
+    chain-integrity `ok` stays true (see test_unanchored_when_no_signature) — attestation
+    is the separate axis that is absent."""
+    src = LIVE / "live-sakshi-notes"
+    with tempfile.TemporaryDirectory() as td:
+        dst = Path(td) / "unanchored"
+        shutil.copytree(src, dst)
+        (dst / "TIP_ANCHOR.json").unlink()  # drop the only out-of-band anchor
+        name, ctx = A.load_bundle(dst)
+        controls = A.assess(CATALOG, name, ctx)["areas"]["action logging"]["controls"]
+    assert controls["PRA.LOG.CN02"]["status"] == "not_achieved", controls["PRA.LOG.CN02"]
+
+
 if __name__ == "__main__":
     import traceback
 
