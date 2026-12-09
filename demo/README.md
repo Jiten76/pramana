@@ -13,9 +13,9 @@ systems. Identities and hosts are placeholders.
 
 | Bundle | What it shows | Expected overall |
 |---|---|---|
-| `01-foundation-clean` | Short-lived IdP tokens, deny-by-default tools, an independent append-only log. No Enterprise or Advanced evidence supplied. | Foundation |
+| `01-foundation-clean` | Short-lived IdP tokens, deny-by-default tools, an independent append-only log. No Advanced or Optimized evidence supplied. | Foundation |
 | `02-friction-masquerade` | Looks mature, relies on friction: a rotated static key, a rate limit as the only compensating control, a self-written log. | below Foundation |
-| `03-bottom-gap` | Enterprise permission and logging, Advanced identity evidence, but one Foundation identity control fails (token TTL far over the max). A single bottom gap caps the rating. | below Foundation |
+| `03-bottom-gap` | Advanced permission and logging, Optimized identity evidence, but one Foundation identity control fails (token TTL far over the max). A single bottom gap caps the rating. | below Foundation |
 
 Between them they exercise every failure mode the brief asks for: missing evidence,
 friction standing in for a barrier, a self-reported log that is not independent

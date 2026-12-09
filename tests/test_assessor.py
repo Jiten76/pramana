@@ -60,15 +60,15 @@ def test_friction_never_satisfies_barrier():
 def test_tier_requires_lower_tiers():
     sc = _assess("03-bottom-gap")
     identity = sc["areas"]["agent identity"]
-    # an Advanced control passes on its own merits
+    # an Optimized control passes on its own merits
     assert identity["controls"]["PRA.ID.CN04"]["status"] == "pass"
     # but the failed Foundation control caps the area and blocks higher tiers
-    assert identity["tier_gates"]["Enterprise"] == "not_achieved"
     assert identity["tier_gates"]["Advanced"] == "not_achieved"
+    assert identity["tier_gates"]["Optimized"] == "not_achieved"
     assert identity["rating"] == "below Foundation"
-    # and the whole deployment is capped, even though permission and logging are Enterprise
-    assert sc["areas"]["permission model"]["rating"] == "Enterprise"
-    assert sc["areas"]["action logging"]["rating"] == "Enterprise"
+    # and the whole deployment is capped, even though permission and logging are Advanced
+    assert sc["areas"]["permission model"]["rating"] == "Advanced"
+    assert sc["areas"]["action logging"]["rating"] == "Advanced"
     assert sc["overall_rating"] == "below Foundation"
 
 

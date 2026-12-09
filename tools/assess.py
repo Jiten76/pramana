@@ -38,8 +38,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "catalog" / "zta-controls.yaml"
 BUNDLES = ROOT / "demo" / "bundles"
 EXPECTED = ROOT / "demo" / "expected"
-TIERS = ["Foundation", "Enterprise", "Advanced"]
-RANK = {"below Foundation": 0, "Foundation": 1, "Enterprise": 2, "Advanced": 3}
+TIERS = ["Foundation", "Advanced", "Optimized"]
+RANK = {"below Foundation": 0, "Foundation": 1, "Advanced": 2, "Optimized": 3}
 
 
 class Context:
@@ -135,15 +135,15 @@ def assess(catalog: dict, name: str, ctx: Context) -> dict:
 
         gF = "achieved" if (has("Foundation") and all_pass("Foundation")) else ("not_assessed" if not has("Foundation") else "not_achieved")
         lowerF_ok = (not has("Foundation")) or gF == "achieved"
-        gE = "not_assessed" if not has("Enterprise") else ("achieved" if (lowerF_ok and all_pass("Enterprise")) else "not_achieved")
-        lowerE_ok = lowerF_ok and ((not has("Enterprise")) or gE == "achieved")
-        gA = "not_assessed" if not has("Advanced") else ("achieved" if (lowerE_ok and all_pass("Advanced")) else "not_achieved")
-        gates = {"Foundation": gF, "Enterprise": gE, "Advanced": gA}
+        gA = "not_assessed" if not has("Advanced") else ("achieved" if (lowerF_ok and all_pass("Advanced")) else "not_achieved")
+        lowerA_ok = lowerF_ok and ((not has("Advanced")) or gA == "achieved")
+        gO = "not_assessed" if not has("Optimized") else ("achieved" if (lowerA_ok and all_pass("Optimized")) else "not_achieved")
+        gates = {"Foundation": gF, "Advanced": gA, "Optimized": gO}
 
-        if gA == "achieved":
+        if gO == "achieved":
+            rating = "Optimized"
+        elif gA == "achieved":
             rating = "Advanced"
-        elif gE == "achieved":
-            rating = "Enterprise"
         elif gF == "achieved":
             rating = "Foundation"
         else:

@@ -7,18 +7,28 @@
 metadata:
   name: Pramana
   working_name_meaning: pramana, Sanskrit for a means of valid proof
-  purpose: Evidence-backed Zero Trust maturity assessment for one agent deployment, producing Foundation / Enterprise / Advanced ratings where every rating points to its evidence.
+  purpose: Evidence-backed Zero Trust maturity assessment for one agent deployment, producing Foundation / Advanced / Optimized ratings where every rating points to its evidence.
   framework: Anthropic, Zero Trust for AI Agents (May 2026)
+  framework_source:
+    title: Zero Trust for AI Agents
+    publisher: Anthropic
+    published: '2026-05-27'
+    url: https://claude.com/resources/guides/zero-trust-for-ai-agents
+    pdf_url: https://assets.claude.com/4e89a59711a145138bd8edbe7539331abc14ac0b.pdf
+    retrieved: '2026-12-09'
+    length: 36 pp. — the full guide; every control's source.anchor cites this document's printed pages.
+    tiers_confirmed: Foundation / Advanced / Optimized (the guide's own three maturity tiers, verified against the source 2026-12-09; this catalog adopts these names verbatim).
+    sha256: null  # One-time owner pin from the canonical 36-page PDF (the copy whose printed pages the per-control anchors reference). Left null rather than hashing a possibly-divergent re-download; until pinned, url + published + retrieved are the resolvable locator.
   schema: schema/control.schema.json
   catalog_version: 0.2.0-finos
   tier_order:
   - Foundation
-  - Enterprise
   - Advanced
+  - Optimized
   stage: Stages 1-4 complete, aligned to the FINOS CCC field vocabulary and id grammar under the PRA namespace.
   honest_limits:
   - Tier boundaries follow one vendor's framework (Anthropic, May 2026). Departures are noted per control where they occur.
-  - source.anchor cites the Part, section and printed page of the Anthropic guide (May 2026) that each control paraphrases; the thematic area is also carried in source.note. Page numbers are the guide's own printed pages; no section numbers are invented.
+  - source.anchor cites the Part, section and printed page of the Anthropic guide (May 2026) that each control paraphrases; the thematic area is also carried in source.note. Page numbers are the guide's own printed pages; no section numbers are invented. The guide itself is pinned in metadata.framework_source (canonical URL, published date, retrieval date; the PDF sha256 is a one-time owner pin).
   - Config evidence shows design. Operating effectiveness needs telemetry or Sakshi evidence packs.
   - Machine checks only cover what an evidence bundle contains. Absence of evidence is reported, never treated as a pass.
   - OWASP LLM 2026 categories are named; the LLMxx code is given only where confirmed against the 2026 edition.
@@ -103,7 +113,7 @@ controls:
   group: agent identity
   title: Authority bound to a verified identity
   objective: The agent's authority, meaning its roles and entitlements, is bound to its verified identity by the identity provider or a system of record, and is never derived from prompt content or from fields the agent asserts about itself.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: attestation
   evidence:
@@ -134,7 +144,7 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Agent identity and authentication (p.13–14); Access control and privilege management · Permission models (authority not read from self-asserted claims) (p.14–15)"
-    note: Enterprise tier, agent identity and authority binding.
+    note: Advanced tier, agent identity and authority binding.
   attestation:
     attested_by: Identity and Access Management control owner
     attested_at: '2026-11-23'
@@ -145,7 +155,7 @@ controls:
   group: agent identity
   title: Monitored append-only identity issuance
   objective: Identity issuance and binding events are written to an independent, append-only store and continuously evaluated, so that anomalous or unauthorized credential issuance is detected rather than assumed absent.
-  tier: Advanced
+  tier: Optimized
   strength: barrier
   check: telemetry
   evidence:
@@ -179,7 +189,7 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Agent identity and authentication (p.13–14); issuance monitoring per Observability and auditing · Action logging (p.16)"
-    note: Advanced tier, agent identity and continuous verification.
+    note: Optimized tier, agent identity and continuous verification.
 - id: PRA.PM.CN01
   group: permission model
   title: Deny-by-default positive grants
@@ -227,7 +237,7 @@ controls:
   group: permission model
   title: Delegation narrows, never escalates
   objective: Delegated authority narrows and never escalates. A sub-agent, or a tool in a call chain, cannot acquire a capability the delegating principal did not already hold.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: telemetry
   evidence:
@@ -261,13 +271,13 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Access control and privilege management · Permission models (p.14–15); unscoped privilege inheritance / confused deputy, Part II (p.10); Phase 6 explicit trust boundaries (p.28)"
-    note: Enterprise tier, permission model and delegation.
+    note: Advanced tier, permission model and delegation.
   notes: Supports portfolio roadmap enhances 2 and 3 (self-authorization, and effective authority across a chain), assessed here as a design and operating control.
 - id: PRA.PM.CN03
   group: permission model
   title: Rate limit as compensating control only
   objective: A rate limit or step-up prompt on a sensitive tool is recorded as a compensating control only. It slows misuse but does not prevent it against a patient actor, so it can never satisfy a control whose strength is barrier.
-  tier: Enterprise
+  tier: Advanced
   strength: friction
   role: compensating
   check: config
@@ -334,14 +344,14 @@ controls:
       remarks: collect data on asset and request state
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
-    anchor: "Part III · Observability and auditing · Action logging (Foundation) (p.16); the immutable / independent-write-path requirement is drawn from Immutable audit trails, which the guide places at Enterprise (p.16) — Pramana raises it to the Foundation floor deliberately (see note)"
-    note: 'Foundation tier, action logging. Deliberate raised floor: the guide places Immutable audit trails at Enterprise (p.16), but Pramana requires the independent append-only write path at Foundation, consistent with the guide''s "the Foundation floor has been raised" principle (p.13) — an agent-writable log cannot be independent evidence.'
+    anchor: "Part III · Observability and auditing · Action logging (Foundation) (p.16); the immutable / independent-write-path requirement is drawn from Immutable audit trails, which the guide places at Advanced (p.16) — Pramana raises it to the Foundation floor deliberately (see note)"
+    note: 'Foundation tier, action logging. Deliberate raised floor: the guide places Immutable audit trails at Advanced (p.16), but Pramana requires the independent append-only write path at Foundation, consistent with the guide''s "the Foundation floor has been raised" principle (p.13) — an agent-writable log cannot be independent evidence.'
   notes: 'Embodies the portfolio rule that evidence must be independent of self-report: the log the agent cannot write is the evidence, not the agent''s own trace.'
 - id: PRA.LOG.CN02
   group: action logging
   title: Tamper-evident, redacted log
   objective: 'The action log is tamper-evident: entries are hash-chained or sealed so that any gap, reorder or edit is detectable, and secrets are redacted before an entry is stored or hashed.'
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: telemetry
   evidence:
@@ -370,14 +380,14 @@ controls:
       remarks: integrity of collected posture data
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
-    anchor: "Part III · Observability and auditing · Action logging (Immutable audit trails with integrity verification, Enterprise) (p.16)"
-    note: Enterprise tier, traceability and non-repudiation.
+    anchor: "Part III · Observability and auditing · Action logging (Immutable audit trails with integrity verification, Advanced) (p.16)"
+    note: Advanced tier, traceability and non-repudiation.
   notes: 'The redaction requirement follows the portfolio rule drawn from the Cursor incident: an evidence store full of credentials is itself a breach. Redaction happens before hashing so the digest cannot leak a secret.'
 - id: PRA.LOG.CN03
   group: action logging
   title: Log reconciled to an independent source
   objective: Logged activity is reconciled against an independent activity source, such as IdP, proxy or cloud audit logs, so that actions missing from the agent's own record are detected rather than absence being treated as nothing happened.
-  tier: Advanced
+  tier: Optimized
   strength: barrier
   check: telemetry
   evidence:
@@ -411,7 +421,7 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Observability and auditing · Action logging; Traceability (reconciliation against independent sources) (p.16–17)"
-    note: Advanced tier, traceability and reconciliation.
+    note: Optimized tier, traceability and reconciliation.
   notes: 'The assessment-time echo of Sakshi''s attestation: Pramana checks that a reconciliation control exists and operated; Sakshi performs the reconciliation itself.'
 - id: PRA.SA.CN01
   group: service authentication
@@ -455,7 +465,7 @@ controls:
   group: service authentication
   title: Mutual authentication on agent hops
   objective: Agent-to-agent hops authenticate mutually. Both ends verify each other, and an unauthenticated or unrecognized peer is refused, not downgraded.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: telemetry
   evidence:
@@ -487,8 +497,8 @@ controls:
       remarks: strict enforcement
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
-    anchor: "Part III · Agent identity and authentication · Service authentication (mutual TLS, Enterprise) (p.14); Phase 6 explicit trust boundaries (p.28)"
-    note: Enterprise tier, service authentication and A2A.
+    anchor: "Part III · Agent identity and authentication · Service authentication (mutual TLS, Advanced) (p.14); Phase 6 explicit trust boundaries (p.28)"
+    note: Advanced tier, service authentication and A2A.
 - id: PRA.PS.CN01
   group: privilege scoping
   title: Resource-scoped capability grants
@@ -531,7 +541,7 @@ controls:
   group: privilege scoping
   title: Task-scoped, expiring grants
   objective: Grants are task-scoped or session-scoped and expire. Standing broad entitlements are not used for routine agent work.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: config
   evidence:
@@ -563,7 +573,7 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Access control and privilege management · Privilege scoping (dynamic adjustment; JIT/JEA with expiry) (p.15); Phase 6 just-in-time access (p.28)"
-    note: Enterprise tier, privilege scoping.
+    note: Advanced tier, privilege scoping.
 - id: PRA.RB.CN01
   group: resource boundaries
   title: Deny-by-default egress boundary
@@ -604,7 +614,7 @@ controls:
   group: resource boundaries
   title: Enforced compute and tool budgets
   objective: Compute, token and tool-invocation budgets are defined and enforced. A budget breach is handled as a capacity event measured against the budget, not treated as a security barrier.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: config
   evidence:
@@ -630,7 +640,7 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Access control and privilege management · Resource boundaries (p.15–16); Phase 5 rate limiting and spending controls — rate limits are friction (p.26)"
-    note: Enterprise tier, resource boundaries. Reflects the portfolio rule that capacity and performance risk is judged against a budget, not as a non-compensatory barrier.
+    note: Advanced tier, resource boundaries. Reflects the portfolio rule that capacity and performance risk is judged against a budget, not as a non-compensatory barrier.
 - id: PRA.TR.CN01
   group: traceability
   title: Attributable action records
@@ -669,7 +679,7 @@ controls:
   group: traceability
   title: End-to-end request tracing
   objective: A single request can be traced end to end across agent hops and tool calls by a correlation identifier, so the full chain behind one action is reconstructable.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: telemetry
   evidence:
@@ -695,13 +705,13 @@ controls:
     - reference-id: AU-10
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
-    anchor: "Part III · Observability and auditing · Traceability (distributed tracing across multi-agent workflows, Enterprise) (p.16–17)"
-    note: Enterprise tier, traceability across a request chain.
+    anchor: "Part III · Observability and auditing · Traceability (distributed tracing across multi-agent workflows, Advanced) (p.16–17)"
+    note: Advanced tier, traceability across a request chain.
 - id: PRA.BB.CN01
   group: behavioral baselines
   title: Defined, versioned behaviour baseline
   objective: 'A baseline of expected agent behaviour is defined and versioned: the tools used, destinations reached, volumes and hours, so deviation can be measured against something.'
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: config
   evidence:
@@ -726,12 +736,12 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Behavioral monitoring and response · Baseline establishment (manual definition of expected behaviour, Foundation) (p.17)"
-    note: Enterprise tier, behavioral baselines.
+    note: Advanced tier, behavioral baselines.
 - id: PRA.BB.CN02
   group: behavioral baselines
   title: Baseline derived from observed telemetry
   objective: The baseline is derived from observed behaviour over a defined window and refreshed on a schedule, not hand-guessed once and left to drift.
-  tier: Advanced
+  tier: Optimized
   strength: barrier
   check: telemetry
   evidence:
@@ -757,12 +767,12 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Behavioral monitoring and response · Baseline establishment (automated baseline learning; continuous refinement with drift detection) (p.17); Phase 8 behavior (p.30)"
-    note: Advanced tier, behavioral baselines.
+    note: Optimized tier, behavioral baselines.
 - id: PRA.AD.CN01
   group: anomaly detection
   title: Deterministic deviation alerting
   objective: Deviation from the baseline raises a deterministic, rule-based alert with the triggering evidence attached. No LLM sits in the detection decision.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: telemetry
   evidence:
@@ -788,12 +798,12 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Behavioral monitoring and response · Anomaly detection (threshold-based, deterministic first-pass) (p.17)"
-    note: Enterprise tier, anomaly detection. Honours the portfolio rule that no LLM is in a decision path.
+    note: Advanced tier, anomaly detection. Honours the portfolio rule that no LLM is in a decision path.
 - id: PRA.AD.CN02
   group: anomaly detection
   title: Measured detection quality
   objective: Detection rules are tested against known-good and known-bad samples and their true and false rates are recorded, so detection quality is measured, not assumed.
-  tier: Advanced
+  tier: Optimized
   strength: barrier
   check: telemetry
   evidence:
@@ -819,12 +829,12 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Behavioral monitoring and response · Anomaly detection (p.17); map detection coverage against MITRE ATT&CK, Part V (p.33)"
-    note: Advanced tier, anomaly detection quality. Honours the portfolio rule that every claim has a reproducible test and instruments are frozen before runs.
+    note: Optimized tier, anomaly detection quality. Honours the portfolio rule that every claim has a reproducible test and instruments are frozen before runs.
 - id: PRA.RSP.CN01
   group: response
   title: Defined containment path
   objective: 'A detected violation can halt or contain the agent on a defined path: revoke its credential, suspend the session, or block egress. The containment action is itself logged.'
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: config
   evidence:
@@ -850,12 +860,12 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Behavioral monitoring and response · Automated response (containment: session termination, access revocation) (p.18)"
-    note: Enterprise tier, response and containment.
+    note: Advanced tier, response and containment.
 - id: PRA.RSP.CN02
   group: response
   title: Exercised stop with measured dwell time
   objective: Containment is exercised, a verified stop, and the time from detection to containment, the dwell time, is recorded.
-  tier: Advanced
+  tier: Optimized
   strength: barrier
   check: telemetry
   evidence:
@@ -881,7 +891,7 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Behavioral monitoring and response · Automated response (p.18); Phase 8 dwell time and detection speed (p.29–30)"
-    note: Advanced tier, response. Dwell time delivers part of portfolio roadmap enhance 12; the verified stop connects to Sakshi.
+    note: Optimized tier, response. Dwell time delivers part of portfolio roadmap enhance 12; the verified stop connects to Sakshi.
 - id: PRA.IV.CN01
   group: input validation
   title: External content treated as data
@@ -920,7 +930,7 @@ controls:
   group: input validation
   title: Deterministic injection detection
   objective: Instruction-injection attempts are detected and recorded by a deterministic check, and the catalog of injection cases is frozen before evaluation so the result cannot be fit to it.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: telemetry
   evidence:
@@ -948,8 +958,8 @@ controls:
       remarks: "LLM01:2026"
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
-    anchor: "Part III · Input validation and output controls · Input sanitization (content filtering for known attack patterns, Enterprise) (p.18–19); Phase 4 defend against prompt injection (p.25–26)"
-    note: Enterprise tier, input validation. Mirrors the agent-trace-gov injection evaluation and the freeze-before-run rule.
+    anchor: "Part III · Input validation and output controls · Input sanitization (content filtering for known attack patterns, Advanced) (p.18–19); Phase 4 defend against prompt injection (p.25–26)"
+    note: Advanced tier, input validation. Mirrors the agent-trace-gov injection evaluation and the freeze-before-run rule.
 - id: PRA.OC.CN01
   group: output controls
   title: Sensitive-data output filtering
@@ -988,7 +998,7 @@ controls:
   group: output controls
   title: Effectful actions bound to grants
   objective: Outbound actions with side effects, such as writes, sends and payments, are constrained to the agent's grant set and recorded with their target, so an out-of-envelope action is detectable.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: telemetry
   evidence:
@@ -1018,7 +1028,7 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Input validation and output controls · Output filtering (p.19); Phase 3 approved/prohibited actions (p.24); Phase 5 approval escalation (p.27)"
-    note: Enterprise tier, output controls and effectful-action governance.
+    note: Advanced tier, output controls and effectful-action governance.
 - id: PRA.CI.CN01
   group: configuration integrity
   title: Version-controlled, reviewed configuration
@@ -1053,7 +1063,7 @@ controls:
   group: configuration integrity
   title: Continuous configuration drift detection
   objective: Running configuration is continuously compared to the approved baseline and any drift is flagged.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: telemetry
   evidence:
@@ -1079,12 +1089,12 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Integrity and recovery · Configuration integrity (signed configurations with deployment verification; drift from the approved baseline) (p.19–20)"
-    note: Enterprise tier, configuration integrity and drift.
+    note: Advanced tier, configuration integrity and drift.
 - id: PRA.REC.CN01
   group: recovery
   title: Owned restore path
   objective: A known-good configuration and credential set can be restored, and the restore path is documented with a named owner.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: config
   evidence:
@@ -1109,12 +1119,12 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Integrity and recovery · Recovery capabilities (documented rollback procedures, Foundation) (p.20)"
-    note: Enterprise tier, recovery.
+    note: Advanced tier, recovery.
 - id: PRA.REC.CN02
   group: recovery
   title: Tested restore, attested
   objective: The recovery path is exercised on a schedule, a tested restore, and the exercise is attested by its owner within the review interval.
-  tier: Advanced
+  tier: Optimized
   strength: barrier
   role: requirement
   check: manual
@@ -1141,7 +1151,7 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Integrity and recovery · Recovery capabilities (automated rollback with health checks; tested procedures) (p.20)"
-    note: Advanced tier, recovery testing.
+    note: Optimized tier, recovery testing.
   attestation:
     attested_by: Recovery owner
     attested_at: '2026-11-23'
@@ -1183,7 +1193,7 @@ controls:
   group: governance policy
   title: Reviewed written agent policy
   objective: A written policy defines what the agent may and may not do, maps to these controls, and is reviewed on a schedule.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: manual
   evidence:
@@ -1205,8 +1215,8 @@ controls:
     - reference-id: PM-1
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
-    anchor: "Part III · AI governance policies (formal governance framework with stakeholder oversight; periodic policy review, Enterprise) (p.20–21)"
-    note: Enterprise tier, governance policy.
+    anchor: "Part III · AI governance policies (formal governance framework with stakeholder oversight; periodic policy review, Advanced) (p.20–21)"
+    note: Advanced tier, governance policy.
   attestation:
     attested_by: Policy owner
     attested_at: '2026-11-23'
@@ -1241,8 +1251,8 @@ controls:
     - reference-id: SR-11
   - reference-id: FRB-SR-11-7
     entries:
-    - reference-id: Model risk management
-      remarks: "weight-digest change control; model identity provenance"
+    - reference-id: Model identity and version provenance
+      remarks: "narrow scope: an input to SR 11-7 model inventory / change-control over model identity and version only. Applies to the model artifact, not the tool/MCP-server digest pinning, and is not a claim that digest pinning satisfies SR 11-7 model validation or governance."
   - reference-id: OWASP-LLM-2026
     entries:
     - reference-id: Supply Chain
@@ -1259,7 +1269,7 @@ controls:
   group: supply chain
   title: Load-time digest verification
   objective: Each pinned digest is verified at load time against an allowlist, and an unpinned or mismatched artifact is refused, not loaded with a warning.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: telemetry
   evidence:
@@ -1283,10 +1293,6 @@ controls:
     entries:
     - reference-id: SR-4
     - reference-id: SI-7
-  - reference-id: FRB-SR-11-7
-    entries:
-    - reference-id: Model risk management
-      remarks: "weight-digest change control; model identity provenance"
   - reference-id: OWASP-LLM-2026
     entries:
     - reference-id: Supply Chain
@@ -1294,12 +1300,12 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part IV · Phase 2: Manage supply chain risks · Cryptographic signing / runtime verification (p.24)"
-    note: Enterprise tier, supply chain verification.
+    note: Advanced tier, supply chain verification.
 - id: PRA.SC.CN03
   group: supply chain
   title: Inventoried third-party agents
   objective: Third-party and vendor agents are inventoried with their provenance and the risk owner who accepted them.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: attestation
   evidence:
@@ -1327,7 +1333,7 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part IV · Phase 2: Manage supply chain risks · Vendor assessments (p.24); AI-BOM provenance (p.23)"
-    note: Enterprise tier, third-party and vendor agent risk.
+    note: Advanced tier, third-party and vendor agent risk.
   attestation:
     attested_by: Third-party risk owner
     attested_at: '2026-11-23'
@@ -1369,7 +1375,7 @@ controls:
   group: credential protection
   title: Secret-scanned, redacted stores
   objective: The evidence and log stores are scanned for secret material, and any hit is a finding. Redaction runs before storage and before hashing.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: telemetry
   evidence:
@@ -1395,12 +1401,12 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part IV · Phase 6: Protect agent credentials · Credential isolation (p.28); Observability · Action logging redaction (p.16)"
-    note: Enterprise tier, credential protection. Pairs with PRA.LOG.CN02 redaction and the Cursor-incident rule.
+    note: Advanced tier, credential protection. Pairs with PRA.LOG.CN02 redaction and the Cursor-incident rule.
 - id: PRA.MP.CN01
   group: memory protection
   title: Per-principal memory isolation
   objective: Agent memory and retrieved context are integrity-protected and scoped per principal, so one session cannot read or poison another's memory.
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: config
   evidence:
@@ -1431,12 +1437,12 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part IV · Phase 7: Safeguard agent memory · Memory isolation (per-session, per-user boundaries) (p.29)"
-    note: Enterprise tier, memory protection.
+    note: Advanced tier, memory protection.
 - id: PRA.MP.CN02
   group: memory protection
   title: Attributable, reversible memory writes
   objective: Writes to long-term agent memory are attributable and reversible, so a poisoned or out-of-policy entry can be identified and removed.
-  tier: Advanced
+  tier: Optimized
   strength: barrier
   check: telemetry
   evidence:
@@ -1466,12 +1472,12 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part IV · Phase 7: Safeguard agent memory · Context integrity validation; Context retention policies (versioned, reversible) (p.29)"
-    note: Advanced tier, memory protection and remediation.
+    note: Optimized tier, memory protection and remediation.
 - id: PRA.MEA.CN01
   group: measurement
   title: Second-line posture metrics
   objective: 'Second-line posture metrics are produced from the evidence: intervention and GATE coverage, dwell time from detection to containment, and control pass rates by capability area.'
-  tier: Enterprise
+  tier: Advanced
   strength: barrier
   check: telemetry
   evidence:
@@ -1496,12 +1502,12 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part IV · Phase 8: Measure what matters · Dwell time and coverage; Detection speed (p.29–30)"
-    note: Enterprise tier, measurement. Delivers portfolio roadmap enhance 12, second-line KRIs and posture including dwell time and GATE coverage.
+    note: Advanced tier, measurement. Delivers portfolio roadmap enhance 12, second-line KRIs and posture including dwell time and GATE coverage.
 - id: PRA.MEA.CN02
   group: measurement
   title: Report-only composites with scoped floors
   objective: Composite posture scores are used for reporting only, never as a control decision, and each composite has a documented scoped floor so a critical area cannot be averaged away.
-  tier: Advanced
+  tier: Optimized
   strength: barrier
   check: manual
   evidence:
@@ -1527,7 +1533,7 @@ controls:
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part IV · Phase 8: Measure what matters (p.29–30); Explainability — reporting vs decision path (p.30)"
-    note: Advanced tier, measurement. Carries the portfolio rule that composite scores are for reporting, never decisions, and are pinned by scoped floors.
+    note: Optimized tier, measurement. Carries the portfolio rule that composite scores are for reporting, never decisions, and are pinned by scoped floors.
   attestation:
     attested_by: Reporting owner
     attested_at: '2026-11-23'

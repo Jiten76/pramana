@@ -2,7 +2,7 @@
 # The deployment.yaml records which evidence file proves which control and the fact
 # the check reads. It carries no verdicts; verdicts live only in the frozen scorecard.
 name: "01-foundation-clean"
-summary: "A reasonable Foundation deployment: short-lived IdP tokens, deny-by-default tool grants, and an independent append-only log. No Enterprise or Advanced evidence is supplied, so those tiers are reported as not achieved for missing evidence, never assumed."
+summary: "A reasonable Foundation deployment: short-lived IdP tokens, deny-by-default tool grants, and an independent append-only log. No Advanced or Optimized evidence is supplied, so those tiers are reported as not achieved for missing evidence, never assumed."
 synthetic: true
 assessment_date: "2026-11-23"
 evidence_index:

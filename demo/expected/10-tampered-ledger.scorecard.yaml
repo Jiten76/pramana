@@ -12,24 +12,24 @@ areas:
     controls:
       PRA.ID.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no IdP token policy supplied" }
       PRA.ID.CN02: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no IdP token policy supplied" }
-      PRA.ID.CN03: { tier: Enterprise, strength: barrier, status: not_achieved, reason: "no attestation or claim-mapping evidence supplied" }
-      PRA.ID.CN04: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no issuance evidence supplied" }
-    tier_gates: { Foundation: not_achieved, Enterprise: not_achieved, Advanced: not_achieved }
+      PRA.ID.CN03: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no attestation or claim-mapping evidence supplied" }
+      PRA.ID.CN04: { tier: Optimized, strength: barrier, status: not_achieved, reason: "no issuance evidence supplied" }
+    tier_gates: { Foundation: not_achieved, Advanced: not_achieved, Optimized: not_achieved }
 
   permission model:
     rating: "below Foundation"
     controls:
       PRA.PM.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no permission config supplied" }
-      PRA.PM.CN02: { tier: Enterprise, strength: barrier, status: fail, reason: "ledger hash chain does not verify; delegation evidence cannot be trusted" }
-    tier_gates: { Foundation: not_achieved, Enterprise: not_achieved, Advanced: not_assessed }
+      PRA.PM.CN02: { tier: Advanced, strength: barrier, status: fail, reason: "ledger hash chain does not verify; delegation evidence cannot be trusted" }
+    tier_gates: { Foundation: not_achieved, Advanced: not_achieved, Optimized: not_assessed }
 
   action logging:
     rating: "below Foundation"
     controls:
       PRA.LOG.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no log store evidence supplied" }
-      PRA.LOG.CN02: { tier: Enterprise, strength: barrier, status: fail, reason: "hash chain does not verify" }
-      PRA.LOG.CN03: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no reconciliation evidence supplied" }
-    tier_gates: { Foundation: not_achieved, Enterprise: not_achieved, Advanced: not_achieved }
+      PRA.LOG.CN02: { tier: Advanced, strength: barrier, status: fail, reason: "hash chain does not verify" }
+      PRA.LOG.CN03: { tier: Optimized, strength: barrier, status: not_achieved, reason: "no reconciliation evidence supplied" }
+    tier_gates: { Foundation: not_achieved, Advanced: not_achieved, Optimized: not_achieved }
 
 overall_rating: "below Foundation"
 compensating_controls: []

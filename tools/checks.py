@@ -598,7 +598,7 @@ def check_sc_01(ctx) -> dict:
 
 
 # ---- measurement (Enh 12) -------------------------------------------------
-# PRA.MEA.CN01, telemetry, Enterprise. Second-line posture metrics must be
+# PRA.MEA.CN01, telemetry, Advanced. Second-line posture metrics must be
 # computed FROM the evidence (not hand-entered) and cover GATE coverage, dwell
 # time and pass rates by area. Engages only when a posture-metrics file is present.
 

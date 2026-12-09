@@ -201,7 +201,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -257,7 +257,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, agent identity and authority binding.",
+                "value": "Advanced tier, agent identity and authority binding.",
                 "class": "source"
               }
             ],
@@ -292,7 +292,7 @@
               },
               {
                 "name": "tier",
-                "value": "Advanced",
+                "value": "Optimized",
                 "class": "pramana-tier"
               },
               {
@@ -359,7 +359,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Advanced tier, agent identity and continuous verification.",
+                "value": "Optimized tier, agent identity and continuous verification.",
                 "class": "source"
               }
             ],
@@ -498,7 +498,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -555,7 +555,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, permission model and delegation.",
+                "value": "Advanced tier, permission model and delegation.",
                 "class": "source"
               }
             ],
@@ -590,7 +590,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -733,12 +733,12 @@
               },
               {
                 "name": "source-anchor",
-                "value": "Part III \u00b7 Observability and auditing \u00b7 Action logging (Foundation) (p.16); the immutable / independent-write-path requirement is drawn from Immutable audit trails, which the guide places at Enterprise (p.16) \u2014 Pramana raises it to the Foundation floor deliberately (see note)",
+                "value": "Part III \u00b7 Observability and auditing \u00b7 Action logging (Foundation) (p.16); the immutable / independent-write-path requirement is drawn from Immutable audit trails, which the guide places at Advanced (p.16) \u2014 Pramana raises it to the Foundation floor deliberately (see note)",
                 "class": "source"
               },
               {
                 "name": "source-note",
-                "value": "Foundation tier, action logging. Deliberate raised floor: the guide places Immutable audit trails at Enterprise (p.16), but Pramana requires the independent append-only write path at Foundation, consistent with the guide's \"the Foundation floor has been raised\" principle (p.13) \u2014 an agent-writable log cannot be independent evidence.",
+                "value": "Foundation tier, action logging. Deliberate raised floor: the guide places Immutable audit trails at Advanced (p.16), but Pramana requires the independent append-only write path at Foundation, consistent with the guide's \"the Foundation floor has been raised\" principle (p.13) \u2014 an agent-writable log cannot be independent evidence.",
                 "class": "source"
               }
             ],
@@ -773,7 +773,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -819,12 +819,12 @@
               },
               {
                 "name": "source-anchor",
-                "value": "Part III \u00b7 Observability and auditing \u00b7 Action logging (Immutable audit trails with integrity verification, Enterprise) (p.16)",
+                "value": "Part III \u00b7 Observability and auditing \u00b7 Action logging (Immutable audit trails with integrity verification, Advanced) (p.16)",
                 "class": "source"
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, traceability and non-repudiation.",
+                "value": "Advanced tier, traceability and non-repudiation.",
                 "class": "source"
               }
             ],
@@ -859,7 +859,7 @@
               },
               {
                 "name": "tier",
-                "value": "Advanced",
+                "value": "Optimized",
                 "class": "pramana-tier"
               },
               {
@@ -916,7 +916,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Advanced tier, traceability and reconciliation.",
+                "value": "Optimized tier, traceability and reconciliation.",
                 "class": "source"
               }
             ],
@@ -1054,7 +1054,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -1111,12 +1111,12 @@
               },
               {
                 "name": "source-anchor",
-                "value": "Part III \u00b7 Agent identity and authentication \u00b7 Service authentication (mutual TLS, Enterprise) (p.14); Phase 6 explicit trust boundaries (p.28)",
+                "value": "Part III \u00b7 Agent identity and authentication \u00b7 Service authentication (mutual TLS, Advanced) (p.14); Phase 6 explicit trust boundaries (p.28)",
                 "class": "source"
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, service authentication and A2A.",
+                "value": "Advanced tier, service authentication and A2A.",
                 "class": "source"
               }
             ],
@@ -1249,7 +1249,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -1306,7 +1306,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, privilege scoping.",
+                "value": "Advanced tier, privilege scoping.",
                 "class": "source"
               }
             ],
@@ -1439,7 +1439,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -1484,7 +1484,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, resource boundaries. Reflects the portfolio rule that capacity and performance risk is judged against a budget, not as a non-compensatory barrier.",
+                "value": "Advanced tier, resource boundaries. Reflects the portfolio rule that capacity and performance risk is judged against a budget, not as a non-compensatory barrier.",
                 "class": "source"
               }
             ],
@@ -1611,7 +1611,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -1656,12 +1656,12 @@
               },
               {
                 "name": "source-anchor",
-                "value": "Part III \u00b7 Observability and auditing \u00b7 Traceability (distributed tracing across multi-agent workflows, Enterprise) (p.16\u201317)",
+                "value": "Part III \u00b7 Observability and auditing \u00b7 Traceability (distributed tracing across multi-agent workflows, Advanced) (p.16\u201317)",
                 "class": "source"
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, traceability across a request chain.",
+                "value": "Advanced tier, traceability across a request chain.",
                 "class": "source"
               }
             ],
@@ -1702,7 +1702,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -1747,7 +1747,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, behavioral baselines.",
+                "value": "Advanced tier, behavioral baselines.",
                 "class": "source"
               }
             ],
@@ -1782,7 +1782,7 @@
               },
               {
                 "name": "tier",
-                "value": "Advanced",
+                "value": "Optimized",
                 "class": "pramana-tier"
               },
               {
@@ -1827,7 +1827,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Advanced tier, behavioral baselines.",
+                "value": "Optimized tier, behavioral baselines.",
                 "class": "source"
               }
             ],
@@ -1868,7 +1868,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -1913,7 +1913,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, anomaly detection. Honours the portfolio rule that no LLM is in a decision path.",
+                "value": "Advanced tier, anomaly detection. Honours the portfolio rule that no LLM is in a decision path.",
                 "class": "source"
               }
             ],
@@ -1948,7 +1948,7 @@
               },
               {
                 "name": "tier",
-                "value": "Advanced",
+                "value": "Optimized",
                 "class": "pramana-tier"
               },
               {
@@ -1993,7 +1993,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Advanced tier, anomaly detection quality. Honours the portfolio rule that every claim has a reproducible test and instruments are frozen before runs.",
+                "value": "Optimized tier, anomaly detection quality. Honours the portfolio rule that every claim has a reproducible test and instruments are frozen before runs.",
                 "class": "source"
               }
             ],
@@ -2034,7 +2034,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -2079,7 +2079,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, response and containment.",
+                "value": "Advanced tier, response and containment.",
                 "class": "source"
               }
             ],
@@ -2114,7 +2114,7 @@
               },
               {
                 "name": "tier",
-                "value": "Advanced",
+                "value": "Optimized",
                 "class": "pramana-tier"
               },
               {
@@ -2159,7 +2159,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Advanced tier, response. Dwell time delivers part of portfolio roadmap enhance 12; the verified stop connects to Sakshi.",
+                "value": "Optimized tier, response. Dwell time delivers part of portfolio roadmap enhance 12; the verified stop connects to Sakshi.",
                 "class": "source"
               }
             ],
@@ -2281,7 +2281,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -2322,12 +2322,12 @@
               },
               {
                 "name": "source-anchor",
-                "value": "Part III \u00b7 Input validation and output controls \u00b7 Input sanitization (content filtering for known attack patterns, Enterprise) (p.18\u201319); Phase 4 defend against prompt injection (p.25\u201326)",
+                "value": "Part III \u00b7 Input validation and output controls \u00b7 Input sanitization (content filtering for known attack patterns, Advanced) (p.18\u201319); Phase 4 defend against prompt injection (p.25\u201326)",
                 "class": "source"
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, input validation. Mirrors the agent-trace-gov injection evaluation and the freeze-before-run rule.",
+                "value": "Advanced tier, input validation. Mirrors the agent-trace-gov injection evaluation and the freeze-before-run rule.",
                 "class": "source"
               }
             ],
@@ -2454,7 +2454,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -2505,7 +2505,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, output controls and effectful-action governance.",
+                "value": "Advanced tier, output controls and effectful-action governance.",
                 "class": "source"
               }
             ],
@@ -2626,7 +2626,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -2676,7 +2676,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, configuration integrity and drift.",
+                "value": "Advanced tier, configuration integrity and drift.",
                 "class": "source"
               }
             ],
@@ -2717,7 +2717,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -2762,7 +2762,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, recovery.",
+                "value": "Advanced tier, recovery.",
                 "class": "source"
               }
             ],
@@ -2797,7 +2797,7 @@
               },
               {
                 "name": "tier",
-                "value": "Advanced",
+                "value": "Optimized",
                 "class": "pramana-tier"
               },
               {
@@ -2842,7 +2842,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Advanced tier, recovery testing.",
+                "value": "Optimized tier, recovery testing.",
                 "class": "source"
               }
             ],
@@ -2958,7 +2958,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -2998,12 +2998,12 @@
               },
               {
                 "name": "source-anchor",
-                "value": "Part III \u00b7 AI governance policies (formal governance framework with stakeholder oversight; periodic policy review, Enterprise) (p.20\u201321)",
+                "value": "Part III \u00b7 AI governance policies (formal governance framework with stakeholder oversight; periodic policy review, Advanced) (p.20\u201321)",
                 "class": "source"
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, governance policy.",
+                "value": "Advanced tier, governance policy.",
                 "class": "source"
               }
             ],
@@ -3074,9 +3074,9 @@
               },
               {
                 "name": "frb-sr-11-7",
-                "value": "Model risk management",
+                "value": "Model identity and version provenance",
                 "class": "guideline",
-                "remarks": "weight-digest change control; model identity provenance"
+                "remarks": "narrow scope: an input to SR 11-7 model inventory / change-control over model identity and version only. Applies to the model artifact, not the tool/MCP-server digest pinning, and is not a claim that digest pinning satisfies SR 11-7 model validation or governance."
               },
               {
                 "name": "owasp-llm-2026",
@@ -3147,7 +3147,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -3174,12 +3174,6 @@
                 "name": "nist-sp-800-53",
                 "value": "SI-7",
                 "class": "guideline"
-              },
-              {
-                "name": "frb-sr-11-7",
-                "value": "Model risk management",
-                "class": "guideline",
-                "remarks": "weight-digest change control; model identity provenance"
               },
               {
                 "name": "owasp-llm-2026",
@@ -3209,7 +3203,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, supply chain verification.",
+                "value": "Advanced tier, supply chain verification.",
                 "class": "source"
               }
             ],
@@ -3244,7 +3238,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -3290,7 +3284,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, third-party and vendor agent risk.",
+                "value": "Advanced tier, third-party and vendor agent risk.",
                 "class": "source"
               }
             ],
@@ -3416,7 +3410,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -3461,7 +3455,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, credential protection. Pairs with PRA.LOG.CN02 redaction and the Cursor-incident rule.",
+                "value": "Advanced tier, credential protection. Pairs with PRA.LOG.CN02 redaction and the Cursor-incident rule.",
                 "class": "source"
               }
             ],
@@ -3502,7 +3496,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -3558,7 +3552,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, memory protection.",
+                "value": "Advanced tier, memory protection.",
                 "class": "source"
               }
             ],
@@ -3593,7 +3587,7 @@
               },
               {
                 "name": "tier",
-                "value": "Advanced",
+                "value": "Optimized",
                 "class": "pramana-tier"
               },
               {
@@ -3644,7 +3638,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Advanced tier, memory protection and remediation.",
+                "value": "Optimized tier, memory protection and remediation.",
                 "class": "source"
               }
             ],
@@ -3685,7 +3679,7 @@
               },
               {
                 "name": "tier",
-                "value": "Enterprise",
+                "value": "Advanced",
                 "class": "pramana-tier"
               },
               {
@@ -3730,7 +3724,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Enterprise tier, measurement. Delivers portfolio roadmap enhance 12, second-line KRIs and posture including dwell time and GATE coverage.",
+                "value": "Advanced tier, measurement. Delivers portfolio roadmap enhance 12, second-line KRIs and posture including dwell time and GATE coverage.",
                 "class": "source"
               }
             ],
@@ -3765,7 +3759,7 @@
               },
               {
                 "name": "tier",
-                "value": "Advanced",
+                "value": "Optimized",
                 "class": "pramana-tier"
               },
               {
@@ -3810,7 +3804,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Advanced tier, measurement. Carries the portfolio rule that composite scores are for reporting, never decisions, and are pinned by scoped floors.",
+                "value": "Optimized tier, measurement. Carries the portfolio rule that composite scores are for reporting, never decisions, and are pinned by scoped floors.",
                 "class": "source"
               }
             ],

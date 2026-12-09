@@ -117,7 +117,7 @@ def test_areas_engage_only_with_evidence():
     assert sc["areas"]["supply chain"]["controls"]["PRA.SC.CN01"]["status"] == "pass"
     assert sc["areas"]["supply chain"]["rating"] == "Foundation"
     assert sc["areas"]["measurement"]["controls"]["PRA.MEA.CN01"]["status"] == "pass"
-    assert sc["areas"]["measurement"]["tier_gates"]["Enterprise"] == "achieved"
+    assert sc["areas"]["measurement"]["tier_gates"]["Advanced"] == "achieved"
     # the two new checks now count toward coverage
     assert sc["catalog_coverage"]["machine_checked"] == 12
 

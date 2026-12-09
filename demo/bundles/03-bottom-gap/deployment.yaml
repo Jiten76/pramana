@@ -1,10 +1,10 @@
 # Synthetic evidence bundle. Benign fixtures only, no real secrets, no exploit code.
-# Enterprise-grade permission model and logging, Advanced-grade identity evidence,
+# Advanced-grade permission model and logging, Optimized-grade identity evidence,
 # but one Foundation identity control fails (token TTL far exceeds the stated max).
 # A single gap at the bottom caps the whole rating. Also demonstrates a stale
-# attestation and a missing-evidence case for an Advanced control.
+# attestation and a missing-evidence case for an Optimized control.
 name: "03-bottom-gap"
-summary: "Enterprise in permission and logging, but a Foundation identity control fails because the agent token TTL is 30 days against a 1 hour maximum. The failed Foundation control caps identity below Foundation, and a tier requires all tiers below it, so the overall rating is below Foundation despite the Enterprise evidence elsewhere."
+summary: "Advanced in permission and logging, but a Foundation identity control fails because the agent token TTL is 30 days against a 1 hour maximum. The failed Foundation control caps identity below Foundation, and a tier requires all tiers below it, so the overall rating is below Foundation despite the Advanced evidence elsewhere."
 synthetic: true
 assessment_date: "2026-11-23"
 evidence_index:

@@ -31,9 +31,9 @@
       ]
     },
     "tier": {
-      "description": "Maturity tier. Achieved only when every control in it, and every control in the tiers below, passes with evidence. Foundation < Enterprise < Advanced.",
+      "description": "Maturity tier. Achieved only when every control in it, and every control in the tiers below, passes with evidence. Foundation < Advanced < Optimized.",
       "type": "string",
-      "enum": ["Foundation", "Enterprise", "Advanced"]
+      "enum": ["Foundation", "Advanced", "Optimized"]
     },
     "strength": {
       "description": "barrier makes the attack impossible; friction only makes it tedious. Friction never satisfies a barrier control, and only barrier controls count as full mitigation.",

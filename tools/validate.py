@@ -71,8 +71,8 @@ def structural_checks(catalog: dict, schema: dict, rep: Report) -> None:
         for key in ("name", "catalog_version", "tier_order"):
             rep.check(key in md, f"metadata.{key}: missing")
         if "tier_order" in md:
-            rep.check(md["tier_order"] == ["Foundation", "Enterprise", "Advanced"],
-                      "metadata.tier_order: must be [Foundation, Enterprise, Advanced]")
+            rep.check(md["tier_order"] == ["Foundation", "Advanced", "Optimized"],
+                      "metadata.tier_order: must be [Foundation, Advanced, Optimized]")
 
     controls = catalog.get("controls")
     rep.check(isinstance(controls, list) and len(controls) > 0, "controls: missing or empty")

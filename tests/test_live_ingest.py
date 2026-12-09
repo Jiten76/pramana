@@ -97,7 +97,7 @@ def test_live_anchors_verify_against_pinned_key():
     e, a, t = _bundle_parts(LIVE / "live-sakshi-notes")
     v = verify_chain(e, anchor=a, inpack_tip=t)
     assert v.anchored and v.anchor.surface == "tip_anchor_json" and v.anchor.namespace == "yukti-evidence-tip", v.anchor
-    e, a, t = _bundle_parts(LIVE / "live-yukti-breakout")
+    e, a, t = _bundle_parts(LIVE / "live-yukti-clean-run")
     v = verify_chain(e, anchor=a, inpack_tip=t)
     assert v.anchored and v.anchor.surface == "git_tag" and v.anchor.namespace == "git", v.anchor
 

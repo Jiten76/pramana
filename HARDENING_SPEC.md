@@ -104,7 +104,7 @@ when the evidence needed to *assert* the property is absent — absence is never
 - **LOG.CN03** (AR line 393). Require a named independent source and both id-sets;
   perform the **join** (symmetric difference) in code; every unreconciled id needs a
   disposition. Empty `{}` or no source ⇒ not_achieved (closes "an empty object passes an
-  Advanced control", F2); unreconciled without disposition ⇒ fail.
+  Optimized control", F2); unreconciled without disposition ⇒ fail.
 
 ## Evidence completed in the existing bundles (verdicts unchanged)
 
