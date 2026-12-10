@@ -11,7 +11,7 @@ It is the **Assess** layer of a Zero-Trust-agent governance portfolio. It answer
 - [**sakshi**](https://github.com/Jiten76/sakshi) — attestation: independent reconciliation of what an agent reported vs. what its environment proves.
 - **pramana** — assessment: deterministic Zero-Trust maturity scoring over real yukti/sakshi evidence. *(you are here)*
 - [**ai-security-lab**](https://github.com/Jiten76/ai-security-lab) — scenario lab: adversarial agent scenarios the engine is tested against.
-- [**yukti-validation**](https://github.com/Jiten76/yukti-validation) — pre-registered differential validation of the engine against independent oracles.
+- [**yukti-validation**](https://github.com/Jiten76/yukti-validation) — independent N-version differential validation of the engine against code-blind oracles.
 - [**agentic-risk-portfolio**](https://github.com/Jiten76/agentic-risk-portfolio) — the portfolio site tying it together.
 - [**evidence-anchors**](https://github.com/Jiten76/evidence-anchors) — infra: out-of-band, signed anchor home for tamper-evidence.
 
