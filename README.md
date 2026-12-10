@@ -6,14 +6,15 @@
 
 It is the **Assess** layer of a Zero-Trust-agent governance portfolio. It answers one question: *is this agent deployment built right, and what evidence proves its maturity?*
 
-**The portfolio — Zero-Trust for AI agents, one idea across layers:**
-- [**yukti**](https://github.com/Jiten76/yukti) — governance engine: reads agent traces → verdict-free findings, HITL, hash-chained evidence.
-- [**sakshi**](https://github.com/Jiten76/sakshi) — attestation: independent reconciliation of what an agent reported vs. what its environment proves.
-- **pramana** — assessment: deterministic Zero-Trust maturity scoring over real yukti/sakshi evidence. *(you are here)*
-- [**ai-security-lab**](https://github.com/Jiten76/ai-security-lab) — scenario lab: adversarial agent scenarios the engine is tested against.
-- [**yukti-validation**](https://github.com/Jiten76/yukti-validation) — independent N-version differential validation of the engine against code-blind oracles.
-- [**agentic-risk-portfolio**](https://github.com/Jiten76/agentic-risk-portfolio) — the portfolio site tying it together.
-- [**evidence-anchors**](https://github.com/Jiten76/evidence-anchors) — infra: out-of-band, signed anchor home for tamper-evidence.
+<!-- S8 canonical family block — owner-ratified LOCKED 2026-12-10 (reviews/CREDIBILITY_DECISIONS_LOCKED.md §2). One identical block across every repo; one-liners verbatim, do not drift. -->
+**The portfolio — seven repos, one idea:**
+- **[yukti](https://github.com/Jiten76/yukti)** govern: catches an agent doing what it was never sanctioned to do (unsanctioned egress, excessive agency, identity fabrication), judged from the trace against a per-run task envelope.
+- **[sakshi](https://github.com/Jiten76/sakshi)** attest: reconciles what an agent reported against what its environment independently proves.
+- **pramana** (you are here) assess: deterministic Zero-Trust maturity scoring over real yukti/sakshi evidence.
+- **[ai-security-lab](https://github.com/Jiten76/ai-security-lab)**: the adversarial agent scenarios the engine is tested against.
+- **[yukti-validation](https://github.com/Jiten76/yukti-validation)**: independent N-version differential validation of the engine against code-blind oracles.
+- **[evidence-anchors](https://github.com/Jiten76/evidence-anchors)**: out-of-band, signed tamper-evidence anchors.
+- **[agentic-risk-portfolio](https://github.com/Jiten76/agentic-risk-portfolio)**: the risk-as-code portfolio, seeded, sealed, browser-re-checkable scenarios that crosswalk to a KRI catalog and export to OSCAL.
 
 ---
 
