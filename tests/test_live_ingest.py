@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import assess as A  # noqa: E402
+import evidence_chain as EC  # noqa: E402
 from evidence_chain import verify_chain  # noqa: E402
 
 LIVE = ROOT / "demo" / "live"
@@ -132,10 +133,11 @@ def test_anchor_fails_closed_when_ssh_keygen_missing():
     """No verifier on the box must FAIL CLOSED with a DISTINCT 'ssh-keygen required'
     verdict - never a silent pass, and never mislabelled as a bad signature. The ledger
     bytes and the signature are untouched; only the verifier is unavailable."""
-    import evidence_chain as EC
+    def _absent() -> bool:
+        return False
     e, a, t = _bundle_parts(LIVE / "live-sakshi-notes")
     orig = EC._ssh_keygen_available
-    EC._ssh_keygen_available = lambda: False
+    EC._ssh_keygen_available = _absent
     try:
         v = verify_chain(e, anchor=a, inpack_tip=t)
     finally:

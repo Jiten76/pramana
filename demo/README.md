@@ -66,8 +66,10 @@ edit a frozen instrument after a run; re-freeze only on an intended change, and 
 ```
 python3 tools/freeze.py 2026-12-02   # (re)generate demo/instruments.lock.yaml at its epoch
 
-# verify the signed freeze offline (trust root = evidence-anchors/allowed_signers):
-git -c gpg.ssh.allowedSignersFile=<allowed_signers> verify-tag freeze-instruments-2026-12-07
+# verify the signed freeze offline (trust root = evidence-anchors/allowed_signers);
+# use the latest freeze-instruments-* tag, whose message records the lock's SHA-256:
+TAG=$(git tag --list 'freeze-instruments-*' | sort | tail -1)
+git -c gpg.ssh.allowedSignersFile=<allowed_signers> verify-tag "$TAG"
 shasum -a 256 demo/instruments.lock.yaml     # must equal the hash in the tag message
 python3 tools/assess.py --verify             # reproduces every expected scorecard
 ```

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import sys
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,6 +29,7 @@ EXPECTED = DEMO / "expected"
 LOCK = DEMO / "instruments.lock.yaml"
 DEFAULT_EPOCH = "2026-11-23"
 LOCK_NAME = "instruments.lock.yaml"
+_USAGE = f"usage: python3 tools/freeze.py [YYYY-MM-DD]  (default epoch: {DEFAULT_EPOCH})"
 
 
 def sha256(path: Path) -> str:
@@ -54,7 +56,16 @@ def yaml_block(title: str, rows: list[tuple[str, str]]) -> str:
 
 
 def main(argv: list[str]) -> int:
+    if len(argv) > 1 and argv[1] in ("-h", "--help"):
+        print(_USAGE)
+        return 0
     epoch = argv[1] if len(argv) > 1 else DEFAULT_EPOCH
+    try:
+        date.fromisoformat(epoch)
+    except ValueError:
+        print(f"error: freeze epoch must be an ISO date YYYY-MM-DD, got {epoch!r}", file=sys.stderr)
+        print(_USAGE, file=sys.stderr)
+        return 2
     inputs = hash_tree(BUNDLES)
     expected = hash_tree(EXPECTED)
 
