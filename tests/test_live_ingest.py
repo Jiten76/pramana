@@ -128,6 +128,26 @@ def test_anchor_fails_on_untrusted_signer():
     assert v.anchor.failed and not v.ok, v.anchor
 
 
+def test_anchor_fails_closed_when_ssh_keygen_missing():
+    """No verifier on the box must FAIL CLOSED with a DISTINCT 'ssh-keygen required'
+    verdict - never a silent pass, and never mislabelled as a bad signature. The ledger
+    bytes and the signature are untouched; only the verifier is unavailable."""
+    import evidence_chain as EC
+    e, a, t = _bundle_parts(LIVE / "live-sakshi-notes")
+    orig = EC._ssh_keygen_available
+    EC._ssh_keygen_available = lambda: False
+    try:
+        v = verify_chain(e, anchor=a, inpack_tip=t)
+    finally:
+        EC._ssh_keygen_available = orig
+    assert v.anchor.failed and not v.ok, v.anchor
+    detail = v.anchor.detail.lower()
+    assert "ssh-keygen" in detail, v.anchor.detail
+    # The verdict must be the DISTINCT missing-verifier one, not the plain
+    # bad-signature / untrusted-signer verdict.
+    assert "missing verifier" in detail, v.anchor.detail
+
+
 def test_unanchored_when_no_signature():
     """A bare in-pack tip is NOT an anchor: no signature -> unanchored, honestly,
     while chain integrity still holds."""

@@ -176,7 +176,7 @@ def _verify_tip_anchor_json(recomputed_tip: str, anchor: dict) -> AnchorResult:
     if not _ssh_verify(recomputed_tip.encode(), sig, namespace=NS_TIP):
         return AnchorResult("failed", "tip_anchor_json", NS_TIP, identity,
                             "signature does not verify against the pinned trust root "
-                            "(bad signature, untrusted signer, or ssh-keygen unavailable)")
+                            "(bad signature or untrusted signer)")
     return AnchorResult("verified", "tip_anchor_json", NS_TIP, identity,
                         "detached SSH signature over the recomputed tip verifies against "
                         "the pinned trust root (namespace yukti-evidence-tip)")
@@ -217,7 +217,7 @@ def _verify_git_tag_anchor(recomputed_tip: str, anchor: dict) -> AnchorResult:
     if not _ssh_verify(payload, signature, namespace=NS_GIT):
         return AnchorResult("failed", "git_tag", NS_GIT, None,
                             "the signed tag object does not verify against the pinned trust "
-                            "root (bad signature, untrusted signer, or ssh-keygen unavailable)")
+                            "root (bad signature or untrusted signer)")
     where = f"signed git tag {tag}" if tag else "signed git tag"
     return AnchorResult("verified", "git_tag", NS_GIT, TRUST_ROOT_IDENTITY,
                         f"{where} verifies against the pinned trust root (namespace git) and "
@@ -231,6 +231,14 @@ def verify_anchor(recomputed_tip: str, anchor: dict | None) -> AnchorResult:
     if not anchor or not isinstance(anchor, dict):
         return AnchorResult("unanchored", None, None, None,
                             "no signed out-of-band anchor in this bundle")
+    # The anchor carries a cryptographic signature that MUST be verified. If the
+    # verifier (ssh-keygen) is not installed we cannot verify it, so fail closed with
+    # a DISTINCT verdict: never a silent pass, and never mislabelled as a bad signature.
+    if ("signed_object" in anchor or "signature" in anchor) and not _ssh_keygen_available():
+        return AnchorResult("failed", None, None, anchor.get("identity"),
+                            "ssh-keygen is required to verify the out-of-band anchor but is "
+                            "not on PATH; refusing to pass an unverifiable anchor. This is a "
+                            "missing verifier, not a bad signature: install OpenSSH (ssh-keygen).")
     if "signed_object" in anchor:
         return _verify_git_tag_anchor(recomputed_tip, anchor)
     if "signature" in anchor:

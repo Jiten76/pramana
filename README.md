@@ -37,6 +37,7 @@ Pramana is deliberately conservative about what it claims. The point is a trustw
 - **12 of 43 controls are machine-checked** in this build: the identity, permission and logging spine (checked on every pack), plus artifact digest pinning (`PRA.SC.CN01`) and second-line posture metrics (`PRA.MEA.CN01`), which engage when a pack supplies an artifact manifest or a posture-metrics file. The other 31 are catalog-defined - with their check type and test written out - and are reported under `catalog_coverage` as awaiting an automated check or an attestation. They are **never silently marked passed**.
 - **Absence of evidence is reported, never assumed.** A control whose evidence is missing is `not_achieved`, not a pass. A real run can score *below Foundation* with higher-tier controls passing, because a passing Advanced control never lifts a failed Foundation gate.
 - **Config evidence shows design, not operating effectiveness.** Proving a control *operates* needs telemetry or an attestation/evidence pack.
+- **Delegation narrowing (`PRA.PM.CN02`) is implemented and machine-checked, but the real bundles do not exercise it yet.** The check runs: it passes on a fixture ledger whose delegation edges narrow (each child's grant set is a subset of its parent's) and fails on one that re-grants a wider scope. The two real bundles shipped today carry no delegation edges, so it returns `not_achieved` ("real ledger verifies but carries no delegation edges"). The control is asserted on fixtures, not yet on real evidence: unexercised there, not unimplemented.
 - **Tier boundaries follow one vendor's framework** (Anthropic, May 2026). Where Pramana deliberately departs - e.g. it requires an independent append-only log at Foundation, which the guide places at Advanced - the departure is documented on that control, not hidden.
 - **It assesses one deployment at a time.** There is no fleet view, no trend, no scoring across deployments.
 - **It is pre-release software, but the source is open-licensed under Apache-2.0** (see `LICENSE`), matching yukti and the portfolio index. `AUTHORS.md` records ownership.
@@ -56,7 +57,7 @@ The two real bundles shipped today both rate **below Foundation** - honestly. Th
 
 ## Quick start
 
-Needs Python 3 and PyYAML. `jsonschema` is optional (used for the full OSCAL and catalog schema checks; structural checks run without it). The tools install nothing on their own.
+Needs Python 3 and PyYAML. Verifying a real evidence ledger's out-of-band anchor (`tools/ingest.py --verify`) also needs `ssh-keygen` (OpenSSH): without it the anchor check fails closed with a clear message, never a pass. `jsonschema` is optional (used for the full OSCAL and catalog schema checks; structural checks run without it). The tools install nothing on their own.
 
 ```bash
 # Assess a single evidence bundle and print its scorecard
@@ -75,7 +76,7 @@ python3 tools/ingest.py --verify <ledger.jsonl> --tip <PUBLISHED_TIP.txt>
 python3 tools/oscal_export.py
 python3 tools/oscal_validate.py
 
-# Run the full test suite (72 tests; standalone, or under pytest)
+# Run the full test suite (73 tests; standalone, or under pytest)
 python3 -m pytest tests/
 
 # Gate the README's headline numbers against the sealed sources (no hand-typed drift)
