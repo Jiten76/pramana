@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-The README's headline counts must equal their sealed sources — the build-time
+The README's headline counts must equal their sealed sources - the build-time
 number gate (tools/check_numbers.py), run as part of the suite so drift fails here,
 not in front of an auditor who clicks through and watches the hero number change.
 

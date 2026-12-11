@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Acceptance tests for the real-evidence ingest path (Stage 2).
 
-These assess the bundles under demo/live/ — REAL committed yukti/Sakshi evidence
-ingested and independently chain-verified by tools/ingest.py — and confirm the
+These assess the bundles under demo/live/ - REAL committed yukti/Sakshi evidence
+ingested and independently chain-verified by tools/ingest.py - and confirm the
 scorecard reproduces the hand-derived frozen expectation for each. The decisive
 test is the last one: it tampers a single byte of the real ledger and asserts
 LOG.CN02 flips pass -> fail, proving the pass is anchored to a re-verified hash
@@ -58,7 +58,7 @@ def test_live_assessment_is_deterministic():
 def test_log02_pass_is_anchored_to_real_bytes():
     """The Sakshi live bundle's LOG.CN02 passes only because the real chain
     re-verifies. Tamper one payload byte in a copy and the pass must flip to
-    fail — and LOG.CN03, whose reconciliation evidence rides the same chain,
+    fail - and LOG.CN03, whose reconciliation evidence rides the same chain,
     must reject too."""
     src = LIVE / "live-sakshi-notes"
     clean = _assess(src)["areas"]["action logging"]["controls"]
@@ -93,8 +93,8 @@ def _flip_mid(s: str) -> str:
 
 
 def test_live_anchors_verify_against_pinned_key():
-    """Both live bundles carry a GENUINE out-of-band anchor — a signature by the
-    pinned trust root over the recomputed tip — on its own surface/namespace."""
+    """Both live bundles carry a GENUINE out-of-band anchor - a signature by the
+    pinned trust root over the recomputed tip - on its own surface/namespace."""
     e, a, t = _bundle_parts(LIVE / "live-sakshi-notes")
     v = verify_chain(e, anchor=a, inpack_tip=t)
     assert v.anchored and v.anchor.surface == "tip_anchor_json" and v.anchor.namespace == "yukti-evidence-tip", v.anchor
@@ -160,7 +160,7 @@ def test_unanchored_when_no_signature():
 
 def test_log02_fails_when_only_the_anchor_is_forged():
     """Ledger bytes intact, but the signature is corrupted. The assessor must consult
-    the anchor (not just the chain) and fail LOG.CN02 — proving the signature is load
+    the anchor (not just the chain) and fail LOG.CN02 - proving the signature is load
     bearing, not decorative."""
     src = LIVE / "live-sakshi-notes"
     with tempfile.TemporaryDirectory() as td:
@@ -179,9 +179,9 @@ def test_log02_not_achieved_when_unanchored():
     """A real ledger with its out-of-band anchor removed is chain-intact but carries no
     attestation. PRA.LOG.CN02 is a barrier control ('any gap, reorder or edit is
     detectable'), so it must NOT pass: an unanchored pack can be fully re-stitched by its
-    holder undetectably. It is not_achieved — not pass (no independent anchor) and not fail
+    holder undetectably. It is not_achieved - not pass (no independent anchor) and not fail
     (the chain shows no defect). This is the missing-anchor fail-open the review caught;
-    chain-integrity `ok` stays true (see test_unanchored_when_no_signature) — attestation
+    chain-integrity `ok` stays true (see test_unanchored_when_no_signature) - attestation
     is the separate axis that is absent."""
     src = LIVE / "live-sakshi-notes"
     with tempfile.TemporaryDirectory() as td:

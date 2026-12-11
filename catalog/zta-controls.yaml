@@ -16,7 +16,7 @@ metadata:
     url: https://claude.com/resources/guides/zero-trust-for-ai-agents
     pdf_url: https://assets.claude.com/4e89a59711a145138bd8edbe7539331abc14ac0b.pdf
     retrieved: '2026-12-09'
-    length: 36 pp. — the full guide; every control's source.anchor cites this document's printed pages.
+    length: 36 pp. - the full guide; every control's source.anchor cites this document's printed pages.
     tiers_confirmed: Foundation / Advanced / Optimized (the guide's own three maturity tiers, verified against the source 2026-12-09; this catalog adopts these names verbatim).
     sha256: null  # One-time owner pin from the canonical 36-page PDF (the copy whose printed pages the per-control anchors reference). Left null rather than hashing a possibly-divergent re-download; until pinned, url + published + retrieved are the resolvable locator.
   schema: schema/control.schema.json
@@ -344,8 +344,8 @@ controls:
       remarks: collect data on asset and request state
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
-    anchor: "Part III · Observability and auditing · Action logging (Foundation) (p.16); the immutable / independent-write-path requirement is drawn from Immutable audit trails, which the guide places at Advanced (p.16) — Pramana raises it to the Foundation floor deliberately (see note)"
-    note: 'Foundation tier, action logging. Deliberate raised floor: the guide places Immutable audit trails at Advanced (p.16), but Pramana requires the independent append-only write path at Foundation, consistent with the guide''s "the Foundation floor has been raised" principle (p.13) — an agent-writable log cannot be independent evidence.'
+    anchor: "Part III · Observability and auditing · Action logging (Foundation) (p.16); the immutable / independent-write-path requirement is drawn from Immutable audit trails, which the guide places at Advanced (p.16) - Pramana raises it to the Foundation floor deliberately (see note)"
+    note: 'Foundation tier, action logging. Deliberate raised floor: the guide places Immutable audit trails at Advanced (p.16), but Pramana requires the independent append-only write path at Foundation, consistent with the guide''s "the Foundation floor has been raised" principle (p.13) - an agent-writable log cannot be independent evidence.'
   notes: 'Embodies the portfolio rule that evidence must be independent of self-report: the log the agent cannot write is the evidence, not the agent''s own trace.'
 - id: PRA.LOG.CN02
   group: action logging
@@ -639,7 +639,7 @@ controls:
     - reference-id: SC-5
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
-    anchor: "Part III · Access control and privilege management · Resource boundaries (p.15–16); Phase 5 rate limiting and spending controls — rate limits are friction (p.26)"
+    anchor: "Part III · Access control and privilege management · Resource boundaries (p.15–16); Phase 5 rate limiting and spending controls - rate limits are friction (p.26)"
     note: Advanced tier, resource boundaries. Reflects the portfolio rule that capacity and performance risk is judged against a budget, not as a non-compensatory barrier.
 - id: PRA.TR.CN01
   group: traceability
@@ -1532,7 +1532,7 @@ controls:
     - reference-id: CA-7
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
-    anchor: "Part IV · Phase 8: Measure what matters (p.29–30); Explainability — reporting vs decision path (p.30)"
+    anchor: "Part IV · Phase 8: Measure what matters (p.29–30); Explainability - reporting vs decision path (p.30)"
     note: Optimized tier, measurement. Carries the portfolio rule that composite scores are for reporting, never decisions, and are pinned by scoped floors.
   attestation:
     attested_by: Reporting owner

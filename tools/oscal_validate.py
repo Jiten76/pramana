@@ -3,20 +3,20 @@
 Validate Pramana's emitted OSCAL.
 
 Four classes of check, the same discipline as the portfolio's oscal-bindings:
-  * structural conformance   — OSCAL 1.1.2 required fields; 43 controls / 19 groups;
+  * structural conformance   - OSCAL 1.1.2 required fields; 43 controls / 19 groups;
                                every control carries tier/strength/check and a statement.
-  * cross-reference integrity — every reviewed control-id and every finding target
+  * cross-reference integrity - every reviewed control-id and every finding target
                                resolves to a catalog control; finding -> observation/risk
                                links resolve; coverage is honest (one finding per
                                requirement control assessed, no finding for an unassessed
                                control, every not-satisfied finding carries a risk).
-  * reproducibility          — a fresh build is byte-identical, and the on-disk artifact
+  * reproducibility          - a fresh build is byte-identical, and the on-disk artifact
                                matches a fresh build.
-  * official-schema          — each emitted document validated against NIST's published
+  * official-schema          - each emitted document validated against NIST's published
                                OSCAL 1.1.2 JSON Schema (vendored under schema/oscal/), via
                                jsonschema with a tolerant 'pattern' keyword for the few
                                ECMA \\p{...} Unicode-property patterns Python's re cannot
-                               compile (everything else — types, required, enums, $refs — is
+                               compile (everything else - types, required, enums, $refs - is
                                enforced). Absent jsonschema this gate SKIPs loudly.
 
 Run:  python3 tools/oscal_validate.py [bundle_name]
@@ -180,7 +180,7 @@ def collect(bundle: str = X.DEFAULT_BUNDLE) -> list[tuple[str, bool, str]]:
     validator = _schema_validator()
     if validator is None:
         chk("V6 official-schema conformance", True,
-            "SKIP — jsonschema not installed (pip install jsonschema; structural checks still gate)")
+            "SKIP - jsonschema not installed (pip install jsonschema; structural checks still gate)")
     else:
         pairs = [
             ("pramana-controls.oscal.json", "oscal_catalog_schema.json"),

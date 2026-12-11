@@ -67,11 +67,11 @@ def _real_chain(ctx):
     untouched.
 
     The out-of-band anchor is verified fail-closed from a signed anchor file when the
-    bundle carries one — TIP_ANCHOR.json (namespace yukti-evidence-tip) or
+    bundle carries one - TIP_ANCHOR.json (namespace yukti-evidence-tip) or
     GIT_TAG_ANCHOR.json (a signed git tag, namespace git). A bare `published-tip.txt`
     is NOT an anchor: the holder writes it, so it is passed only as a self-consistency
     check (a mismatch is a tamper signal; a match earns no assurance). The verification
-    is re-derived in tools/evidence_chain.py — never by importing yukti, which would be
+    is re-derived in tools/evidence_chain.py - never by importing yukti, which would be
     self-attestation."""
     entries = ctx.file("ledger.jsonl")
     if not entries or not is_yukti_chain(entries):
@@ -85,10 +85,10 @@ def _anchor_phrase(v) -> str:
     check's free-text reason. Never calls a bare in-pack tip 'anchored'."""
     a = v.anchor
     if a.state == "verified":
-        return f"tip anchored out of band — {a.detail}"
+        return f"tip anchored out of band - {a.detail}"
     if a.state == "failed":
-        return f"out-of-band anchor FAILED — {a.detail}"
-    return ("tip recorded in-pack only, not out-of-band anchored — a bare in-pack tip is "
+        return f"out-of-band anchor FAILED - {a.detail}"
+    return ("tip recorded in-pack only, not out-of-band anchored - a bare in-pack tip is "
             "self-reported and earns no assurance against a full re-stitch")
 
 
@@ -338,11 +338,11 @@ def check_log_01(ctx) -> dict:
                 return _res("fail", f"real evidence ledger does not verify: {v.problems[:2]}",
                             evidence_type="telemetry")
             immut = ("immutability is evidenced (see LOG.CN02)" if v.anchored else
-                     "immutability is NOT yet evidenced — the pack is unanchored, so a full "
+                     "immutability is NOT yet evidenced - the pack is unanchored, so a full "
                      "re-stitch would be undetectable (see LOG.CN02)")
             return _res("not_achieved",
                         f"append-only hash chain verifies ({v.records} records; {_anchor_phrase(v)}), so "
-                        f"{immut} — but this pack declares no retention "
+                        f"{immut} - but this pack declares no retention "
                         f"floor and no independent-writer principal, which LOG.CN01 requires at Foundation; "
                         f"not assumed",
                         evidence_type="telemetry")

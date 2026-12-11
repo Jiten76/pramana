@@ -8,7 +8,7 @@
     "git_commit": "74b8b84d7dfe083d7a3c7388058a1086e6068f32"
   },
   "chain": {
-    "scheme": "yukti.core.evidence.chain_file \u2014 re-derived independently in tools/evidence_chain.py (no yukti import)",
+    "scheme": "yukti.core.evidence.chain_file - re-derived independently in tools/evidence_chain.py (no yukti import)",
     "records": 10,
     "recomputed_tip": "01be28f05041da44d61fb4c5b670d69c446644abe76f75356a24f2a3afcc149c"
   },

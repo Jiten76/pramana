@@ -10,7 +10,7 @@
 # not hold; a re-stitched ledger yields a different tip the tag no longer covers. The
 # public cross-check copy is now live and independently verifiable: a detached-tip
 # signature at github.com/Jiten76/evidence-anchors/anchors/live-agent-run-2026-12-02.json
-# (namespace yukti-evidence-tip — a second surface over the same tip and key as the
+# (namespace yukti-evidence-tip - a second surface over the same tip and key as the
 # in-bundle git tag; re-fetched and re-checked against the pinned key 2026-12-07).
 #
 # This clean live-agent ledger evidences log integrity (LOG.CN02) only; it carries
@@ -63,4 +63,4 @@ overall_rating: "below Foundation"
 compensating_controls: []
 friction_substitutions: []
 failure_modes_demonstrated:
-  - "Log integrity (LOG.CN02) passes from a re-verified real chain; every other machine control is not_achieved for missing evidence in this purpose-built clean live-agent ledger — nothing assumed."
+  - "Log integrity (LOG.CN02) passes from a re-verified real chain; every other machine control is not_achieved for missing evidence in this purpose-built clean live-agent ledger - nothing assumed."

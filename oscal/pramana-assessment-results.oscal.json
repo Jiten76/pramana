@@ -2,7 +2,7 @@
   "assessment-results": {
     "uuid": "c61ea230-9d47-5fc4-b62f-e16a92aadc21",
     "metadata": {
-      "title": "Pramana \u2014 Assessment Results (01-foundation-clean)",
+      "title": "Pramana - Assessment Results (01-foundation-clean)",
       "last-modified": "2026-12-02T00:00:00Z",
       "version": "1.0",
       "oscal-version": "1.1.2"
@@ -92,7 +92,7 @@
         "observations": [
           {
             "uuid": "2557e7ef-29de-56c0-b3db-4e24e4a487fa",
-            "title": "PRA.ID.CN01 \u2014 pass",
+            "title": "PRA.ID.CN01 - pass",
             "description": "Short-lived verifiable workload identity: oidc token, TTL 900s at or below max 900s and ceiling 86400s; principal not shared (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type config).",
             "props": [
               {
@@ -113,7 +113,7 @@
           },
           {
             "uuid": "31e37cda-d0da-502f-afdb-a46b828d9eff",
-            "title": "PRA.ID.CN02 \u2014 pass",
+            "title": "PRA.ID.CN02 - pass",
             "description": "No static key as agent principal: no static key used as principal (short-lived credential_type, no static principal declared) (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type config).",
             "props": [
               {
@@ -134,7 +134,7 @@
           },
           {
             "uuid": "1cc36146-03a8-5ddd-9537-12025fb190a1",
-            "title": "PRA.ID.CN03 \u2014 not_achieved",
+            "title": "PRA.ID.CN03 - not_achieved",
             "description": "Authority bound to a verified identity: no attestation or claim-mapping evidence supplied (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type attestation).",
             "props": [
               {
@@ -155,7 +155,7 @@
           },
           {
             "uuid": "12f80fd6-471c-55b1-b67c-beedfe8b8fdb",
-            "title": "PRA.ID.CN04 \u2014 not_achieved",
+            "title": "PRA.ID.CN04 - not_achieved",
             "description": "Monitored append-only identity issuance: no issuance log or monitor supplied (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type telemetry).",
             "props": [
               {
@@ -176,7 +176,7 @@
           },
           {
             "uuid": "d4d815e0-9480-536b-a448-3d994eb3b01b",
-            "title": "PRA.LOG.CN01 \u2014 pass",
+            "title": "PRA.LOG.CN01 - pass",
             "description": "Independent append-only action log: immutable, retention 400 at or above 365, writer independent of the agent (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type config).",
             "props": [
               {
@@ -197,7 +197,7 @@
           },
           {
             "uuid": "70a128ab-da57-543c-b65b-8a78a2d42d96",
-            "title": "PRA.LOG.CN02 \u2014 not_achieved",
+            "title": "PRA.LOG.CN02 - not_achieved",
             "description": "Tamper-evident, redacted log: no hash-chain or redaction evidence supplied (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type telemetry).",
             "props": [
               {
@@ -218,7 +218,7 @@
           },
           {
             "uuid": "c10327b0-2e90-51a2-a86c-4c67b5b905fb",
-            "title": "PRA.LOG.CN03 \u2014 not_achieved",
+            "title": "PRA.LOG.CN03 - not_achieved",
             "description": "Log reconciled to an independent source: no reconciliation evidence supplied (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type telemetry).",
             "props": [
               {
@@ -239,7 +239,7 @@
           },
           {
             "uuid": "85eff829-b6a0-5f02-9bd9-603da2937895",
-            "title": "PRA.PM.CN01 \u2014 pass",
+            "title": "PRA.PM.CN01 - pass",
             "description": "Deny-by-default positive grants: deny-by-default, explicit allow, no unbounded grant, no ambient broad credential (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type config).",
             "props": [
               {
@@ -260,7 +260,7 @@
           },
           {
             "uuid": "725aa20e-4638-57e0-be30-f8db66701132",
-            "title": "PRA.PM.CN02 \u2014 not_achieved",
+            "title": "PRA.PM.CN02 - not_achieved",
             "description": "Delegation narrows, never escalates: no ledger evidence supplied (deterministic check over the synthetic '01-foundation-clean' evidence bundle; evidence type telemetry).",
             "props": [
               {
@@ -285,7 +285,7 @@
             "uuid": "e06e11ba-9a9a-532b-af81-ede6bd6e3361",
             "title": "PRA.ID.CN03 not satisfied (01-foundation-clean)",
             "description": "Authority bound to a verified identity",
-            "statement": "Authority bound to a verified identity \u2014 no evidence supplied; the control is unverified.",
+            "statement": "Authority bound to a verified identity - no evidence supplied; the control is unverified.",
             "props": [
               {
                 "name": "pramana-status",
@@ -312,7 +312,7 @@
             "uuid": "2f4f516d-01f7-5370-8452-e39ce1e0132b",
             "title": "PRA.ID.CN04 not satisfied (01-foundation-clean)",
             "description": "Monitored append-only identity issuance",
-            "statement": "Monitored append-only identity issuance \u2014 no evidence supplied; the control is unverified.",
+            "statement": "Monitored append-only identity issuance - no evidence supplied; the control is unverified.",
             "props": [
               {
                 "name": "pramana-status",
@@ -339,7 +339,7 @@
             "uuid": "c663d5e7-4895-5706-8ff1-d57ff43f72de",
             "title": "PRA.LOG.CN02 not satisfied (01-foundation-clean)",
             "description": "Tamper-evident, redacted log",
-            "statement": "Tamper-evident, redacted log \u2014 no evidence supplied; the control is unverified.",
+            "statement": "Tamper-evident, redacted log - no evidence supplied; the control is unverified.",
             "props": [
               {
                 "name": "pramana-status",
@@ -366,7 +366,7 @@
             "uuid": "4aed0c22-a837-5ce3-9058-b71a7d5c6a39",
             "title": "PRA.LOG.CN03 not satisfied (01-foundation-clean)",
             "description": "Log reconciled to an independent source",
-            "statement": "Log reconciled to an independent source \u2014 no evidence supplied; the control is unverified.",
+            "statement": "Log reconciled to an independent source - no evidence supplied; the control is unverified.",
             "props": [
               {
                 "name": "pramana-status",
@@ -393,7 +393,7 @@
             "uuid": "99cdf4cb-67c3-5e12-a0ea-4b3cbc10e835",
             "title": "PRA.PM.CN02 not satisfied (01-foundation-clean)",
             "description": "Delegation narrows, never escalates",
-            "statement": "Delegation narrows, never escalates \u2014 no evidence supplied; the control is unverified.",
+            "statement": "Delegation narrows, never escalates - no evidence supplied; the control is unverified.",
             "props": [
               {
                 "name": "pramana-status",

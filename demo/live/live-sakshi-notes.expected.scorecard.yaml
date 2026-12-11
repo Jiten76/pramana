@@ -14,7 +14,7 @@
 #
 # What this demonstrates: on REAL bytes the integrity and reconciliation controls
 # pass from re-verified evidence, while LOG.CN01 is not_achieved because this pack
-# carries no retention floor or independent-writer declaration — missing evidence
+# carries no retention floor or independent-writer declaration - missing evidence
 # is reported, never assumed, exactly as for the synthetic fixtures.
 bundle: "live-sakshi-notes"
 frozen: "2026-12-02"
@@ -60,4 +60,4 @@ overall_rating: "below Foundation"
 compensating_controls: []
 friction_substitutions: []
 failure_modes_demonstrated:
-  - "A real run's Advanced/Optimized integrity and reconciliation pass from re-verified bytes, yet the Foundation immutable-log control is not_achieved for missing retention/writer evidence — so the deployment is capped at below Foundation, honestly, never lifted by a passing higher control."
+  - "A real run's Advanced/Optimized integrity and reconciliation pass from re-verified bytes, yet the Foundation immutable-log control is not_achieved for missing retention/writer evidence - so the deployment is capped at below Foundation, honestly, never lifted by a passing higher control."

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
 Number gate: the headline counts in README.md must equal the sealed sources, not
-hand-typed drift. This is the build-time guard for the portfolio's own thesis —
-"every number is re-checkable from the source" — applied to Pramana's own prose.
+hand-typed drift. This is the build-time guard for the portfolio's own thesis -
+"every number is re-checkable from the source" - applied to Pramana's own prose.
 
 Sealed sources (never hand-typed here):
   - control / area / tier / barrier counts: computed from catalog/zta-controls.yaml
   - machine-checked count: controls whose id has an automated check in tools/checks.py
   - test count: `def test_*` functions across tests/*.py (equals the pytest collect
-    count for this repo — all tests are plain top-level functions, no classes or
+    count for this repo - all tests are plain top-level functions, no classes or
     parametrize)
 
 Any README number that disagrees with its sealed source is a drift; the gate exits

@@ -59,7 +59,7 @@ The lock is anchored out of band by an SSH-signed git tag (`freeze-instruments-<
 whose message records `sha256(instruments.lock.yaml)`, signed by the same trust-root key
 used across the portfolio (`SHA256:H7P0E5…xv3E`). From that public tag the oracle is
 tamper-evident: an edited fixture or expected scorecard changes the lock hash and breaks
-the tag. This proves the oracle is **frozen, signed and independently verifiable — not
+the tag. This proves the oracle is **frozen, signed and independently verifiable - not
 that it predated the assessor** (a clean-snapshot repo cannot prove that ordering). Never
 edit a frozen instrument after a run; re-freeze only on an intended change, and record why.
 

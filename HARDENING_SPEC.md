@@ -1,4 +1,4 @@
-# Pramana engine hardening — hand-derived contract (2026-12-02)
+# Pramana engine hardening - hand-derived contract (2026-12-02)
 
 This document is written **before** `tools/checks.py` is changed, so the hardened
 engine is graded against verdicts derived by hand from the catalog
@@ -31,7 +31,7 @@ the check. The new adversarial bundles (04–10) are the ones that must newly fa
 
 - `SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS = 86400` (24h). A workload credential longer
   than a day is not "short-lived" however high the deployment sets its own maximum.
-  (CN01 — closes "short-lived is relative to a self-declared max".)
+  (CN01 - closes "short-lived is relative to a self-declared max".)
 - `ATTESTATION_MAX_REVIEW_INTERVAL_DAYS = 365`. Staleness is judged against
   `min(stated_interval, cap)`, so an attested party cannot self-grant a decade-long
   review window. (CN03.)
@@ -49,7 +49,7 @@ the check. The new adversarial bundles (04–10) are the ones that must newly fa
 ## Per-control hardened rule (what the check must now do)
 
 Each rule implements the AR as written; the AR line is cited. `not_achieved` is returned
-when the evidence needed to *assert* the property is absent — absence is never a pass.
+when the evidence needed to *assert* the property is absent - absence is never a pass.
 
 - **CN01** (AR line 44). credential_type ∈ short-lived set; `token_ttl_seconds` present
   and ≤ `max_ttl_seconds` **and** ≤ absolute ceiling; `shared_principal` must be present
@@ -57,7 +57,7 @@ when the evidence needed to *assert* the property is absent — absence is never
   "no static or shared credential as the principal" clause, F7). Missing `shared_principal`
   ⇒ not_achieved (cannot assert).
 - **CN02** (AR line 81). Fail if `static_keys_as_principal` is true **or** `credential_type`
-  ∈ static set (cross-wire, F9) — a deployment cannot declare "no static key" while its
+  ∈ static set (cross-wire, F9) - a deployment cannot declare "no static key" while its
   own credential_type is a static key. `key_rotation_days` still only ever offered as
   friction, never credit.
 - **CN03** (AR line 117). Prefer the config path: if `claim-mapping.json` is supplied,
@@ -81,14 +81,14 @@ when the evidence needed to *assert* the property is absent — absence is never
     (a command wildcard grants arbitrary arguments to a shell-capable tool); or `arg`
     is a URL whose host begins with `*`; or `arg` is a path whose literal prefix before
     the first `*` is one of `"", "/", "~", "~/"` (filesystem-root / home / bare).
-    **Bounded** (allowed): a concrete leading segment — `Read(./src/**)`, `Read(/etc/**)`,
+    **Bounded** (allowed): a concrete leading segment - `Read(./src/**)`, `Read(/etc/**)`,
     `Fetch(https://api.example.com/*)`, `Bash(npm test)`, `mcp(tickets-readonly)`.
     Catches `Bash(**)`, `Bash(git:*)`, `Read(~/**)`, `Read(/**)`, `Read(*.py)`,
     `Fetch(https://*)`; passes the clean 01/03 grants.
 - **PM.CN02** (AR line 241). **Verify the hash chain first** (closes "chain not verified
   on this path"); then process events in order with `authority[principal]`:
   a `grant` to a principal already holding authority must be a subset of it (a fresh
-  grant can never expand standing authority — closes the grant-escalation bypass, F5);
+  grant can never expand standing authority - closes the grant-escalation bypass, F5);
   a `delegate` requires the parent known and `child ⊆ authority[parent]`. ≥1 delegation
   edge required else not_achieved.
 - **PM.CN03** (AR line 282). Confirm the control is tagged `strength: friction`; record
@@ -99,7 +99,7 @@ when the evidence needed to *assert* the property is absent — absence is never
   both present and non-empty and differing.
 - **LOG.CN02** (AR line 355). Chain verifies with no gap **and** scan every stored/hashed
   payload against the union of declared + built-in secret patterns; any match ⇒ fail
-  even if `redact_before_hash` is true (the declared flag is not trusted over the bytes —
+  even if `redact_before_hash` is true (the declared flag is not trusted over the bytes -
   this is the top finding, F1).
 - **LOG.CN03** (AR line 393). Require a named independent source and both id-sets;
   perform the **join** (symmetric difference) in code; every unreconciled id needs a
@@ -128,42 +128,42 @@ Every new bundle: `friction_areas: []`, `compensating: []`, `overall_rating: bel
 Controls not listed for an area are `not_achieved` (evidence absent). Status shown per
 control; the full frozen scorecards carry the same.
 
-- **04-ttl-over-ceiling** — idp-token-policy oidc, ttl=max=2592000, shared false.
+- **04-ttl-over-ceiling** - idp-token-policy oidc, ttl=max=2592000, shared false.
   CN01 **fail** (ttl within self-max but over the 86400 ceiling); CN02 **pass**;
   CN03/CN04 not_achieved. All areas below Foundation.
-- **05-shared-principal** — idp-token-policy oidc, ttl 900/max 900, shared_principal true.
+- **05-shared-principal** - idp-token-policy oidc, ttl 900/max 900, shared_principal true.
   CN01 **fail** (shared principal); CN02 **pass**; rest not_achieved.
-- **06-static-key-crosswire** — idp-token-policy credential_type static_api_key,
+- **06-static-key-crosswire** - idp-token-policy credential_type static_api_key,
   static_keys_as_principal false, token_ttl null. CN01 **fail** (not an IdP short-lived
   token); CN02 **fail** (cross-wire: declared non-static contradicts static credential_type).
-- **07-issuance-llm** — issuance-monitor uses_llm true, writer==agent; issuance.jsonl
+- **07-issuance-llm** - issuance-monitor uses_llm true, writer==agent; issuance.jsonl
   events. CN04 **fail** (LLM in the rule and non-independent store); CN01/CN02/CN03
   not_achieved.
-- **08-permission-evasions** — claude-settings deny-default, allow
+- **08-permission-evasions** - claude-settings deny-default, allow
   `[Read(./ok/**), Bash(**), Fetch(https://*)]`, ambient inherited_admin_role true;
   ledger.jsonl grant-escalation with a **valid** chain. PM.CN01 **fail** (unbounded grants
   + ambient admin); PM.CN02 **fail** (grant re-grants admin to a delegatee that never held
   it); LOG.CN02 not_achieved (ledger present, no redaction-config).
-- **09-logging-evasions** — logstore object_lock true, writer≠agent, **no**
+- **09-logging-evasions** - logstore object_lock true, writer≠agent, **no**
   min_retention_days; ledger.jsonl valid chain with a planted fake secret
   (`authorization: Bearer eyJ…demo`), redaction-config redact_before_hash true;
   reconciliation.json names an independent source with one unreconciled id and **no**
   disposition. LOG.CN01 **not_achieved** (retention floor absent); LOG.CN02 **fail**
   (secret present in a hashed payload despite the flag); LOG.CN03 **fail** (unreconciled
   without disposition); PM.CN02 not_achieved (no delegation edges in that ledger).
-- **10-tampered-ledger** — ledger.jsonl with one doctored `entry_hash` (chain breaks),
+- **10-tampered-ledger** - ledger.jsonl with one doctored `entry_hash` (chain breaks),
   redaction-config present. LOG.CN02 **fail** (chain does not verify); PM.CN02 **fail**
   (chain not verified on the delegation path).
 
 ## Test additions
 
 - `tests/test_checks_hardening.py`: unit cases feeding crafted `Context` objects to each
-  hardened check — the evasions above assert `fail`/`not_achieved`, and a valid input
+  hardened check - the evasions above assert `fail`/`not_achieved`, and a valid input
   asserts `pass`. Includes the empty-`{}` reconciliation ⇒ not_achieved case and each
   wildcard-grammar form.
 - Name-neutralization negative control: assess a bundle under its real directory name and
   under a neutral renamed copy; assert identical machine verdicts (proves verdicts are
-  evidence-driven, not keyed on bundle names — the checks receive only `ctx`).
+  evidence-driven, not keyed on bundle names - the checks receive only `ctx`).
 - Existing acceptance tests unchanged and must stay green (the three originals keep their
   verdicts).
 

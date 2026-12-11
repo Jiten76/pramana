@@ -4,7 +4,7 @@ Acceptance test for the OSCAL export.
 
 This is the brief's `test_oscal_export_validates`, deferred from Stage 3 (when the
 export did not exist) and delivered at Stage 5. It asserts the emitted OSCAL passes
-every structural, cross-reference, reproducibility and official-NIST-schema check —
+every structural, cross-reference, reproducibility and official-NIST-schema check -
 for the default bundle, and for every demo bundle, so the catalog→OSCAL and
 scorecard→assessment-results mapping holds across pass / fail / not-achieved /
 compensating / tampered cases alike.
@@ -40,7 +40,7 @@ def test_oscal_export_validates():
 
 
 def test_oscal_export_all_bundles_conform():
-    """Every demo bundle maps to conformant OSCAL — pass, fail, not-achieved,
+    """Every demo bundle maps to conformant OSCAL - pass, fail, not-achieved,
     compensating and tampered-ledger cases alike."""
     for b in BUNDLES:
         fails = _failures(b)

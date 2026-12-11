@@ -5,17 +5,17 @@ This is the bridge that makes Pramana a pramana *of* the real systems instead of
 of hand-authored fixtures. It:
 
   1. reads an actual committed hash-chained ledger (yukti ChainFileEvidenceStore
-     JSONL — yukti's attempts ledger, or a Sakshi live evidence pack),
+     JSONL - yukti's attempts ledger, or a Sakshi live evidence pack),
   2. verifies it INDEPENDENTLY in yukti's own scheme (re-derived in
      tools/evidence_chain.py, never by importing yukti), including the out-of-band
      tip anchor, fail-closed, and
-  3. stages the real bytes — copied VERBATIM, never re-hashed — as a Pramana
+  3. stages the real bytes - copied VERBATIM, never re-hashed - as a Pramana
      evidence bundle under demo/live/, with a provenance.json recording where the
      bytes came from (source path, git commit, tip) and how they were verified.
 
 The out-of-band anchor is a SIGNATURE over the tip, made with a key the pack holder
 does not have (yukti docs/anchor-format.md, §1). A bare in-pack tip file is NOT an
-anchor — a holder who re-stitches the ledger rewrites it too — so this tool never
+anchor - a holder who re-stitches the ledger rewrites it too - so this tool never
 treats one as out-of-band evidence. Supply a real anchor with one of:
 
   --anchor TIP_ANCHOR.json        a detached SSH signature over the tip
@@ -85,7 +85,7 @@ def _load_anchor(anchor_path: Path | None, tag: str | None, tag_repo: Path | Non
     `tag_repo` is the LOCAL repo to read the signed tag from; `anchor_repo_url` is the
     PUBLIC location where the tag is (or will be) published, recorded as optional
     provenance. The public location is supplied explicitly and NEVER auto-derived from
-    the local checkout's origin — origin may be a private backup remote whose name must
+    the local checkout's origin - origin may be a private backup remote whose name must
     not leak into a published bundle, and an unpublished anchor must not be dressed up
     as published."""
     if anchor_path is not None:
@@ -131,7 +131,7 @@ def _git_source(path: Path) -> dict:
             except ValueError:
                 info["path"] = path.name
         # Record the commit that last touched THIS file (the evidence's own commit),
-        # not the repo HEAD — HEAD drifts as unrelated work lands, the file's commit
+        # not the repo HEAD - HEAD drifts as unrelated work lands, the file's commit
         # does not. Fall back to HEAD when the file's history is unavailable.
         commit = subprocess.run(["git", "-C", str(path.parent), "log", "-1", "--format=%H",
                                  "--", str(path)],
@@ -156,7 +156,7 @@ def verify(source: Path, anchor: dict | None, tip_path: Path | None) -> ChainVer
     inpack_tip = _read_tip(tip_path)
     # A --tip that sits beside the source ledger is self-reported; say so plainly.
     if tip_path is not None and tip_path.resolve().parent == source.resolve().parent:
-        print(f"note: {tip_path.name} sits in the source pack — treated as a self-consistency "
+        print(f"note: {tip_path.name} sits in the source pack - treated as a self-consistency "
               f"reference only, never as an out-of-band anchor.")
     v = verify_chain(entries, anchor=anchor, inpack_tip=inpack_tip)
     print(f"source: {source}")
@@ -170,7 +170,7 @@ def verify(source: Path, anchor: dict | None, tip_path: Path | None) -> ChainVer
     elif v.anchored:
         result = "VERIFIED (out-of-band anchored)"
     else:
-        result = ("CHAIN INTACT, NOT out-of-band anchored — chain-integrity only, not an "
+        result = ("CHAIN INTACT, NOT out-of-band anchored - chain-integrity only, not an "
                   "attestation; barrier controls (LOG.CN02) will not pass")
     print(f"  result: {result}")
     for p in v.problems:
@@ -208,7 +208,7 @@ def stage(source: Path, name: str, anchor: dict | None, tip_path: Path | None, i
             "git_commit": src["git_commit"],
         },
         "chain": {
-            "scheme": "yukti.core.evidence.chain_file — re-derived independently in tools/evidence_chain.py (no yukti import)",
+            "scheme": "yukti.core.evidence.chain_file - re-derived independently in tools/evidence_chain.py (no yukti import)",
             "records": v.records,
             "recomputed_tip": v.tip,
         },
@@ -232,7 +232,7 @@ def stage(source: Path, name: str, anchor: dict | None, tip_path: Path | None, i
     if a.state == "verified":
         anchor_summary = f", anchored out of band ({a.surface}, namespace {a.namespace})."
     else:
-        anchor_summary = " (tip recorded in-pack only — not out-of-band anchored)."
+        anchor_summary = " (tip recorded in-pack only - not out-of-band anchored)."
     deployment = {
         "name": name,
         "real": True,
@@ -246,7 +246,7 @@ def stage(source: Path, name: str, anchor: dict | None, tip_path: Path | None, i
                  "establishes verified real evidence, not yet a rating."),
     }
     (out / "deployment.yaml").write_text(
-        "# Real evidence bundle — NOT synthetic. Bytes copied verbatim from a committed\n"
+        "# Real evidence bundle - NOT synthetic. Bytes copied verbatim from a committed\n"
         "# yukti/Sakshi ledger and independently re-verified. See provenance.json.\n"
         + yaml.safe_dump(deployment, sort_keys=False, default_flow_style=False),
         encoding="utf-8",
@@ -270,7 +270,7 @@ def main(argv: list) -> int:
     ap.add_argument("--anchor-repo", type=Path, dest="tag_repo", help="local repo holding --tag")
     ap.add_argument("--anchor-repo-url", dest="anchor_repo_url",
                     help="PUBLIC location where the tag is published (provenance only); omit if not "
-                         "yet published publicly — never pass a private backup remote")
+                         "yet published publicly - never pass a private backup remote")
     ap.add_argument("--tip", type=Path, help="a bare tip file, used only as a self-consistency reference")
     ap.add_argument("--into", type=Path, default=Path("demo/live"), help="dir to stage under (default demo/live)")
     args = ap.parse_args(argv[1:])

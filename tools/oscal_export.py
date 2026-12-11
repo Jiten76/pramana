@@ -149,7 +149,7 @@ def build_catalog(catalog: dict) -> dict:
 
     return {"catalog": {
         "uuid": uid("catalog"),
-        "metadata": _meta("Pramana — Zero Trust agent controls (OSCAL catalog)"),
+        "metadata": _meta("Pramana - Zero Trust agent controls (OSCAL catalog)"),
         "groups": groups,
     }}
 
@@ -182,7 +182,7 @@ def build_assessment_plan(catalog: dict, scorecard: dict, bundle_name: str) -> d
     n_reviewed = len(reviewed)
     return {"assessment-plan": {
         "uuid": uid(f"assessment-plan:{bundle_name}"),
-        "metadata": _meta(f"Pramana — Assessment Plan ({bundle_name})"),
+        "metadata": _meta(f"Pramana - Assessment Plan ({bundle_name})"),
         "import-ssp": {
             "href": "#no-ssp-demonstrator",
             "remarks": (
@@ -224,7 +224,7 @@ def build_assessment_results(catalog: dict, scorecard: dict, bundle_name: str,
         reason = r["reason"] or "see scorecard"
         observations.append({
             "uuid": obs_uuid,
-            "title": f"{cid} — {r['status']}",
+            "title": f"{cid} - {r['status']}",
             "description": (
                 f"{titles.get(cid, cid)}: {reason} "
                 f"(deterministic check over the synthetic '{bundle_name}' evidence bundle; "
@@ -239,7 +239,7 @@ def build_assessment_results(catalog: dict, scorecard: dict, bundle_name: str,
         })
 
         if r["role"] == "compensating":
-            # Recorded, credited nowhere — not a requirement objective, so no finding.
+            # Recorded, credited nowhere - not a requirement objective, so no finding.
             continue
 
         state = _requirement_state(r["status"])
@@ -263,7 +263,7 @@ def build_assessment_results(catalog: dict, scorecard: dict, bundle_name: str,
                 "uuid": risk_uuid,
                 "title": f"{cid} not satisfied ({bundle_name})",
                 "description": titles.get(cid, cid),
-                "statement": f"{titles.get(cid, cid)} — {gap}.",
+                "statement": f"{titles.get(cid, cid)} - {gap}.",
                 "props": [{"name": "pramana-status", "value": r["status"], "class": "pramana"},
                           {"name": "tier", "value": r["tier"], "class": "pramana-tier"}],
                 "status": "open",
@@ -308,7 +308,7 @@ def build_assessment_results(catalog: dict, scorecard: dict, bundle_name: str,
 
     return {"assessment-results": {
         "uuid": uid(f"assessment-results:{bundle_name}"),
-        "metadata": _meta(f"Pramana — Assessment Results ({bundle_name})"),
+        "metadata": _meta(f"Pramana - Assessment Results ({bundle_name})"),
         "import-ap": {"href": "pramana-assessment-plan.oscal.json"},
         "results": [{
             "uuid": uid(f"result:{bundle_name}"),

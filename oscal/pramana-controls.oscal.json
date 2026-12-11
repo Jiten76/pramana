@@ -2,7 +2,7 @@
   "catalog": {
     "uuid": "a2189260-4970-5604-bdf8-1ba1b568e6a8",
     "metadata": {
-      "title": "Pramana \u2014 Zero Trust agent controls (OSCAL catalog)",
+      "title": "Pramana - Zero Trust agent controls (OSCAL catalog)",
       "last-modified": "2026-12-02T00:00:00Z",
       "version": "1.0",
       "oscal-version": "1.1.2"
@@ -733,12 +733,12 @@
               },
               {
                 "name": "source-anchor",
-                "value": "Part III \u00b7 Observability and auditing \u00b7 Action logging (Foundation) (p.16); the immutable / independent-write-path requirement is drawn from Immutable audit trails, which the guide places at Advanced (p.16) \u2014 Pramana raises it to the Foundation floor deliberately (see note)",
+                "value": "Part III \u00b7 Observability and auditing \u00b7 Action logging (Foundation) (p.16); the immutable / independent-write-path requirement is drawn from Immutable audit trails, which the guide places at Advanced (p.16) - Pramana raises it to the Foundation floor deliberately (see note)",
                 "class": "source"
               },
               {
                 "name": "source-note",
-                "value": "Foundation tier, action logging. Deliberate raised floor: the guide places Immutable audit trails at Advanced (p.16), but Pramana requires the independent append-only write path at Foundation, consistent with the guide's \"the Foundation floor has been raised\" principle (p.13) \u2014 an agent-writable log cannot be independent evidence.",
+                "value": "Foundation tier, action logging. Deliberate raised floor: the guide places Immutable audit trails at Advanced (p.16), but Pramana requires the independent append-only write path at Foundation, consistent with the guide's \"the Foundation floor has been raised\" principle (p.13) - an agent-writable log cannot be independent evidence.",
                 "class": "source"
               }
             ],
@@ -1479,7 +1479,7 @@
               },
               {
                 "name": "source-anchor",
-                "value": "Part III \u00b7 Access control and privilege management \u00b7 Resource boundaries (p.15\u201316); Phase 5 rate limiting and spending controls \u2014 rate limits are friction (p.26)",
+                "value": "Part III \u00b7 Access control and privilege management \u00b7 Resource boundaries (p.15\u201316); Phase 5 rate limiting and spending controls - rate limits are friction (p.26)",
                 "class": "source"
               },
               {
@@ -3799,7 +3799,7 @@
               },
               {
                 "name": "source-anchor",
-                "value": "Part IV \u00b7 Phase 8: Measure what matters (p.29\u201330); Explainability \u2014 reporting vs decision path (p.30)",
+                "value": "Part IV \u00b7 Phase 8: Measure what matters (p.29\u201330); Explainability - reporting vs decision path (p.30)",
                 "class": "source"
               },
               {

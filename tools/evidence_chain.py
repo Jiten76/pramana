@@ -3,20 +3,20 @@
 fail-closed verification of an out-of-band tip anchor.
 
 Pramana is a second line. To verify yukti's and Sakshi's committed hash chains it
-must NOT import their code — trusting the system's own verifier to vouch for the
+must NOT import their code - trusting the system's own verifier to vouch for the
 system is self-attestation, the very thing a second line exists to replace. So the
 hash primitives and the anchor-signature check below are re-implemented here from
 the on-disk byte contract (yukti docs/anchor-format.md, the authoritative cross-repo
 spec) and are checked to reproduce the committed `entry_sha256` / `sha256` values
 and to verify the committed signatures exactly. If yukti ever changes its
-canonicalization these diverge and verification fails loudly — which is the correct
+canonicalization these diverge and verification fails loudly - which is the correct
 second-line behaviour, not something to paper over.
 
 Scheme (yukti ChainFileEvidenceStore; spec §2–§3):
   * per record   sha256       = sha256(json.dumps(identity, sort_keys=True))
                  identity      = {trace_id, tier, timestamp, payload, source_query,
                                   parent_sha256s (sorted), do_not_claim, extra}
-                                 — note: the record's own `sha256` is NOT in identity.
+                                 - note: the record's own `sha256` is NOT in identity.
   * per line     entry_sha256 = sha256(json.dumps({"record": <full record incl sha256>,
                                   "prev_entry": <prev>}, sort_keys=True))
   * linkage      prev_entry   == the previous line's entry; genesis = 64 zeros.
@@ -25,30 +25,30 @@ Scheme (yukti ChainFileEvidenceStore; spec §2–§3):
                  The final recomputed value is the tip (spec §3).
 
 The tip anchor (spec §4–§7). A hash chain is tamper-evident only against naive edits:
-a holder who rewrites the whole ledger recomputes every hash — a bare in-pack tip file
-included — so an in-pack `published-tip.txt` proves nothing against a full re-stitch.
+a holder who rewrites the whole ledger recomputes every hash - a bare in-pack tip file
+included - so an in-pack `published-tip.txt` proves nothing against a full re-stitch.
 The defence is a signature over the tip, made with a key the holder does not have.
 This module reports three states, fail-closed (spec §5):
 
-  * verified   — an anchor is present, signs exactly the recomputed tip, and the
+  * verified   - an anchor is present, signs exactly the recomputed tip, and the
                  signer is the pinned trust root.
-  * failed     — an anchor is present but the recomputed tip differs (a re-stitch),
+  * failed     - an anchor is present but the recomputed tip differs (a re-stitch),
                  the signer is untrusted, or the signature is bad. This is a tamper
                  signal and fails the whole verification.
-  * unanchored — no signed anchor; at most a bare in-pack tip, which is NOT
+  * unanchored - no signed anchor; at most a bare in-pack tip, which is NOT
                  out-of-band evidence. A verifier that requires assurance treats this
                  as a failure; Pramana reports it honestly and never calls it anchored.
 
 Two anchor surfaces, same key, different namespace (spec §7):
-  1. TIP_ANCHOR.json     — detached SSH signature over the raw tip, namespace
+  1. TIP_ANCHOR.json     - detached SSH signature over the raw tip, namespace
                            "yukti-evidence-tip".
-  2. GIT_TAG_ANCHOR.json — a Pramana-side carrier for an SSH-signed git tag whose
+  2. GIT_TAG_ANCHOR.json - a Pramana-side carrier for an SSH-signed git tag whose
                            message records the tip, namespace "git" (git's default).
                            `signed_object` is the verbatim tag object so the signature
                            is checkable offline, without the anchor repo on hand.
 
-Signature checking shells out to `ssh-keygen -Y verify` — the spec's own verification
-command — rather than re-implementing ed25519 (a hand-rolled crypto primitive would be
+Signature checking shells out to `ssh-keygen -Y verify` - the spec's own verification
+command - rather than re-implementing ed25519 (a hand-rolled crypto primitive would be
 worse, not more independent). It is offline and deterministic: same bytes, same verdict.
 
 No LLM, no network. Pure function of the bytes plus the pinned trust root.
@@ -69,7 +69,7 @@ GENESIS = "0" * 64
 # The canonical, ratified allowed_signers triple, byte-identical to the spec and
 # carrying NO `namespaces=` restriction, so one line verifies both the
 # "yukti-evidence-tip" (TIP_ANCHOR.json) and "git" (signed tag) surfaces. It MUST
-# come from outside any pack — it is pinned here, never read from a bundle.
+# come from outside any pack - it is pinned here, never read from a bundle.
 TRUST_ROOT_IDENTITY = "34012423+Jiten76@users.noreply.github.com"
 TRUST_ROOT_PUBKEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDVBdvVtmxJx07KhoofhHmLBpndnRyOo7M2UPAXCZ/3B"
 TRUST_ROOT_ALLOWED_SIGNERS = f"{TRUST_ROOT_IDENTITY} {TRUST_ROOT_PUBKEY}\n"
@@ -280,10 +280,10 @@ def verify_chain(entries: list, anchor: dict | None = None,
     fail-closed (spec §5). Every problem names the line and what broke, so a tampered
     or truncated ledger is located, not just detected.
 
-    `anchor`      — a parsed TIP_ANCHOR.json / GIT_TAG_ANCHOR.json dict, or None.
-    `inpack_tip`  — a bare in-pack tip string (e.g. published-tip.txt). This is NOT an
+    `anchor`      - a parsed TIP_ANCHOR.json / GIT_TAG_ANCHOR.json dict, or None.
+    `inpack_tip`  - a bare in-pack tip string (e.g. published-tip.txt). This is NOT an
                     anchor: the holder writes it, so a match proves nothing. It is used
-                    only as a cheap self-consistency check — a MISMATCH is a tamper/
+                    only as a cheap self-consistency check - a MISMATCH is a tamper/
                     truncation signal and is reported; a match earns no assurance.
     """
     prev = GENESIS
