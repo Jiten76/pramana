@@ -43,12 +43,23 @@ RANK = {"below Foundation": 0, "Foundation": 1, "Advanced": 2, "Optimized": 3}
 
 
 class Context:
-    def __init__(self, files: dict, assessment_date):
+    def __init__(self, files: dict, assessment_date, present: set | None = None):
         self.files = files
         self.assessment_date = assessment_date
+        # Names of every file actually in the bundle, parsed or not. A declared source is
+        # checked against this, so a file of any type counts as present.
+        self.present = set(files) if present is None else set(present)
 
     def file(self, name: str):
         return self.files.get(name)
+
+    def declared_sources(self, control_id: str) -> list:
+        """The evidence files ``deployment.yaml`` says this control was judged from."""
+        meta = self.files.get("deployment.yaml") or {}
+        for entry in meta.get("evidence_index") or []:
+            if entry.get("control") == control_id:
+                return [str(s) for s in entry.get("source") or []]
+        return []
 
     def attestation(self, control_id: str):
         a = self.files.get("attestations.yaml") or {}
@@ -64,11 +75,13 @@ def load_catalog() -> dict:
 
 def load_bundle(bundle_dir: Path):
     files: dict = {}
+    present: set = set()
     meta = None
     for p in sorted(bundle_dir.iterdir()):
         if not p.is_file():
             continue
         name = p.name
+        present.add(name)
         if name.endswith(".jsonl"):
             files[name] = [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
         elif name.endswith(".json"):
@@ -81,7 +94,7 @@ def load_bundle(bundle_dir: Path):
             meta = files[name]
     assessment_date = date.fromisoformat(str(meta["assessment_date"])) if meta and meta.get("assessment_date") else None
     name = meta.get("name") if meta else bundle_dir.name
-    return name, Context(files, assessment_date)
+    return name, Context(files, assessment_date, present)
 
 
 def assess(catalog: dict, name: str, ctx: Context) -> dict:
@@ -97,6 +110,14 @@ def assess(catalog: dict, name: str, ctx: Context) -> dict:
             continue  # catalog-defined control with no automated check in this build; reported under catalog_coverage
         res = CHECKS[cid](ctx)
         status, reason = res["status"], res.get("reason", "")
+        # The deployment's own evidence index names the files each control was judged
+        # from. If one of them is not in the bundle, the claim it backs cannot be checked,
+        # so the control cannot pass and cannot be skipped as "no evidence of this class":
+        # it fails closed. A check that already fails keeps its own, more specific reason.
+        missing = sorted(set(ctx.declared_sources(cid)) - ctx.present)
+        if missing and status in {"pass", "not_assessed"}:
+            status = "not_achieved"
+            reason = "declared evidence missing from the bundle: " + ", ".join(missing)
         if status == "not_assessed":
             # The deployment presents no evidence of this class in this pack. Report it
             # under catalog_coverage, do not create or rate the area, and never treat it

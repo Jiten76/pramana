@@ -76,7 +76,7 @@ python3 tools/ingest.py --verify <ledger.jsonl> --tip <PUBLISHED_TIP.txt>
 python3 tools/oscal_export.py
 python3 tools/oscal_validate.py
 
-# Run the full test suite (74 tests; standalone, or under pytest)
+# Run the full test suite (76 tests; standalone, or under pytest)
 python3 -m pytest tests/
 
 # Gate the README's headline numbers against the sealed sources (no hand-typed drift)
