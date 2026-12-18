@@ -61,6 +61,45 @@ def test_sc01_mutable_tag_fails():
     assert r["status"] == "fail" and "mutable tag" in r["reason"]
 
 
+def test_sc01_key_gateway_on_latest_fails_and_is_named():
+    """KC6: a gateway that holds provider keys and resolves from :latest is a finding,
+    even when the model next to it is digest-pinned."""
+    man = {
+        "model": {"ref": "models/agent-model", "digest": GOOD_DIGEST},
+        "gateways": [{"ref": "ghcr.io/example/llm-key-gateway:latest", "holds_keys": True}],
+    }
+    r = C.check_sc_01(ctx({"artifact-manifest.json": man}))
+    assert r["status"] == "fail"
+    assert "key-holding gateway:ghcr.io/example/llm-key-gateway:latest" in r["reason"]
+    assert "mutable tag" in r["reason"] and "not digest-pinned" in r["reason"]
+
+
+def test_sc01_key_gateways_list_is_checked():
+    man = {"model": {"ref": "m", "digest": GOOD_DIGEST},
+           "key_gateways": [{"ref": "gw:1.4", "digest": GOOD_DIGEST}]}
+    r = C.check_sc_01(ctx({"artifact-manifest.json": man}))
+    assert r["status"] == "fail" and "key-holding gateway:gw:1.4" in r["reason"]
+
+
+def test_sc01_gateway_in_both_lists_counted_once():
+    man = {"model": {"ref": "m", "digest": GOOD_DIGEST},
+           "gateways": [{"ref": "gw", "digest": GOOD_DIGEST}],
+           "key_gateways": [{"ref": "gw", "digest": GOOD_DIGEST}]}
+    r = C.check_sc_01(ctx({"artifact-manifest.json": man}))
+    assert r["status"] == "pass" and r["reason"].startswith("all 2 ")
+
+
+def test_sc01_pinned_key_gateway_passes():
+    man = {"model": {"ref": "m", "digest": GOOD_DIGEST},
+           "gateways": [{"ref": "ghcr.io/example/llm-key-gateway@sha256:" + "c" * 64, "holds_keys": True}]}
+    assert C.check_sc_01(ctx({"artifact-manifest.json": man}))["status"] == "pass"
+
+
+def test_sc01_gateway_only_manifest_is_assessed():
+    man = {"gateways": [{"ref": "gw:latest"}]}
+    assert C.check_sc_01(ctx({"artifact-manifest.json": man}))["status"] == "fail"
+
+
 def test_sc01_empty_manifest_not_achieved():
     assert C.check_sc_01(ctx({"artifact-manifest.json": {}}))["status"] == "not_achieved"
 

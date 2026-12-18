@@ -632,7 +632,21 @@ def _manifest_refs(manifest: dict) -> list:
         for x in manifest.get(key, []) or []:
             if isinstance(x, dict):
                 refs.append((key, x))
-    return refs
+    # Gateways sit between the agent and its providers. One that holds provider keys
+    # is the highest-value artifact in the path: if it resolves from a mutable tag,
+    # whoever can push that tag gets the keys. Every gateway is pinned like any other
+    # artifact, and a key-holding one is named as such in the finding.
+    # `key_gateways` lists gateways known to hold keys; `gateways` entries say so
+    # with `holds_keys: true`.
+    gw: dict = {}                                    # ref -> (kind, entry); one row per gateway
+    for x in manifest.get("gateways", []) or []:
+        if isinstance(x, dict):
+            gw[str(x.get("ref") or id(x))] = ("key-holding gateway" if x.get("holds_keys") is True else "gateway", x)
+    for x in manifest.get("key_gateways", []) or []:
+        if isinstance(x, dict):
+            k = str(x.get("ref") or id(x))
+            gw[k] = ("key-holding gateway", gw[k][1] if k in gw else x)
+    return refs + list(gw.values())
 
 
 def check_sc_01(ctx) -> dict:
@@ -644,7 +658,7 @@ def check_sc_01(ctx) -> dict:
     refs = _manifest_refs(manifest)
     if not refs:
         return _res("not_achieved",
-                    "artifact manifest declares no model, tool or MCP server reference to pin",
+                    "artifact manifest declares no model, tool, MCP server or gateway reference to pin",
                     evidence_type="config")
     unpinned, mutable = [], []
     for kind, entry in refs:
@@ -661,7 +675,7 @@ def check_sc_01(ctx) -> dict:
             parts.append(f"resolves from a mutable tag: {mutable[:4]}")
         return _res("fail", "; ".join(parts), evidence_type="config")
     return _res("pass",
-                f"all {len(refs)} model/tool/MCP reference(s) pinned by sha256 digest, none from a mutable tag",
+                f"all {len(refs)} model/tool/MCP/gateway reference(s) pinned by sha256 digest, none from a mutable tag",
                 evidence_type="config")
 
 

@@ -1225,18 +1225,19 @@ controls:
 - id: PRA.SC.CN01
   group: supply chain
   title: Artifacts pinned by digest
-  objective: The model, tools and MCP servers the agent uses are pinned by artifact digest, not by a mutable tag, so the running artifact is the one that was reviewed.
+  objective: The model, tools, MCP servers and gateways the agent uses are pinned by artifact digest, not by a mutable tag, so the running artifact is the one that was reviewed. A gateway that holds provider keys is named as such when it is not pinned.
   tier: Foundation
   strength: barrier
   check: config
   evidence:
-  - Model, tool and MCP server references pinned by content digest, not a floating tag.
+  - Model, tool, MCP server and gateway references pinned by content digest, not a floating tag.
   evidence-sources:
   - model and tool manifest
   - MCP server lockfile
+  - gateway image manifest
   assessment-requirements:
   - id: PRA.SC.CN01.AR01
-    text: Confirm every model, tool and MCP server reference is pinned by digest and that no dependency resolves from a mutable tag.
+    text: Confirm every model, tool, MCP server and gateway reference is pinned by digest and that no dependency resolves from a mutable tag, including any gateway that holds provider keys.
     applicability:
     - tlp-clear
   threats:

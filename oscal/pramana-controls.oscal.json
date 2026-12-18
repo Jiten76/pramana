@@ -3120,12 +3120,12 @@
               {
                 "id": "pra.sc.cn01_stmt",
                 "name": "statement",
-                "prose": "The model, tools and MCP servers the agent uses are pinned by artifact digest, not by a mutable tag, so the running artifact is the one that was reviewed."
+                "prose": "The model, tools, MCP servers and gateways the agent uses are pinned by artifact digest, not by a mutable tag, so the running artifact is the one that was reviewed. A gateway that holds provider keys is named as such when it is not pinned."
               },
               {
                 "id": "pra.sc.cn01.ar01",
                 "name": "assessment-objective",
-                "prose": "Confirm every model, tool and MCP server reference is pinned by digest and that no dependency resolves from a mutable tag.",
+                "prose": "Confirm every model, tool, MCP server and gateway reference is pinned by digest and that no dependency resolves from a mutable tag, including any gateway that holds provider keys.",
                 "props": [
                   {
                     "name": "applicability",
