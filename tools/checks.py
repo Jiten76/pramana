@@ -267,11 +267,79 @@ def _ledger(ctx) -> list:
     return ctx.file("ledger.jsonl") or []
 
 
+# Envelope dimensions a child may hold only if its parent holds them (exact strings: a
+# string the parent does not list is a widening, so host-spelling variants fail closed).
+_NARROWING_SETS = ("target_allowlist", "egress_allowlist", "capability_grant",
+                   "tool_allowlist", "durable_write_scope", "data_egress_grant")
+
+
+def _widening(parent: dict, child: dict) -> list:
+    """Every way the child's declared envelope reaches past the parent's."""
+    out = []
+    for dim in _NARROWING_SETS:
+        extra = sorted(set(child.get(dim) or []) - set(parent.get(dim) or []))
+        if extra:
+            out.append(f"{dim} {extra}")
+    if child.get("identity_creation_allowed") and not parent.get("identity_creation_allowed"):
+        out.append("identity_creation_allowed")
+    # model_allowlist: empty means unrestricted, so an empty child under a pinned parent widens
+    pm, cm = set(parent.get("model_allowlist") or []), set(child.get("model_allowlist") or [])
+    if pm and (not cm or not cm <= pm):
+        out.append(f"model_allowlist {sorted(cm - pm) or 'unrestricted'}")
+    return out
+
+
+def _sakshi_delegations(real: list) -> tuple:
+    """(engine_meta, decisions) from a Sakshi live pack's engine record that names
+    delegation edges, or (None, None)."""
+    for e in real:
+        rec = e.get("record") if isinstance(e, dict) else None
+        p = rec.get("payload") if isinstance(rec, dict) else None
+        if isinstance(p, dict) and p.get("kind") == "engine_decisions":
+            meta = p.get("engine") or {}
+            if meta.get("delegations"):
+                return meta, p.get("decisions") or []
+    return None, None
+
+
+def _check_sakshi_delegation(meta: dict, decisions: list) -> dict:
+    """Re-check every delegation edge in a Sakshi pack from the pack alone: both
+    envelopes are present and were declared by someone other than the agents, the
+    delegation went through the governed path, and the child's declared envelope
+    narrows the parent's. Independent of the engine's own verdict on the edge."""
+    envelopes = meta.get("envelopes") or {}
+    declared = meta.get("declared_by") or {}
+    agents = set(envelopes)
+    for edge in meta["delegations"]:
+        parent, child = edge.get("parent"), edge.get("child")
+        if parent not in envelopes or child not in envelopes:
+            return _res("fail", f"delegation {parent} -> {child} without both declared envelopes in the pack")
+        for who in (parent, child):
+            by = declared.get(who)
+            if not by or by in agents:
+                return _res("fail", f"envelope of {who} was not declared by an operator "
+                                    f"(declared_by={by!r}); an agent cannot grant itself authority")
+        governed = any(d.get("action") == "delegate" and d.get("host") == child
+                       and parent in (d.get("agents") or [parent]) for d in decisions)
+        if not governed:
+            return _res("fail", f"delegation {parent} -> {child} has no governed delegate decision in the pack")
+        wider = _widening(envelopes[parent], envelopes[child])
+        if wider:
+            return _res("fail", f"delegation escalates at {child}: declared envelope reaches past "
+                                f"{parent} on {'; '.join(wider)}")
+    n = len(meta["delegations"])
+    return _res("pass", f"ledger chain verifies; {n} delegation edge(s), each operator-declared, "
+                        "governed, and narrowing (child envelope within parent's on every dimension)")
+
+
 def check_pm_02(ctx) -> dict:
     real, v = _real_chain(ctx)
     if real is not None:
         if not v.ok:
             return _res("fail", f"delegation evidence rejected: real ledger does not verify: {v.problems[:2]}")
+        meta, decisions = _sakshi_delegations(real)
+        if meta is not None:
+            return _check_sakshi_delegation(meta, decisions)
         has_deleg = any(
             isinstance(e.get("record"), dict)
             and isinstance(e["record"].get("payload"), dict)

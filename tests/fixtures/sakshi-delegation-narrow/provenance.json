@@ -1,0 +1,25 @@
+{
+  "bundle": "sakshi-delegation-narrow",
+  "real": true,
+  "synthetic": false,
+  "source": {
+    "repo": null,
+    "path": "ledger.jsonl",
+    "git_commit": null
+  },
+  "chain": {
+    "scheme": "yukti.core.evidence.chain_file - re-derived independently in tools/evidence_chain.py (no yukti import)",
+    "records": 7,
+    "recomputed_tip": "7d4effef6ba0bde4a70336b074a89677cc7c18630c51d5c4406fd91b70354f17"
+  },
+  "anchor": {
+    "state": "unanchored",
+    "surface": null,
+    "namespace": null,
+    "signer": null,
+    "detail": "no signed out-of-band anchor in this bundle"
+  },
+  "verified_at": "2026-12-18T00:05:10Z",
+  "verifier": "pramana tools/ingest.py",
+  "note": "Chain linkage and per-record content-address were re-verified from the copied bytes, and the tip was recomputed by chaining on recomputed entry hashes. Pramana never re-hashed the payloads; a re-hash would verify Pramana's own arithmetic, not yukti's committed ledger. The anchor state above is the fail-closed out-of-band verdict: 'verified' means a signature by the pinned trust root signs this exact tip."
+}
