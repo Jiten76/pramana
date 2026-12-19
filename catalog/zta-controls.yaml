@@ -26,6 +26,10 @@ metadata:
   - Advanced
   - Optimized
   stage: Stages 1-4 complete, aligned to the FINOS CCC field vocabulary and id grammar under the PRA namespace.
+  crosswalk_verification:
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
+    method: Every guidelines entry was checked against the framework's published text by an AI reviewer (Grok, 2026-12-18; 126 entries, 122 supported, 4 weak, 0 wrong), and its verdicts were cross-checked by Claude against this catalog and the OWASP agentic list. The owner reviewed the findings and decided. Two weak entries were removed (NIST SP 800-207 Tenet 6 on PRA.ID.CN04, already covered there by Tenet 7; NIST SP 800-53 AC-7 on PRA.RSP.CN01, already covered there by IR-4), the ASI04 title was corrected to its published form, and ASI03 was added to PRA.PM.CN02. The other two weak entries were kept, with reasons in DECISIONS.md. No second independent reviewer has checked the entries yet.
   honest_limits:
   - Tier boundaries follow one vendor's framework (Anthropic, May 2026). Departures are noted per control where they occur.
   - source.anchor cites the Part, section and printed page of the Anthropic guide (May 2026) that each control paraphrases; the thematic area is also carried in source.note. Page numbers are the guide's own printed pages; no section numbers are invented. The guide itself is pinned in metadata.framework_source (canonical URL, published date, retrieval date; the PDF sha256 is a one-time owner pin).
@@ -60,10 +64,14 @@ controls:
     - reference-id: RP-01
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: IA-2
     - reference-id: IA-5
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 6
       remarks: authentication and authorization are dynamic and strictly enforced before access
@@ -98,9 +106,13 @@ controls:
     - reference-id: RP-08
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: IA-5
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 6
       remarks: dynamic authentication before access
@@ -133,11 +145,15 @@ controls:
     - reference-id: RP-01
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: IA-2
     - reference-id: AC-3
     - reference-id: AC-6
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 4
       remarks: access is determined by dynamic policy
@@ -176,14 +192,16 @@ controls:
     - reference-id: RP-09
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: AU-9
     - reference-id: SI-4
     - reference-id: IA-5
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
-    - reference-id: Tenet 6
-      remarks: dynamic enforcement
     - reference-id: Tenet 7
       remarks: collect data on asset and request state
   source:
@@ -215,16 +233,22 @@ controls:
     - reference-id: RP-02
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: AC-3
     - reference-id: AC-6
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 3
       remarks: access is granted per-session
     - reference-id: Tenet 6
       remarks: strictly enforced before access
   - reference-id: OWASP-LLM-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Excessive Agency
       remarks: "LLM03:2026"
@@ -257,17 +281,29 @@ controls:
     - reference-id: RP-02
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: AC-3
     - reference-id: AC-6
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 4
       remarks: access is determined by dynamic policy
   - reference-id: OWASP-LLM-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Excessive Agency
       remarks: "LLM03:2026"
+  - reference-id: OWASP-ASI-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
+    entries:
+    - reference-id: Identity and Privilege Abuse
+      remarks: "ASI03:2026"
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Access control and privilege management · Permission models (p.14–15); unscoped privilege inheritance / confused deputy, Part II (p.10); Phase 6 explicit trust boundaries (p.28)"
@@ -299,9 +335,13 @@ controls:
     - reference-id: RP-03
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SC-5
   - reference-id: OWASP-LLM-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Unbounded Consumption
       remarks: "LLM06:2026"
@@ -334,11 +374,15 @@ controls:
     - reference-id: RP-09
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: AU-2
     - reference-id: AU-9
     - reference-id: AU-11
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 7
       remarks: collect data on asset and request state
@@ -371,10 +415,14 @@ controls:
     - reference-id: RP-09
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: AU-9
     - reference-id: AU-10
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 7
       remarks: integrity of collected posture data
@@ -409,10 +457,14 @@ controls:
     - reference-id: RP-09
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: AU-6
     - reference-id: SI-4
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 5
       remarks: monitor the integrity and posture of assets
@@ -448,10 +500,14 @@ controls:
     - reference-id: RP-11
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: IA-9
     - reference-id: SC-8
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 2
       remarks: all communication is secured regardless of network location
@@ -485,11 +541,15 @@ controls:
     - reference-id: RP-11
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: IA-9
     - reference-id: SC-8
     - reference-id: SC-8 (1)
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 2
       remarks: secure all communication
@@ -522,14 +582,20 @@ controls:
     - reference-id: RP-02
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: AC-6
     - reference-id: AC-6 (1)
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 3
       remarks: access is granted per-session with least privilege
   - reference-id: OWASP-LLM-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Excessive Agency
       remarks: "LLM03:2026"
@@ -561,10 +627,14 @@ controls:
     - reference-id: RP-02
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: AC-6
     - reference-id: AC-2 (5)
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 3
       remarks: per-session access
@@ -597,10 +667,14 @@ controls:
     - reference-id: RP-03
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SC-7
     - reference-id: AC-4
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 2
       remarks: secure communication
@@ -634,6 +708,8 @@ controls:
     - reference-id: RP-06
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SC-6
     - reference-id: SC-5
@@ -664,10 +740,14 @@ controls:
     - reference-id: RP-09
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: AU-3
     - reference-id: AU-3 (1)
   - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Tenet 7
       remarks: collect data on asset and request state
@@ -700,6 +780,8 @@ controls:
     - reference-id: RP-11
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: AU-3
     - reference-id: AU-10
@@ -730,6 +812,8 @@ controls:
     - reference-id: RP-09
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SI-4
     - reference-id: CA-7
@@ -761,6 +845,8 @@ controls:
     - reference-id: RP-09
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SI-4 (2)
     - reference-id: CA-7
@@ -792,6 +878,8 @@ controls:
     - reference-id: RP-09
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SI-4
     - reference-id: SI-4 (2)
@@ -823,6 +911,8 @@ controls:
     - reference-id: RP-09
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SI-4
     - reference-id: CA-2
@@ -854,9 +944,10 @@ controls:
     - reference-id: RP-09
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: IR-4
-    - reference-id: AC-7
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Behavioral monitoring and response · Automated response (containment: session termination, access revocation) (p.18)"
@@ -885,6 +976,8 @@ controls:
     - reference-id: RP-09
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: IR-4
     - reference-id: IR-5
@@ -916,9 +1009,13 @@ controls:
     - reference-id: RP-04
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SI-10
   - reference-id: OWASP-LLM-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Prompt Injection
       remarks: "LLM01:2026"
@@ -950,9 +1047,13 @@ controls:
     - reference-id: RP-04
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SI-10
   - reference-id: OWASP-LLM-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Prompt Injection
       remarks: "LLM01:2026"
@@ -983,10 +1084,14 @@ controls:
     - reference-id: RP-03
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SI-15
     - reference-id: SC-7
   - reference-id: OWASP-LLM-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Sensitive Information Disclosure
       remarks: "LLM02:2026"
@@ -1018,10 +1123,14 @@ controls:
     - reference-id: RP-03
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: AC-4
     - reference-id: AU-10
   - reference-id: OWASP-LLM-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Excessive Agency
       remarks: "LLM03:2026"
@@ -1052,6 +1161,8 @@ controls:
     - reference-id: RP-10
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: CM-3
     - reference-id: CM-5
@@ -1083,6 +1194,8 @@ controls:
     - reference-id: RP-07
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: CM-6
     - reference-id: CM-3 (1)
@@ -1113,6 +1226,8 @@ controls:
     - reference-id: RP-10
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: CP-10
     - reference-id: CP-9
@@ -1145,6 +1260,8 @@ controls:
     - reference-id: RP-10
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: CP-10
     - reference-id: CP-4
@@ -1177,6 +1294,8 @@ controls:
     - tlp-clear
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: PM-2
     - reference-id: CA-6
@@ -1209,6 +1328,8 @@ controls:
     - tlp-clear
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: PL-1
     - reference-id: CA-2
@@ -1247,25 +1368,33 @@ controls:
     - reference-id: RP-06
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SR-4
     - reference-id: SR-11
   - reference-id: FRB-SR-11-7
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Model identity and version provenance
       remarks: "narrow scope: an input to SR 11-7 model inventory / change-control over model identity and version only. Applies to the model artifact, not the tool/MCP-server digest pinning, and is not a claim that digest pinning satisfies SR 11-7 model validation or governance."
   - reference-id: OWASP-LLM-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Supply Chain
       remarks: "LLM04:2026"
   - reference-id: OWASP-ASI-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
-    - reference-id: Agentic Supply Chain
+    - reference-id: Agentic Supply Chain Vulnerabilities
       remarks: "ASI04:2026"
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part IV · Phase 2: Manage supply chain risks · Cryptographic signing; AI-BOM (p.23–24)"
-    note: Foundation tier, supply chain. Delivers portfolio roadmap enhance 9, extending yukti's model digest pinning to tools and MCP servers. The model artifact maps to OWASP LLM04:2026 (Supply Chain); the tools and MCP servers map to the Agentic list's ASI04:2026 (Agentic Supply Chain).
+    note: Foundation tier, supply chain. Delivers portfolio roadmap enhance 9, extending yukti's model digest pinning to tools and MCP servers. The model artifact maps to OWASP LLM04:2026 (Supply Chain); the tools and MCP servers map to the Agentic list's ASI04:2026 (Agentic Supply Chain Vulnerabilities).
 - id: PRA.SC.CN02
   group: supply chain
   title: Load-time digest verification
@@ -1291,10 +1420,14 @@ controls:
     - reference-id: RP-12
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SR-4
     - reference-id: SI-7
   - reference-id: OWASP-LLM-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Supply Chain
       remarks: "LLM04:2026"
@@ -1325,11 +1458,15 @@ controls:
     - reference-id: RP-12
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SR-3
   - reference-id: OWASP-ASI-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
-    - reference-id: Agentic Supply Chain
+    - reference-id: Agentic Supply Chain Vulnerabilities
       remarks: "ASI04:2026"
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
@@ -1364,6 +1501,8 @@ controls:
     - reference-id: RP-08
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: IA-5
     - reference-id: SC-28
@@ -1396,6 +1535,8 @@ controls:
     - reference-id: RP-08
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SC-28
     - reference-id: AU-9
@@ -1427,11 +1568,15 @@ controls:
     - reference-id: RP-04
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SC-28
     - reference-id: SI-7
     - reference-id: AC-4
   - reference-id: OWASP-LLM-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Vector and Embedding Weaknesses
       remarks: "LLM09:2026"
@@ -1463,10 +1608,14 @@ controls:
     - reference-id: RP-04
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: SI-7
     - reference-id: AU-10
   - reference-id: OWASP-LLM-2026
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: Vector and Embedding Weaknesses
       remarks: "LLM09:2026"
@@ -1497,6 +1646,8 @@ controls:
     - reference-id: RP-09
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: CA-7
     - reference-id: PM-6
@@ -1528,6 +1679,8 @@ controls:
     - reference-id: RP-09
   guidelines:
   - reference-id: NIST-SP-800-53
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
     entries:
     - reference-id: PM-6
     - reference-id: CA-7

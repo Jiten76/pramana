@@ -124,6 +124,9 @@ def build_catalog(catalog: dict) -> dict:
                     if e.get("remarks"):
                         p["remarks"] = e["remarks"]
                     props.append(p)
+                if mg.get("verified_by") and mg.get("verified_on"):
+                    props.append({"name": "crosswalk-verified-by", "value": mg["verified_by"],
+                                  "class": scheme, "remarks": f"verified on {mg['verified_on']}"})
         src = c.get("source", {}) or {}
         if src.get("guide"):
             props.append({"name": "source-guide", "value": src["guide"], "class": "source"})

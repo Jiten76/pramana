@@ -137,6 +137,12 @@ def structural_checks(catalog: dict, schema: dict, rep: Report) -> None:
                 for e in ents or []:
                     rep.check(isinstance(e, dict) and isinstance(e.get("reference-id"), str),
                               f"{where}: {field} entry needs a reference-id")
+                if isinstance(g, dict) and ("verified_by" in g or "verified_on" in g):
+                    vb, vo = g.get("verified_by"), g.get("verified_on")
+                    rep.check(isinstance(vb, str) and vb.strip() != "",
+                              f"{where}: {field} group verified_by must name the verifier")
+                    rep.check(isinstance(vo, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", vo) is not None,
+                              f"{where}: {field} group verified_on must be a YYYY-MM-DD date")
 
         src = c.get("source")
         if isinstance(src, dict):

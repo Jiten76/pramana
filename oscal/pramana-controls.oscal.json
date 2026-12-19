@@ -52,6 +52,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 6",
                 "class": "guideline",
@@ -62,6 +68,12 @@
                 "value": "Tenet 3",
                 "class": "guideline",
                 "remarks": "access is granted per-session"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -139,10 +151,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 6",
                 "class": "guideline",
                 "remarks": "dynamic authentication before access"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -235,10 +259,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 4",
                 "class": "guideline",
                 "remarks": "access is determined by dynamic policy"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -326,16 +362,22 @@
                 "class": "guideline"
               },
               {
-                "name": "nist-sp-800-207",
-                "value": "Tenet 6",
-                "class": "guideline",
-                "remarks": "dynamic enforcement"
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 7",
                 "class": "guideline",
                 "remarks": "collect data on asset and request state"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -429,6 +471,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 3",
                 "class": "guideline",
@@ -441,10 +489,22 @@
                 "remarks": "strictly enforced before access"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "owasp-llm-2026",
                 "value": "Excessive Agency",
                 "class": "guideline",
                 "remarks": "LLM03:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-llm-2026",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -527,16 +587,46 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 4",
                 "class": "guideline",
                 "remarks": "access is determined by dynamic policy"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "owasp-llm-2026",
                 "value": "Excessive Agency",
                 "class": "guideline",
                 "remarks": "LLM03:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-llm-2026",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
+                "name": "owasp-asi-2026",
+                "value": "Identity and Privilege Abuse",
+                "class": "guideline",
+                "remarks": "ASI03:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-asi-2026",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -614,10 +704,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "owasp-llm-2026",
                 "value": "Unbounded Consumption",
                 "class": "guideline",
                 "remarks": "LLM06:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-llm-2026",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -716,10 +818,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 7",
                 "class": "guideline",
                 "remarks": "collect data on asset and request state"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -802,10 +916,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 7",
                 "class": "guideline",
                 "remarks": "integrity of collected posture data"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -888,6 +1014,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 5",
                 "class": "guideline",
@@ -898,6 +1030,12 @@
                 "value": "Tenet 7",
                 "class": "guideline",
                 "remarks": "collect state"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -986,6 +1124,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 2",
                 "class": "guideline",
@@ -996,6 +1140,12 @@
                 "value": "Tenet 6",
                 "class": "guideline",
                 "remarks": "dynamic authentication before access"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -1088,6 +1238,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 2",
                 "class": "guideline",
@@ -1098,6 +1254,12 @@
                 "value": "Tenet 6",
                 "class": "guideline",
                 "remarks": "strict enforcement"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -1186,16 +1348,34 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 3",
                 "class": "guideline",
                 "remarks": "access is granted per-session with least privilege"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "owasp-llm-2026",
                 "value": "Excessive Agency",
                 "class": "guideline",
                 "remarks": "LLM03:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-llm-2026",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -1278,6 +1458,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 3",
                 "class": "guideline",
@@ -1288,6 +1474,12 @@
                 "value": "Tenet 4",
                 "class": "guideline",
                 "remarks": "dynamic policy"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -1376,6 +1568,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 2",
                 "class": "guideline",
@@ -1386,6 +1584,12 @@
                 "value": "Tenet 6",
                 "class": "guideline",
                 "remarks": "strict enforcement"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -1466,6 +1670,12 @@
                 "name": "nist-sp-800-53",
                 "value": "SC-5",
                 "class": "guideline"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -1554,10 +1764,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "nist-sp-800-207",
                 "value": "Tenet 7",
                 "class": "guideline",
                 "remarks": "collect data on asset and request state"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -1638,6 +1860,12 @@
                 "name": "nist-sp-800-53",
                 "value": "AU-10",
                 "class": "guideline"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -1731,6 +1959,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "rac-risk-patterns",
                 "value": "RP-09",
                 "class": "threat"
@@ -1809,6 +2043,12 @@
                 "name": "nist-sp-800-53",
                 "value": "CA-7",
                 "class": "guideline"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -1897,6 +2137,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "rac-risk-patterns",
                 "value": "RP-09",
                 "class": "threat"
@@ -1975,6 +2221,12 @@
                 "name": "nist-sp-800-53",
                 "value": "CA-2",
                 "class": "guideline"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -2058,9 +2310,10 @@
                 "class": "guideline"
               },
               {
-                "name": "nist-sp-800-53",
-                "value": "AC-7",
-                "class": "guideline"
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -2141,6 +2394,12 @@
                 "name": "nist-sp-800-53",
                 "value": "IR-5",
                 "class": "guideline"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -2224,10 +2483,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "owasp-llm-2026",
                 "value": "Prompt Injection",
                 "class": "guideline",
                 "remarks": "LLM01:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-llm-2026",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -2305,10 +2576,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "owasp-llm-2026",
                 "value": "Prompt Injection",
                 "class": "guideline",
                 "remarks": "LLM01:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-llm-2026",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -2397,10 +2680,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "owasp-llm-2026",
                 "value": "Sensitive Information Disclosure",
                 "class": "guideline",
                 "remarks": "LLM02:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-llm-2026",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -2483,10 +2778,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "owasp-llm-2026",
                 "value": "Excessive Agency",
                 "class": "guideline",
                 "remarks": "LLM03:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-llm-2026",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -2575,6 +2882,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "rac-risk-patterns",
                 "value": "RP-10",
                 "class": "threat"
@@ -2653,6 +2966,12 @@
                 "name": "nist-sp-800-53",
                 "value": "CM-3 (1)",
                 "class": "guideline"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -2746,6 +3065,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "rac-risk-patterns",
                 "value": "RP-10",
                 "class": "threat"
@@ -2824,6 +3149,12 @@
                 "name": "nist-sp-800-53",
                 "value": "CP-4",
                 "class": "guideline"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -2912,6 +3243,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "source-guide",
                 "value": "Anthropic, Zero Trust for AI Agents (May 2026)",
                 "class": "source"
@@ -2990,6 +3327,12 @@
                 "name": "nist-sp-800-53",
                 "value": "PM-1",
                 "class": "guideline"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "source-guide",
@@ -3073,10 +3416,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "frb-sr-11-7",
                 "value": "Model identity and version provenance",
                 "class": "guideline",
                 "remarks": "narrow scope: an input to SR 11-7 model inventory / change-control over model identity and version only. Applies to the model artifact, not the tool/MCP-server digest pinning, and is not a claim that digest pinning satisfies SR 11-7 model validation or governance."
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "frb-sr-11-7",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "owasp-llm-2026",
@@ -3085,10 +3440,22 @@
                 "remarks": "LLM04:2026"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-llm-2026",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "owasp-asi-2026",
-                "value": "Agentic Supply Chain",
+                "value": "Agentic Supply Chain Vulnerabilities",
                 "class": "guideline",
                 "remarks": "ASI04:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-asi-2026",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -3112,7 +3479,7 @@
               },
               {
                 "name": "source-note",
-                "value": "Foundation tier, supply chain. Delivers portfolio roadmap enhance 9, extending yukti's model digest pinning to tools and MCP servers. The model artifact maps to OWASP LLM04:2026 (Supply Chain); the tools and MCP servers map to the Agentic list's ASI04:2026 (Agentic Supply Chain).",
+                "value": "Foundation tier, supply chain. Delivers portfolio roadmap enhance 9, extending yukti's model digest pinning to tools and MCP servers. The model artifact maps to OWASP LLM04:2026 (Supply Chain); the tools and MCP servers map to the Agentic list's ASI04:2026 (Agentic Supply Chain Vulnerabilities).",
                 "class": "source"
               }
             ],
@@ -3176,10 +3543,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "owasp-llm-2026",
                 "value": "Supply Chain",
                 "class": "guideline",
                 "remarks": "LLM04:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-llm-2026",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -3262,10 +3641,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "owasp-asi-2026",
-                "value": "Agentic Supply Chain",
+                "value": "Agentic Supply Chain Vulnerabilities",
                 "class": "guideline",
                 "remarks": "ASI04:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-asi-2026",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -3359,6 +3750,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "rac-risk-patterns",
                 "value": "RP-08",
                 "class": "threat"
@@ -3437,6 +3834,12 @@
                 "name": "nist-sp-800-53",
                 "value": "AU-9",
                 "class": "guideline"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -3530,10 +3933,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "owasp-llm-2026",
                 "value": "Vector and Embedding Weaknesses",
                 "class": "guideline",
                 "remarks": "LLM09:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-llm-2026",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -3616,10 +4031,22 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "owasp-llm-2026",
                 "value": "Vector and Embedding Weaknesses",
                 "class": "guideline",
                 "remarks": "LLM09:2026"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "owasp-llm-2026",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
@@ -3708,6 +4135,12 @@
                 "class": "guideline"
               },
               {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "rac-risk-patterns",
                 "value": "RP-09",
                 "class": "threat"
@@ -3786,6 +4219,12 @@
                 "name": "nist-sp-800-53",
                 "value": "CA-7",
                 "class": "guideline"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
               },
               {
                 "name": "rac-risk-patterns",
