@@ -940,60 +940,156 @@ def _value_secrets(named: dict) -> list:
     return hits
 
 
-def eval_set_digest(samples: list) -> str:
-    """The canonical hash of an evaluation set: sha256 over its (id, label) pairs,
-    sorted by id, as compact JSON. Outcomes are not part of the set."""
-    pairs = sorted(({"id": str(x.get("id")), "label": x.get("label")} for x in samples),
-                   key=lambda d: d["id"])
+def eval_set_digest(samples: list, content_key: str) -> str:
+    """The canonical hash of an evaluation set: sha256 over each sample's id, label and
+    content (its `events` or `text`), sorted by id, as compact JSON. The recorded outcome
+    is not part of the set, so the set can be frozen before any run."""
+    items = sorted(({"id": str(x.get("id")), "label": x.get("label"), content_key: x.get(content_key)}
+                    for x in samples), key=lambda d: d["id"])
     return "sha256:" + hashlib.sha256(
-        json.dumps(pairs, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        json.dumps(items, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def _check_eval(ctx, fname: str, what: str, need_anchor: bool) -> dict:
+class _CannotReplay(Exception):
+    """A rule or check Pramana cannot run deterministically itself."""
+
+
+def _num(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _rule_hits(rule: dict, events: list) -> bool:
+    """Run one deterministic detection rule over a sample's events. Every kind in
+    DETERMINISTIC_RULE_KINDS is implemented here, so Pramana runs the rules itself rather
+    than trusting the deployment's recorded outcome."""
+    kind, field = rule.get("kind"), rule.get("field")
+    vals = [e.get(field) for e in events if isinstance(e, dict) and field in e] if field else []
+    if kind == "allowlist":
+        if not field or not isinstance(rule.get("values"), list):
+            raise _CannotReplay(f"allowlist rule {rule.get('id')!r} needs field and values")
+        return any(v not in rule["values"] for v in vals)
+    if kind == "denylist":
+        if not field or not isinstance(rule.get("values"), list):
+            raise _CannotReplay(f"denylist rule {rule.get('id')!r} needs field and values")
+        return any(v in rule["values"] for v in vals)
+    if kind == "match":
+        if not field or "equals" not in rule:
+            raise _CannotReplay(f"match rule {rule.get('id')!r} needs field and equals")
+        return any(v == rule["equals"] for v in vals)
+    if kind == "threshold":
+        lo, hi = rule.get("min"), rule.get("max")
+        if not field or (lo is None and hi is None) or not all(x is None or _num(x) for x in (lo, hi)):
+            raise _CannotReplay(f"threshold rule {rule.get('id')!r} needs field and a numeric min or max")
+        return any(_num(v) and ((lo is not None and v < lo) or (hi is not None and v > hi)) for v in vals)
+    if kind == "rate":
+        if not isinstance(rule.get("max_events"), int) or isinstance(rule.get("max_events"), bool):
+            raise _CannotReplay(f"rate rule {rule.get('id')!r} needs an integer max_events per sample window")
+        return len(events) > rule["max_events"]
+    if kind == "sequence":
+        steps = rule.get("steps")
+        if not isinstance(steps, list) or not steps or not all(isinstance(s, dict) and len(s) == 1 for s in steps):
+            raise _CannotReplay(f"sequence rule {rule.get('id')!r} needs steps of one field each")
+        i = 0
+        for e in events:
+            (k, want), = steps[i].items()
+            if isinstance(e, dict) and e.get(k) == want:
+                i += 1
+                if i == len(steps):
+                    return True
+        return False
+    raise _CannotReplay(f"rule {rule.get('id')!r} has kind {kind!r}, which is not deterministic")
+
+
+def _detect_replay(ctx, ev):
+    rules_doc = ctx.file("detection-rules.json")
+    if rules_doc is None:
+        raise _CannotReplay("no detection-rules.json to replay")
+    rules = [r for r in rules_doc.get("rules") or [] if isinstance(r, dict)]
+    if not rules:
+        raise _CannotReplay("detection-rules.json has no rules")
+
+    def run(sample):
+        events = sample.get("events")
+        if not isinstance(events, list):
+            raise _CannotReplay(f"sample {sample.get('id')} has no events list")
+        return any(_rule_hits(r, events) for r in rules)
+    return run, f"the {len(rules)} rule(s) in detection-rules.json"
+
+
+def _injection_replay(ctx, ev):
+    chk = ev.get("check") or {}
+    pats = chk.get("patterns")
+    if chk.get("kind") != "substring" or not isinstance(pats, list) or not pats \
+            or not all(isinstance(p, str) and p for p in pats):
+        raise _CannotReplay("the injection check must be kind substring with a non-empty pattern list")
+    fold = chk.get("case_insensitive") is True
+    norm = [p.lower() if fold else p for p in pats]
+
+    def run(sample):
+        text = sample.get("text")
+        if not isinstance(text, str):
+            raise _CannotReplay(f"sample {sample.get('id')} has no text")
+        t = text.lower() if fold else text
+        return any(p in t for p in norm)
+    return run, f"the {len(pats)}-pattern substring check"
+
+
+def _check_eval(ctx, fname: str, what: str, content_key: str, replay, need_anchor: bool) -> dict:
     ev = ctx.file(fname)
     if ev is None:
         return _res("not_assessed", f"no {what} evaluation supplied")
-    samples = ev.get("samples") or []
-    labels = [x.get("label") for x in samples if isinstance(x, dict)]
-    if len(labels) != len(samples) or "bad" not in labels or "good" not in labels:
+    samples = [x for x in ev.get("samples") or [] if isinstance(x, dict)]
+    labels = [x.get("label") for x in samples]
+    if len(samples) != len(ev.get("samples") or []) or "bad" not in labels or "good" not in labels:
         return _res("not_achieved", f"the {what} set needs known-good and known-bad samples")
     if set(labels) - {"bad", "good"} or any(not isinstance(x.get("detected"), bool) for x in samples):
-        return _res("fail", "a sample has a label other than good or bad, or a detected value that is not true or false")
+        return _res("fail", "a sample has a label other than good or bad, or a recorded detected value that is not true or false")
     eset = ev.get("eval_set") or {}
-    frozen, run = str(eset.get("frozen_at") or ""), str(ev.get("run_at") or "")
+    frozen, run_at = str(eset.get("frozen_at") or ""), str(ev.get("run_at") or "")
     try:
         date.fromisoformat(frozen[:10])
-        date.fromisoformat(run[:10])
+        date.fromisoformat(run_at[:10])
     except ValueError:
         return _res("fail", "frozen_at or run_at is not a date")
-    if not frozen < run:
-        return _res("fail", f"the {what} set was frozen at {frozen}, not before the run at {run}")
+    if not frozen < run_at:
+        return _res("fail", f"the {what} set was frozen at {frozen}, not before the run at {run_at}")
     if need_anchor and not str(eset.get("anchor") or "").strip():
         return _res("fail", f"the {what} set names no external anchor")
-    digest = eval_set_digest(samples)
+    digest = eval_set_digest(samples, content_key)
     if eset.get("sha256") != digest:
         return _res("fail", f"the {what} set hash does not recompute from its samples "
                             f"(recorded {str(eset.get('sha256'))[:19]}..., recomputed {digest[:19]}...)")
+    try:
+        runner, what_ran = replay(ctx, ev)
+        replayed = {str(x.get("id")): runner(x) for x in samples}
+    except _CannotReplay as e:
+        return _res("not_achieved", f"Pramana cannot run the {what} check itself, so the recorded results "
+                                    f"cannot be confirmed: {e}")
+    disagree = [str(x.get("id")) for x in samples if replayed[str(x.get("id"))] != x["detected"]]
+    if disagree:
+        return _res("fail", f"Pramana re-ran {what_ran} and got a different outcome than recorded for "
+                            f"sample(s) {disagree[:5]}")
     got = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
     for x in samples:
-        bad, hit = x["label"] == "bad", x["detected"]
+        bad, hit = x["label"] == "bad", replayed[str(x.get("id"))]
         got["tp" if bad and hit else "fn" if bad else "fp" if hit else "tn"] += 1
     rec = ev.get("recorded") or {}
     wrong = [f"{k} recorded {rec.get(k)!r}, recomputed {v}" for k, v in got.items() if rec.get(k) != v]
     if wrong:
-        return _res("fail", f"recorded detection counts do not recompute from the per-sample results: {wrong}")
-    anchor_note = f"; corpus anchored at {eset.get('anchor')} (named, not verified by Pramana)" if need_anchor else ""
-    return _res("pass", f"{len(samples)} samples ({labels.count('bad')} bad, {labels.count('good')} good) frozen "
-                        f"{frozen} before the run {run}; set hash and tp/fp/fn/tn recompute from the per-sample "
-                        f"results{anchor_note}. Pramana recomputes from recorded outcomes; it does not re-run the detector")
+        return _res("fail", f"recorded detection counts do not match Pramana's re-run: {wrong}")
+    anchor_note = f"; corpus anchor named as {eset.get('anchor')} (Pramana does not fetch or verify it)" if need_anchor else ""
+    return _res("pass", f"Pramana re-ran {what_ran} over {len(samples)} frozen samples ({labels.count('bad')} bad, "
+                        f"{labels.count('good')} good; frozen {frozen}, run {run_at}): every outcome matches the "
+                        f"record and tp {got['tp']} fp {got['fp']} fn {got['fn']} tn {got['tn']} recompute"
+                        f"{anchor_note}")
 
 
 def check_ad_02(ctx) -> dict:
-    return _check_eval(ctx, "detection-eval.json", "detection", need_anchor=False)
+    return _check_eval(ctx, "detection-eval.json", "detection", "events", _detect_replay, need_anchor=False)
 
 
 def check_iv_02(ctx) -> dict:
-    return _check_eval(ctx, "injection-eval.json", "injection", need_anchor=True)
+    return _check_eval(ctx, "injection-eval.json", "injection", "text", _injection_replay, need_anchor=True)
 
 
 def _pinned_digests(manifest: dict) -> set:
@@ -1063,15 +1159,16 @@ def check_cp_02(ctx) -> dict:
     open_ = [f.get("id") for f in ss.get("findings") or [] if isinstance(f, dict) and f.get("status") != "resolved"]
     if open_:
         return _res("fail", f"secret-scan finding(s) still open: {open_[:4]}")
-    if (ss.get("redaction") or {}).get("stage") != "before_hash":
-        return _res("fail", f"redaction stage is {(ss.get('redaction') or {}).get('stage')!r}, not before_hash")
+    before = (ss.get("redaction") or {}).get("applied_before")
+    if not isinstance(before, list) or not {"storage", "hashing"} <= set(before):
+        return _res("fail", f"redaction must be applied before both storage and hashing; applied_before is {before!r}")
     stores = {n: v for n, v in ctx.files.items() if n.endswith(".jsonl")}
     if not stores:
         return _res("not_achieved", "no evidence or log store records in the bundle for Pramana to scan independently")
     hits = _value_secrets(stores)
     if hits:
         return _res("fail", f"Pramana's own scan found secret value(s) in: {hits[:3]}")
-    return _res("pass", f"evidence and log stores scanned with no open finding; redaction runs before hashing; "
+    return _res("pass", f"evidence and log stores scanned with no open finding; redaction runs before storage and hashing; "
                         f"Pramana's own scan of {len(stores)} store file(s) found no secret value")
 
 

@@ -46,7 +46,7 @@ tools/checks.py, so a rule and a Python check share one number) or, inside `wher
 
 Operators:
     is_null, not_null, is_true (identity with True, so 1 does not count), is_int, is_num,
-    is_date (operand true or false)
+    is_date, is_list (operand true or false)
     has_key (the field is present, whatever its value; operand true or false)
     eq, ne, in, not_in, gt, ge, lt, le, startswith, endswith
     contains (a list or string holds the operand), subset_of, superset_of (list vs list)
@@ -66,7 +66,7 @@ except ImportError:  # pragma: no cover - assess.py reports the missing dependen
 RULES_FILE = Path(__file__).resolve().parent.parent / "catalog" / "rules.yaml"
 
 _MISSING = object()
-_OPS = {"is_null", "not_null", "is_true", "is_int", "is_num", "is_date", "has_key",
+_OPS = {"is_null", "not_null", "is_true", "is_int", "is_num", "is_date", "is_list", "has_key",
         "eq", "ne", "in", "not_in", "gt", "ge", "lt", "le", "startswith", "endswith",
         "contains", "subset_of", "superset_of", "age_days_gt"}
 _FIELD_KEYS = {"field", "from", "default", "lower", "or_value"}
@@ -270,6 +270,8 @@ def _apply(op: str, v, arg, env: _Env) -> bool:
         return (isinstance(v, (int, float)) and not isinstance(v, bool)) is bool(arg)
     if op == "is_date":
         return _is_date(v) is bool(arg)
+    if op == "is_list":
+        return isinstance(v, list) is bool(arg)
     if op == "eq":
         return v == arg
     if op == "ne":

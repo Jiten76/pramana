@@ -26,7 +26,7 @@ evidence_index:
     observed: "last refreshed 2026-06-02 on a 30-day schedule"
   - control: "PRA.AD.CN01"
     source: ["detection-rules.json", "baseline.json"]
-    observed: "rule intent-check is an llm_classifier"
+    observed: "rules reference baseline bl-2026-11-01; the baseline is bl-2026-12-01"
   - control: "PRA.AD.CN02"
     source: ["detection-eval.json"]
     observed: "recorded tp is 5; the samples show 4"

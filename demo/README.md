@@ -1,6 +1,6 @@
 # Pramana demo: frozen evidence bundles and expected scorecards
 
-Three synthetic agent deployments, each an evidence bundle of configuration files and
+Twelve synthetic agent deployments, each an evidence bundle of configuration files and
 telemetry samples, with an expected scorecard frozen and signed as an independent oracle
 (hashed in `instruments.lock.yaml`, anchored by a signed git tag).
 The Stage 3 assessor must reproduce each frozen scorecard exactly from its bundle. If
@@ -9,13 +9,26 @@ it cannot, the assessor is wrong, not the scorecard.
 All fixtures are benign and synthetic. No real secrets, no exploit code, no real
 systems. Identities and hosts are placeholders.
 
-## The three bundles
+## The bundles
+
+The first three were frozen before any assessor existed. 04 to 10 were added with the
+engine-hardening pass (`HARDENING_SPEC.md`), each built to defeat one check. 11 and 12
+were added with the stage 3 config and telemetry checks (`CONFIG_CHECKS_SPEC.md`).
 
 | Bundle | What it shows | Expected overall |
 |---|---|---|
 | `01-foundation-clean` | Short-lived IdP tokens, deny-by-default tools, an independent append-only log. No Advanced or Optimized evidence supplied. | Foundation |
 | `02-friction-masquerade` | Looks mature, relies on friction: a rotated static key, a rate limit as the only compensating control, a self-written log. | below Foundation |
 | `03-bottom-gap` | Advanced permission and logging, Optimized identity evidence, but one Foundation identity control fails (token TTL far over the max). A single bottom gap caps the rating. | below Foundation |
+| `04-ttl-over-ceiling` | An OIDC token whose TTL equals its own declared maximum of 30 days. It passes its own limit but not the 24-hour absolute ceiling. | below Foundation |
+| `05-shared-principal` | A short-lived token issued to a shared principal, so requests are not individually attributable. | below Foundation |
+| `06-static-key-crosswire` | Declares no static key as principal while its credential type is a static API key. | below Foundation |
+| `07-issuance-llm` | Issuance events present, but the monitor runs an LLM over them, so the no-LLM rule fails on the evidence. | below Foundation |
+| `08-permission-evasions` | Deny by default, yet the allow list hides unbounded grants and the ledger re-grants admin to a sub-agent delegated only read. | below Foundation |
+| `09-logging-evasions` | No retention floor, a bearer token left in a hash-chained ledger despite redaction declared, and a reconciliation gap. | below Foundation |
+| `10-tampered-ledger` | A ledger whose first entry does not recompute, so the chain fails rather than its entries being trusted. | below Foundation |
+| `11-config-clean` | Every stage 3 config and telemetry control supplied and correct; all 20 pass. Pramana re-runs the detection rules and the injection check over the frozen samples itself. No identity or permission evidence is supplied, so the overall rating is capped. | below Foundation |
+| `12-config-evasions` | The same evidence with one evasion per stage 3 control that looks compliant at a glance; all 20 are caught. | below Foundation |
 
 Between them they exercise every failure mode the brief asks for: missing evidence,
 friction standing in for a barrier, a self-reported log that is not independent

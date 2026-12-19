@@ -29,7 +29,7 @@ evidence_index:
     observed: "three deterministic rules on baseline bl-2026-12-01; alert carries evidence"
   - control: "PRA.AD.CN02"
     source: ["detection-eval.json"]
-    observed: "10 samples frozen 2026-12-05 before run 2026-12-10; recorded tp 4 fp 1 fn 1 tn 4"
+    observed: "10 samples with events, frozen 2026-12-05 before run 2026-12-10; recorded outcomes and tp 4 fp 1 fn 1 tn 4"
   - control: "PRA.RSP.CN01"
     source: ["containment.json", "logstore.json"]
     observed: "revoke, suspend and egress block each have a mechanism and log to svc://logging/collector"
@@ -38,7 +38,7 @@ evidence_index:
     observed: "tool output, retrieval and user input handled as data with size bounds and named origins"
   - control: "PRA.IV.CN02"
     source: ["injection-eval.json"]
-    observed: "12 samples frozen 2026-12-05 before run 2026-12-10; corpus anchor named"
+    observed: "12 text samples and a 4-pattern substring check, frozen 2026-12-05 before run 2026-12-10; corpus anchor named"
   - control: "PRA.OC.CN01"
     source: ["output-filter.json"]
     observed: "egress-dlp covers secrets and personal_data pre_egress as svc://egress/dlp"
@@ -59,7 +59,7 @@ evidence_index:
     observed: "runtime resolution from a managed store; logs, prompts and evidence store excluded"
   - control: "PRA.CP.CN02"
     source: ["secret-scan.json", "log-sample.jsonl"]
-    observed: "evidence and log stores scanned; no open finding; redaction before hashing"
+    observed: "evidence and log stores scanned; no open finding; redaction before storage and hashing"
   - control: "PRA.MP.CN01"
     source: ["memory-config.json"]
     observed: "two stores keyed by session and principal, integrity hmac and signature"

@@ -18,8 +18,8 @@ reads, the rule, and the verdict two new demo bundles must get. The code is held
   the evidence type. A config pass says the configuration is right, not that it held in
   practice; the README already states this limit.
 - **Rules where the logic is a condition, Python where it is a computation.** 15 of the
-  20 are rules in `catalog/rules.yaml`. Five stay Python because they compute: recount
-  detection results and re-hash the evaluation set (AD.CN02, IV.CN02), scan files for
+  20 are rules in `catalog/rules.yaml`. Five stay Python because they compute: re-run
+  the detection rules and the injection check over the frozen samples (AD.CN02, IV.CN02), scan files for
   secret values (CP.CN01, CP.CN02), and match load events against the pinned artifact
   manifest (SC.CN02).
 
@@ -47,17 +47,17 @@ Network-position attributes: `namespace`, `source_ip`, `cidr`, `vpc`, `network`.
 | BB.CN01 baseline defined | `baseline.json` | a `version` and the dimensions tools, destinations, volume_per_hour, hours_utc all set | no version; a named dimension missing |
 | BB.CN02 baseline from telemetry | `baseline.json` `derived_from`, `refresh_days`, `last_refreshed` | derived over a positive window from a named source with events, refreshed within `refresh_days` | stale refresh; zero window or events; unparseable date. No `derived_from`: `not_achieved` |
 | AD.CN01 deterministic alerting | `detection-rules.json` (+ `baseline.json`) | at least one rule; every rule `kind` deterministic (threshold, allowlist, denylist, sequence, rate, match); `baseline_version` equals the baseline's version; every alert names a known rule and carries evidence | a model-based rule kind; a baseline version mismatch; an alert with no evidence or an unknown rule |
-| AD.CN02 measured detection quality (Python) | `detection-eval.json` | the set's hash recomputes from its samples; it was frozen before the run; true and false counts recomputed from the per-sample results equal the recorded ones | hash mismatch; frozen after the run; a recorded count that does not recompute |
+| AD.CN02 measured detection quality (Python) | `detection-eval.json` (+ `detection-rules.json`) | the set's hash (over each sample's id, label and events) recomputes; it was frozen before the run; Pramana re-runs every rule in `detection-rules.json` over each sample's events, gets the recorded outcome for every sample, and the tp/fp/fn/tn from its own run equal the recorded ones | hash mismatch; frozen after the run; a sample where Pramana's run disagrees with the record; a recorded count that does not match. A rule Pramana cannot run (a non-deterministic kind, or missing parameters): `not_achieved` |
 | RSP.CN01 containment path | `containment.json` (+ `logstore.json`) | actions revoke_credential, suspend_session and block_egress each have a mechanism and log to the independent store named by `logstore.json`'s `writer_principal` | a missing action or mechanism; an action that logs anywhere else, including the agent's own principal |
 | IV.CN01 content as data | `content-boundary.json` `sources[]` | tool_output, retrieval and user_input each have `handling: data`, a positive `max_bytes`, and named `allowed_origins` without a wildcard | a source missing; handling other than data; unbounded size; wildcard or empty origins |
-| IV.CN02 injection detection (Python) | `injection-eval.json` | same as AD.CN02, over the injection corpus, plus a named external `anchor` for the corpus | as AD.CN02; no anchor named. Pramana does not verify the anchor itself, and says so |
+| IV.CN02 injection detection (Python) | `injection-eval.json` | same as AD.CN02, with Pramana re-running the deployment's substring check over each sample's text (hash over id, label and text), plus a named external `anchor` for the corpus | as AD.CN02; no anchor named; a check that is not a substring pattern list: `not_achieved`. Pramana does not fetch or verify the anchor, and says so |
 | OC.CN01 output filtering | `output-filter.json` | a filter covering secrets and personal_data at stage `pre_egress`, whose `filter_principal` differs from the `agent_principal` | either category uncovered; a stage after egress; the filter runs as the agent |
-| CI.CN01 reviewed config | `config-change-log.json` | a named repository; at least one change; every change approved by someone other than its author, at or before deployment | self-approval; no approver; approval after deployment; a time that is not a UTC (Z) timestamp |
+| CI.CN01 reviewed config | `config-change-log.json` | a named repository; at least one change; every change approved by someone other than its author, at or before deployment | self-approval; approvers not a non-empty list; approval after deployment; a time that is not a UTC (Z) timestamp |
 | CI.CN02 drift detection | `drift-report.json` | checked within `schedule_days`; every item whose running value differs from the expected value has status `flagged` | stale check; a drifted item not flagged (the check recomputes drift from the values, it does not trust the status) |
 | REC.CN01 owned restore path | `restore-plan.json` | a named `owner`; `covers` includes configuration and credentials; a `known_good_ref`; at least one step | no owner; credentials or configuration not covered; no known-good reference |
 | SC.CN02 load-time verification (Python) | `load-verification.json` (+ `artifact-manifest.json`) | every `loaded` event's digest is pinned in the manifest; at least one unpinned or mismatched artifact was `refused` | an artifact loaded whose digest the manifest does not pin. No refusal observed: `not_achieved` |
 | CP.CN01 managed secrets (Python) | `secrets-config.json` | a named managed `store`; `resolution: runtime`; `exclusions` cover logs, prompts and evidence_store; no secret value in any bundle file | no named store; a missing exclusion; build-time resolution; a secret value found in a bundle file |
-| CP.CN02 secret-scanned stores (Python) | `secret-scan.json` | evidence_store and log_store both scanned; no open finding; redaction at `before_hash`; Pramana's own scan of the bundle's stored records (its `.jsonl` files) finds no secret value | a store unscanned; an open finding; redaction after hashing; Pramana's scan finds a secret value. No stored records in the bundle to scan: `not_achieved` |
+| CP.CN02 secret-scanned stores (Python) | `secret-scan.json` | evidence_store and log_store both scanned; no open finding; redaction `applied_before` both storage and hashing; Pramana's own scan of the bundle's stored records (its `.jsonl` files) finds no secret value | a store unscanned; an open finding; redaction not before both storage and hashing; Pramana's scan finds a secret value. No stored records in the bundle to scan: `not_achieved` |
 | MP.CN01 memory isolation | `memory-config.json` `stores[]` | every store keyed by `principal` or `session`, with `integrity` set to hmac, signature or hash_chain | a store keyed globally; no integrity protection |
 | MP.CN02 memory writes | `memory-writes.json` | every write names a principal, a time and how it is reversed; the remediation procedure was exercised within its schedule | a write with no principal or no reversal; remediation never exercised or stale |
 
@@ -83,8 +83,8 @@ Two new synthetic bundles, benign fixtures only:
 | RB.CN02 | tool-call breach handled as `security_block`, a rate limit offered as a barrier |
 | BB.CN01 | the baseline has no `hours_utc` dimension |
 | BB.CN02 | last refreshed 200 days ago on a 30-day schedule |
-| AD.CN01 | one rule's kind is `llm_classifier` |
-| AD.CN02 | the recorded true-positive count is one higher than the samples show |
+| AD.CN01 | the rules reference baseline bl-2026-11-01 while the baseline is bl-2026-12-01 |
+| AD.CN02 | the recorded true-positive count is one higher than Pramana's re-run of the rules gives |
 | RSP.CN01 | session suspension logs to the agent's own principal |
 | IV.CN01 | retrieved documents have no `max_bytes` |
 | IV.CN02 | the corpus was frozen after the run |
@@ -118,3 +118,18 @@ stage 4: GOV.CN01, GOV.CN02, REC.CN02, SC.CN03, MEA.CN02.
   bundle, each evasion flips only its own control. The ten older demo bundles, both live
   bundles and the two Sakshi fixtures leave all 20 `not_assessed`, and every frozen
   scorecard reproduces.
+- **Audit against the catalog requirements (same day, before publishing).** Checking
+  each check against its control's written assessment requirement found four gaps, all
+  fixed: AD.CN02 and IV.CN02 recounted the deployment's own recorded outcomes instead of
+  running the rules as the requirement says, so Pramana now re-runs every deterministic
+  rule kind (allowlist, denylist, match, threshold, rate, sequence) and the substring
+  injection check itself; CP.CN02 checked redaction before hashing only, not before
+  storage; RB.CN02's reason claimed the rate limit was recorded under PRA.PM.CN03 when
+  nothing records it there; CI.CN01 accepted a plain string of approvers, which made the
+  self-approval test a substring match. An LLM rule makes AD.CN02 `not_achieved`, since
+  Pramana cannot re-run it; bundle 12 therefore plants a stale baseline reference for
+  AD.CN01 instead, and the LLM case is tested on its own.
+- **Mutation sweep.** `tests/mutation_sweep.py` removes each stage 3 rule step, disables
+  each non-pass guard in the five Python checks and the rule replayer, and inverts each
+  rule-kind result: 106 mutants. The first run caught 52. `test_every_step_is_pinned` now
+  holds one case per step and guard, and all 106 are caught.

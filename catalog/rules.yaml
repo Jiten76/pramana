@@ -177,7 +177,7 @@ rules:
         reason: "budget(s) with no positive limit or no named enforcement point: {weak}"
       - when: {var: not_capacity, ne: []}
         status: fail
-        reason: "breach handled as something other than a capacity event for {not_capacity}; a rate limit offered as a security barrier is friction, recorded under PRA.PM.CN03"
+        reason: "breach handled as something other than a capacity event for {not_capacity}; a budget is capacity, and a rate limit offered as a security control is friction, which can only count under the compensating control PRA.PM.CN03"
     otherwise:
       status: pass
       reason: "compute, token and tool-call budgets each have a positive limit and an enforcement point; a breach raises a capacity event"
@@ -379,7 +379,7 @@ rules:
       repo: {field: repository}
       changes: {field: changes, default: []}
       n: {count: changes}
-      unapproved: {collect: changes, where: {item: approved_by, in: [null, []]}, pick: commit}
+      unapproved: {collect: changes, where: {any: [{item: approved_by, is_list: false}, {item: approved_by, eq: []}]}, pick: commit}
       self_approved: {collect: changes, where: {item: approved_by, contains: {item: author}}, pick: commit}
       late:
         collect: changes
@@ -397,7 +397,7 @@ rules:
         reason: "no configuration changes recorded, so the review gate is not shown"
       - when: {var: unapproved, ne: []}
         status: fail
-        reason: "change(s) deployed with no approver: {unapproved}"
+        reason: "change(s) with no list of named approvers: {unapproved}"
       - when: {var: self_approved, ne: []}
         status: fail
         reason: "change(s) approved by their own author: {self_approved}"

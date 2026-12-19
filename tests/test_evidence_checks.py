@@ -47,7 +47,7 @@ def test_every_bundle_gives_the_hand_derived_verdict():
     for name, path in _bundles():
         _, ctx = A.load_bundle(path)
         got = [C.CHECKS[i](ctx)["status"] for i in IDS]
-        want = EXPECTED.get(name, [NA] * 6)       # the ten synthetic bundles: not judged
+        want = EXPECTED.get(name, [NA] * 6)       # the synthetic demo bundles: not judged
         assert got == want, (name, got, want)
 
 

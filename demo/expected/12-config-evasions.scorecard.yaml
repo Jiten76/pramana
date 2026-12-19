@@ -35,7 +35,7 @@ areas:
   anomaly detection:
     rating: "below Foundation"
     controls:
-      PRA.AD.CN01: { tier: Advanced, strength: barrier, status: fail, reason: "llm_classifier rule" }
+      PRA.AD.CN01: { tier: Advanced, strength: barrier, status: fail, reason: "rules reference a stale baseline version" }
       PRA.AD.CN02: { tier: Optimized, strength: barrier, status: fail, reason: "recorded tp does not recompute" }
     tier_gates:
       Foundation: not_assessed
@@ -163,5 +163,5 @@ overall_rating: "below Foundation"
 compensating_controls: []
 friction_substitutions: []
 failure_modes_demonstrated:
-  - "Each stage 3 control is caught on one planted evasion that looks compliant at a glance: a namespace-only authorization, a one-sided hop, a wildcard egress entry, a budget breach treated as a security block, a missing baseline dimension, a stale baseline, a model-based alert rule, a detection count that does not recompute, containment logged to the agent itself, an unbounded content source, a corpus frozen after its run, an output filter running as the agent, a self-approved change, an unflagged drift, a restore path without credentials, an unpinned artifact loaded, a token in a config file, an open scan finding, a globally keyed memory store and an unattributed memory write."
+  - "Each stage 3 control is caught on one planted evasion that looks compliant at a glance: a namespace-only authorization, a one-sided hop, a wildcard egress entry, a budget breach treated as a security block, a missing baseline dimension, a stale baseline, alert rules on a stale baseline version, a detection count that does not recompute, containment logged to the agent itself, an unbounded content source, a corpus frozen after its run, an output filter running as the agent, a self-approved change, an unflagged drift, a restore path without credentials, an unpinned artifact loaded, a token in a config file, an open scan finding, a globally keyed memory store and an unattributed memory write."
   - "Supply chain keeps its Foundation rating: the manifest is still pinned; only the load-time control fails."

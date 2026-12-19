@@ -1,21 +1,26 @@
 {
-  "baseline_version": "bl-2026-12-01",
+  "baseline_version": "bl-2026-11-01",
   "rules": [
     {
       "id": "egress-new-destination",
-      "kind": "allowlist"
+      "kind": "allowlist",
+      "field": "destination",
+      "values": [
+        "api.example.com",
+        "storage.example.net"
+      ]
     },
     {
       "id": "tool-call-rate",
-      "kind": "rate"
+      "kind": "rate",
+      "max_events": 50
     },
     {
       "id": "off-hours-activity",
-      "kind": "threshold"
-    },
-    {
-      "id": "intent-check",
-      "kind": "llm_classifier"
+      "kind": "threshold",
+      "field": "hour_utc",
+      "min": 8,
+      "max": 20
     }
   ],
   "alerts": [

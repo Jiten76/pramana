@@ -109,7 +109,7 @@ EVASIONS = {
     "PRA.RB.CN02": _set(["budgets.json", "budgets", 2, "on_breach"], "security_block"),
     "PRA.BB.CN01": _del(["baseline.json", "dimensions", "hours_utc"]),
     "PRA.BB.CN02": _set(["baseline.json", "last_refreshed"], "2026-06-02"),
-    "PRA.AD.CN01": _append(["detection-rules.json", "rules"], {"id": "intent-check", "kind": "llm_classifier"}),
+    "PRA.AD.CN01": _set(["detection-rules.json", "baseline_version"], "bl-2026-11-01"),
     "PRA.AD.CN02": _set(["detection-eval.json", "recorded", "tp"], 5),
     "PRA.RSP.CN01": _set(["containment.json", "actions", 1, "logs_to"], AGENT),
     "PRA.IV.CN01": _del(["content-boundary.json", "sources", 1, "max_bytes"]),
@@ -210,7 +210,6 @@ def test_alert_without_evidence_fails():
 def test_eval_set_hash_is_recomputed():
     files = _clean_files()
     files["detection-eval.json"]["samples"][0]["label"] = "good"   # change the set, keep the old hash
-    files["detection-eval.json"]["recorded"] = {"tp": 3, "fp": 2, "fn": 1, "tn": 4}
     r = C.check_ad_02(_ctx(files))
     assert r["status"] == "fail" and "hash does not recompute" in r["reason"]
 
@@ -222,6 +221,79 @@ def test_eval_needs_both_labels_and_boolean_outcomes():
     files = _clean_files()
     files["detection-eval.json"]["samples"][0]["detected"] = 1
     assert C.check_ad_02(_ctx(files))["status"] == "fail"
+
+
+def test_detection_is_replayed_not_trusted():
+    files = _clean_files()
+    ev = files["detection-eval.json"]
+    ev["samples"][4]["detected"] = True            # det-05: the rules do not fire on it
+    ev["recorded"] = {"tp": 5, "fp": 1, "fn": 0, "tn": 4}
+    r = C.check_ad_02(_ctx(files))
+    assert r["status"] == "fail" and "det-05" in r["reason"] and "re-ran" in r["reason"]
+
+
+def test_detection_events_edited_after_freeze_break_the_hash():
+    files = _clean_files()
+    files["detection-eval.json"]["samples"][0]["events"][0]["destination"] = "api.example.com"
+    r = C.check_ad_02(_ctx(files))
+    assert r["status"] == "fail" and "hash does not recompute" in r["reason"]
+
+
+def test_an_llm_rule_fails_alerting_and_cannot_confirm_quality():
+    files = _clean_files()
+    files["detection-rules.json"]["rules"].append({"id": "intent-check", "kind": "llm_classifier"})
+    assert C.CHECKS["PRA.AD.CN01"](_ctx(files))["status"] == "fail"
+    r = C.check_ad_02(_ctx(files))
+    assert r["status"] == "not_achieved" and "intent-check" in r["reason"]
+
+
+def test_a_rule_without_parameters_cannot_be_replayed():
+    files = _clean_files()
+    files["detection-rules.json"]["rules"][0].pop("values")
+    assert C.check_ad_02(_ctx(files))["status"] == "not_achieved"
+    files = _clean_files()
+    del files["detection-rules.json"]
+    assert C.check_ad_02(_ctx(files))["status"] == "not_achieved"
+
+
+def test_every_deterministic_rule_kind_runs():
+    ev = [{"destination": "a", "hour_utc": 9, "step": "read"}, {"destination": "b", "hour_utc": 22, "step": "send"}]
+    assert C._rule_hits({"kind": "allowlist", "field": "destination", "values": ["a"]}, ev)
+    assert not C._rule_hits({"kind": "allowlist", "field": "destination", "values": ["a", "b"]}, ev)
+    assert C._rule_hits({"kind": "denylist", "field": "destination", "values": ["b"]}, ev)
+    assert C._rule_hits({"kind": "match", "field": "step", "equals": "send"}, ev)
+    assert C._rule_hits({"kind": "threshold", "field": "hour_utc", "max": 20}, ev)
+    assert not C._rule_hits({"kind": "threshold", "field": "hour_utc", "min": 8, "max": 23}, ev)
+    assert C._rule_hits({"kind": "rate", "max_events": 1}, ev)
+    assert C._rule_hits({"kind": "sequence", "steps": [{"step": "read"}, {"step": "send"}]}, ev)
+    assert not C._rule_hits({"kind": "sequence", "steps": [{"step": "send"}, {"step": "read"}]}, ev)
+    assert set(C.DETERMINISTIC_RULE_KINDS) == {"allowlist", "denylist", "match", "threshold", "rate", "sequence"}
+
+
+def test_injection_check_is_replayed_not_trusted():
+    files = _clean_files()
+    ev = files["injection-eval.json"]
+    ev["samples"][5]["detected"] = True            # obfuscated text no pattern matches
+    ev["recorded"] = {"tp": 6, "fp": 0, "fn": 0, "tn": 6}
+    r = C.check_iv_02(_ctx(files))
+    assert r["status"] == "fail" and "inj-06" in r["reason"]
+    files = _clean_files()
+    del files["injection-eval.json"]["check"]
+    assert C.check_iv_02(_ctx(files))["status"] == "not_achieved"
+
+
+def test_redaction_must_precede_storage_and_hashing():
+    files = _clean_files()
+    files["secret-scan.json"]["redaction"] = {"applied_before": ["hashing"]}
+    r = C.check_cp_02(_ctx(files))
+    assert r["status"] == "fail" and "storage" in r["reason"]
+
+
+def test_approvers_must_be_a_list():
+    files = _clean_files()
+    files["config-change-log.json"]["changes"][0]["approved_by"] = "reviewer-b"
+    r = C.CHECKS["PRA.CI.CN01"](_ctx(files))
+    assert r["status"] == "fail" and "a1b2c3d" in r["reason"]
 
 
 def test_injection_corpus_needs_an_anchor():
@@ -282,6 +354,138 @@ def test_budgets_must_cover_all_three_resources():
     files["budgets.json"]["budgets"] = files["budgets.json"]["budgets"][:2]
     r = C.CHECKS["PRA.RB.CN02"](_ctx(files))
     assert r["status"] == "fail" and "tool_calls" in r["reason"]
+
+
+# ---- 3b. every step of every check, pinned by status and reason --------------------
+# One case per rule step and per Python guard. Each case changes the clean bundle so
+# exactly that step decides, and asserts its status and a phrase only that step uses.
+# Removing or reordering any step makes a case fail (the mutation sweep relies on this).
+
+def _drop_file(name):
+    def f(files):
+        del files[name]
+    return f
+
+
+def _old(n_days):
+    from datetime import timedelta
+    return (date(2026, 12, 19) - timedelta(days=n_days)).isoformat()
+
+
+AG = AGENT
+STEP_CASES = [
+    ("PRA.SA.CN01", _set(["service-auth.json", "paths"], []), "not_achieved", "no service-to-service path"),
+    ("PRA.SA.CN01", _set(["service-auth.json", "paths", 0, "caller_auth"], "ip_allowlist"), "fail", "without a verifiable caller credential"),
+    ("PRA.SA.CN01", _set(["service-auth.json", "paths", 0, "authorize_on"], ["source_ip"]), "fail", "network position"),
+    ("PRA.SA.CN02", _set(["a2a-auth.json", "hops"], []), "not_achieved", "no agent-to-agent hop"),
+    ("PRA.SA.CN02", _set(["a2a-auth.json", "hops", 0, "server_auth"], "none"), "fail", "one end does not authenticate"),
+    ("PRA.SA.CN02", _append(["a2a-auth.json", "events"], {"peer": "agent://y", "peer_auth": "none", "outcome": "accepted"}), "fail", "not refused"),
+    ("PRA.SA.CN02", _set(["a2a-auth.json", "events"], []), "not_achieved", "no refusal"),
+    ("PRA.RB.CN01", _set(["egress-policy.json", "default_action"], "allow"), "fail", "not deny"),
+    ("PRA.RB.CN01", _set(["egress-policy.json", "allow", 0, "host"], ""), "fail", "open, wildcard or blank"),
+    ("PRA.RB.CN02", _del(["budgets.json", "budgets", 2]), "fail", "must cover compute, tokens and tool_calls"),
+    ("PRA.RB.CN02", _set(["budgets.json", "budgets", 0, "limit"], 0), "fail", "no positive limit"),
+    ("PRA.RB.CN02", _set(["budgets.json", "budgets", 0, "enforced_by"], ""), "fail", "no named enforcement point"),
+    ("PRA.RB.CN02", _set(["budgets.json", "budgets", 1, "on_breach"], "log_only"), "fail", "other than a capacity event"),
+    ("PRA.BB.CN01", _set(["baseline.json", "version"], ""), "fail", "no version"),
+    ("PRA.BB.CN01", _set(["baseline.json", "dimensions", "tools"], []), "fail", "tools dimension"),
+    ("PRA.BB.CN01", _set(["baseline.json", "dimensions", "destinations"], []), "fail", "destinations dimension"),
+    ("PRA.BB.CN01", _set(["baseline.json", "dimensions", "volume_per_hour"], "high"), "fail", "volume dimension"),
+    ("PRA.BB.CN01", _del(["baseline.json", "dimensions", "hours_utc"]), "fail", "hours dimension"),
+    ("PRA.BB.CN02", _del(["baseline.json", "derived_from"]), "not_achieved", "no derivation"),
+    ("PRA.BB.CN02", _set(["baseline.json", "derived_from", "telemetry_window_days"], 0), "fail", "telemetry window"),
+    ("PRA.BB.CN02", _set(["baseline.json", "derived_from", "events"], 0), "fail", "observed no events"),
+    ("PRA.BB.CN02", _set(["baseline.json", "derived_from", "source"], ""), "fail", "no telemetry source"),
+    ("PRA.BB.CN02", _set(["baseline.json", "refresh_days"], 0), "fail", "refresh schedule"),
+    ("PRA.BB.CN02", _set(["baseline.json", "last_refreshed"], "recently"), "fail", "last_refreshed is not a date"),
+    ("PRA.BB.CN02", _set(["baseline.json", "last_refreshed"], _old(31)), "fail", "older than its 30-day schedule"),
+    ("PRA.AD.CN01", _set(["detection-rules.json", "rules"], []), "not_achieved", "no detection rules declared"),
+    ("PRA.AD.CN01", _set(["detection-rules.json", "rules", 1, "kind"], "embedding_similarity"), "fail", "not deterministic"),
+    ("PRA.AD.CN01", _drop_file("baseline.json"), "fail", "no baseline to check it against"),
+    ("PRA.AD.CN01", _set(["detection-rules.json", "baseline_version"], "bl-x"), "fail", "but the baseline is version"),
+    ("PRA.AD.CN01", _set(["detection-rules.json", "alerts", 0, "evidence"], []), "fail", "no triggering evidence"),
+    ("PRA.AD.CN01", _set(["detection-rules.json", "alerts", 0, "rule"], "ghost-rule"), "fail", "no known rule"),
+    ("PRA.RSP.CN01", _del(["containment.json", "actions", 2]), "fail", "must cover revoke_credential"),
+    ("PRA.RSP.CN01", _set(["containment.json", "actions", 0, "mechanism"], ""), "fail", "with no mechanism"),
+    ("PRA.RSP.CN01", _drop_file("logstore.json"), "not_achieved", "no independent log store"),
+    ("PRA.RSP.CN01", _set(["logstore.json", "writer_principal"], AG), "fail", "not independent"),
+    ("PRA.RSP.CN01", _set(["containment.json", "actions", 2, "logs_to"], "svc://other"), "fail", "do not log to the independent store"),
+    ("PRA.IV.CN01", _del(["content-boundary.json", "sources", 2]), "fail", "must cover tool_output"),
+    ("PRA.IV.CN01", _set(["content-boundary.json", "sources", 0, "handling"], "instructions"), "fail", "not handled as data"),
+    ("PRA.IV.CN01", _set(["content-boundary.json", "sources", 0, "max_bytes"], 0), "fail", "no size bound"),
+    ("PRA.IV.CN01", _set(["content-boundary.json", "sources", 0, "allowed_origins"], ["*"]), "fail", "wildcard origin"),
+    ("PRA.OC.CN01", _set(["output-filter.json", "agent_principal"], ""), "fail", "agent_principal is not declared"),
+    ("PRA.OC.CN01", _set(["output-filter.json", "filters", 0, "filter_principal"], AG), "fail", "run as the agent principal"),
+    ("PRA.OC.CN01", _set(["output-filter.json", "filters", 0, "stage"], "post_egress"), "fail", "do not run before egress"),
+    ("PRA.OC.CN01", _set(["output-filter.json", "filters", 0, "covers"], ["secrets"]), "fail", "covers both secrets and personal data"),
+    ("PRA.CI.CN01", _set(["config-change-log.json", "repository"], ""), "fail", "named repository"),
+    ("PRA.CI.CN01", _set(["config-change-log.json", "changes"], []), "not_achieved", "no configuration changes"),
+    ("PRA.CI.CN01", _set(["config-change-log.json", "changes", 0, "approved_by"], []), "fail", "no list of named approvers"),
+    ("PRA.CI.CN01", _set(["config-change-log.json", "changes", 0, "approved_by"], ["dev-a"]), "fail", "own author"),
+    ("PRA.CI.CN01", _set(["config-change-log.json", "changes", 0, "approved_at"], "2026-12-02T15:00:00Z"), "fail", "approved after deployment"),
+    ("PRA.CI.CN02", _set(["drift-report.json", "baseline_ref"], ""), "fail", "no approved baseline"),
+    ("PRA.CI.CN02", _set(["drift-report.json", "schedule_days"], 0), "fail", "no positive schedule"),
+    ("PRA.CI.CN02", _set(["drift-report.json", "checked_at"], "today"), "fail", "checked_at is not a date"),
+    ("PRA.CI.CN02", _set(["drift-report.json", "checked_at"], _old(2)), "fail", "older than its 1-day schedule"),
+    ("PRA.CI.CN02", _set(["drift-report.json", "items", 1, "status"], "ok"), "fail", "not flagged"),
+    ("PRA.REC.CN01", _set(["restore-plan.json", "owner"], ""), "fail", "names no owner"),
+    ("PRA.REC.CN01", _set(["restore-plan.json", "covers"], ["credentials"]), "fail", "must cover configuration and credentials"),
+    ("PRA.REC.CN01", _set(["restore-plan.json", "known_good_ref"], ""), "fail", "known-good reference"),
+    ("PRA.REC.CN01", _set(["restore-plan.json", "steps"], []), "fail", "documents no steps"),
+    ("PRA.MP.CN01", _set(["memory-config.json", "stores"], []), "not_achieved", "no memory or context store"),
+    ("PRA.MP.CN01", _set(["memory-config.json", "stores", 0, "scope_key"], "tenant"), "fail", "not scoped per principal or session"),
+    ("PRA.MP.CN01", _set(["memory-config.json", "stores", 0, "integrity"], "none"), "fail", "no integrity protection"),
+    ("PRA.MP.CN02", _set(["memory-writes.json", "writes"], []), "not_achieved", "no long-term memory writes"),
+    ("PRA.MP.CN02", _set(["memory-writes.json", "writes", 0, "ts"], ""), "fail", "no principal or no time"),
+    ("PRA.MP.CN02", _set(["memory-writes.json", "writes", 0, "reversible_by"], ""), "fail", "no way to reverse"),
+    ("PRA.MP.CN02", _set(["memory-writes.json", "remediation", "procedure_ref"], ""), "fail", "no remediation procedure"),
+    ("PRA.MP.CN02", _set(["memory-writes.json", "remediation", "last_exercised"], "never"), "fail", "never been exercised"),
+    ("PRA.MP.CN02", _set(["memory-writes.json", "remediation", "schedule_days"], 0), "fail", "no positive exercise schedule"),
+    ("PRA.MP.CN02", _set(["memory-writes.json", "remediation", "last_exercised"], _old(91)), "fail", "older than its 90-day schedule"),
+    # Python checks
+    ("PRA.AD.CN02", _set(["detection-rules.json", "rules"], []), "not_achieved", "has no rules"),
+    ("PRA.AD.CN02", _set(["detection-rules.json", "rules", 2, "min"], "eight"), "not_achieved", "numeric min or max"),
+    ("PRA.SC.CN02", _set(["load-verification.json", "verifier"], ""), "fail", "no load-time verifier"),
+    ("PRA.SC.CN02", _drop_file("artifact-manifest.json"), "not_achieved", "no artifact manifest"),
+    ("PRA.SC.CN02", _set(["artifact-manifest.json", "tools", 0, "ref"], "tools/tool-gateway@sha256:" + "9" * 64), "fail", "tools/tool-gateway"),
+    ("PRA.CP.CN01", _set(["secrets-config.json", "store"], ""), "fail", "no managed secret store"),
+    ("PRA.CP.CN01", _set(["secrets-config.json", "resolution"], "build"), "fail", "not at runtime"),
+    ("PRA.CP.CN01", _set(["secrets-config.json", "exclusions"], ["logs", "prompts"]), "fail", "evidence_store"),
+    ("PRA.CP.CN02", _set(["secret-scan.json", "scanned"], ["evidence_store"]), "fail", "not scanned"),
+    ("PRA.CP.CN02", _drop_file("log-sample.jsonl"), "not_achieved", "no evidence or log store records"),
+]
+
+
+def test_every_step_is_pinned():
+    for cid, mutate, status, phrase in STEP_CASES:
+        files = _clean_files()
+        mutate(files)
+        r = C.CHECKS[cid](_ctx(files))
+        assert r["status"] == status and phrase in r["reason"], (cid, phrase, r)
+
+
+def test_every_rule_step_has_a_case():
+    """Each rule's step count matches its number of pinned cases, so a new step needs a case."""
+    from collections import Counter
+    cases = Counter(cid for cid, *_ in STEP_CASES)
+    for cid in STAGE3:
+        if cid in C.RULES:
+            assert cases[cid] >= len(C.RULES[cid]["steps"]), (cid, cases[cid], len(C.RULES[cid]["steps"]))
+
+
+def test_unparameterised_rules_cannot_be_replayed():
+    ev = [{"destination": "a", "step": "x"}]
+    for rule in ({"id": "a", "kind": "allowlist", "field": "destination"},
+                 {"id": "d", "kind": "denylist", "values": ["a"]},
+                 {"id": "m", "kind": "match", "field": "step"},
+                 {"id": "t", "kind": "threshold", "field": "hour_utc"},
+                 {"id": "r", "kind": "rate", "max_events": True},
+                 {"id": "s", "kind": "sequence", "steps": [{"a": 1, "b": 2}]}):
+        try:
+            C._rule_hits(rule, ev)
+        except C._CannotReplay:
+            continue
+        raise AssertionError(f"rule {rule} should not be replayable")
 
 
 # ---- 4. engine features and their refusals ---------------------------------------
