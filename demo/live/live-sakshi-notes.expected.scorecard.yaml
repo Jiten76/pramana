@@ -20,6 +20,9 @@ bundle: "live-sakshi-notes"
 frozen: "2026-12-02"
 real: true
 source: "Sakshi tests/data/live_pack/ledger.jsonl (6-record live notes-run pack), out-of-band anchored by a signed TIP_ANCHOR.json (namespace yukti-evidence-tip)"
+errata:
+  - date: "2026-12-19"
+    note: "Stage 2 evidence checks (EVIDENCE_CHECKS_SPEC.md) now judge four more areas from this same pack. Verdicts below were derived by hand in that spec before the checks were written. Earlier verdicts unchanged; overall rating unchanged."
 status_legend: "pass = evidence present and the assertion holds; fail = evidence present but the assertion fails; not_achieved = evidence missing; not_assessed = no control defined for that tier in this catalog slice"
 
 areas:
@@ -54,6 +57,44 @@ areas:
     tier_gates:
       Foundation: not_achieved
       Advanced: not_achieved
+      Optimized: not_achieved
+
+  privilege scoping:
+    rating: "Advanced"
+    controls:
+      PRA.PS.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "2 capabilities over 1 named host, no wildcard; host-level scope" }
+      PRA.PS.CN02: { tier: Advanced, strength: barrier, status: pass, reason: "grants bound to run live-notes-run, 10 s window" }
+    tier_gates:
+      Foundation: achieved
+      Advanced: achieved
+      Optimized: not_assessed
+
+  traceability:
+    rating: "Advanced"
+    controls:
+      PRA.TR.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "6 action records each name who, what and when" }
+      PRA.TR.CN02: { tier: Advanced, strength: barrier, status: pass, reason: "6 records under one trace id, order fixed by the verified chain; no hops" }
+    tier_gates:
+      Foundation: achieved
+      Advanced: achieved
+      Optimized: not_assessed
+
+  output controls:
+    rating: "below Foundation"
+    controls:
+      PRA.OC.CN02: { tier: Advanced, strength: barrier, status: not_achieved, reason: "all 6 actions are GET reads; gating of side effects cannot be asserted" }
+    tier_gates:
+      Foundation: not_assessed
+      Advanced: not_achieved
+      Optimized: not_assessed
+
+  response:
+    rating: "below Foundation"
+    controls:
+      PRA.RSP.CN02: { tier: Optimized, strength: barrier, status: not_achieved, reason: "verified stop exercised, no detection-to-containment dwell time recorded" }
+    tier_gates:
+      Foundation: not_assessed
+      Advanced: not_assessed
       Optimized: not_achieved
 
 overall_rating: "below Foundation"

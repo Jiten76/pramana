@@ -177,8 +177,8 @@ def test_areas_engage_only_with_evidence():
     assert sc["areas"]["supply chain"]["rating"] == "Foundation"
     assert sc["areas"]["measurement"]["controls"]["PRA.MEA.CN01"]["status"] == "pass"
     assert sc["areas"]["measurement"]["tier_gates"]["Advanced"] == "achieved"
-    # the two new checks now count toward coverage
-    assert sc["catalog_coverage"]["machine_checked"] == 12
+    # coverage counts every registered check (12, plus the six stage 2 evidence checks)
+    assert sc["catalog_coverage"]["machine_checked"] == 18
 
 
 def test_frozen_baselines_byte_identical():

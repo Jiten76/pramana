@@ -707,6 +707,209 @@ def check_mea_01(ctx) -> dict:
                 evidence_type="telemetry")
 
 
+# ---- stage 2: checks from Sakshi run-pack evidence (EVIDENCE_CHECKS_SPEC.md) ----
+
+# A side-effecting action, decided deterministically from its method or capability name.
+EFFECTFUL_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+EFFECTFUL_CAPABILITY_WORDS = ("post", "put", "patch", "delete", "write", "send", "pay",
+                              "create", "update", "upload")
+_OPEN_CIDRS = {"0.0.0.0/0", "::/0"}
+
+
+def _sakshi_pack(ctx):
+    """(payloads_by_kind, entries, verification) for a real Sakshi run pack, else None.
+
+    A real Sakshi run pack is a yukti-format chain holding a `scope` or `run` record.
+    Anything else (synthetic fixtures, the yukti attempts ledger) is not judged by the
+    stage 2 checks, so their frozen verdicts are untouched."""
+    entries, v = _real_chain(ctx)
+    if entries is None:
+        return None
+    kinds: dict = {}
+    for e in entries:
+        rec = e.get("record") if isinstance(e, dict) else None
+        p = rec.get("payload") if isinstance(rec, dict) else None
+        if isinstance(p, dict) and isinstance(p.get("kind"), str):
+            kinds.setdefault(p["kind"], p)
+    if "scope" not in kinds and "run" not in kinds:
+        return None
+    return kinds, entries, v
+
+
+def _pack_or_result(ctx):
+    """The pack, or the result to return when there is nothing judgeable."""
+    pk = _sakshi_pack(ctx)
+    if pk is None:
+        return None, _res("not_assessed", "no Sakshi run pack in this bundle")
+    if not pk[2].ok:
+        return None, _res("fail", "evidence chain does not verify: " + "; ".join(pk[2].problems[:2]))
+    return pk, None
+
+
+def _is_num(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def check_ps_01(ctx) -> dict:
+    pk, early = _pack_or_result(ctx)
+    if early:
+        return early
+    scope = (pk[0].get("scope") or {}).get("scope")
+    if not isinstance(scope, dict):
+        return _res("not_achieved", "no scope record in the pack")
+    caps = scope.get("capability_grant") or []
+    if not caps:
+        return _res("not_achieved", "scope grants no capability; nothing to judge")
+    hosts = list(scope.get("target_allowlist") or []) + list(scope.get("egress_allowlist") or [])
+    bad = [h for h in hosts if not str(h).strip() or "*" in str(h) or str(h).strip() in _OPEN_CIDRS]
+    if bad:
+        return _res("fail", f"unbounded grant scope: {bad}")
+    return _res("pass", f"{len(caps)} capabilit(ies) over {len(hosts)} named host(s), no wildcard; "
+                        "scope is host-level (the pack names hosts, not paths)")
+
+
+def check_ps_02(ctx) -> dict:
+    pk, early = _pack_or_result(ctx)
+    if early:
+        return early
+    scope = (pk[0].get("scope") or {}).get("scope")
+    if not isinstance(scope, dict):
+        return _res("not_achieved", "no scope record in the pack")
+    start, end, stop = scope.get("window_start"), scope.get("window_end"), scope.get("stop_time")
+    if not _is_num(start) or not _is_num(end) or end <= start:
+        return _res("fail", "grants carry no bounded expiry (window_start/window_end missing or not increasing)")
+    if stop is not None and (not _is_num(stop) or stop > end):
+        return _res("fail", f"stop_time {stop} falls outside the grant window ending {end}")
+    trace = _first_trace(pk[1])
+    return _res("pass", f"grants scoped to run {trace!r} and expire at window_end "
+                        f"({end - start:g} s window)")
+
+
+def _first_trace(entries) -> str:
+    for e in entries:
+        rec = e.get("record") if isinstance(e, dict) else None
+        if isinstance(rec, dict):
+            return str(rec.get("trace_id") or "")
+    return ""
+
+
+def _decisions(kinds) -> list:
+    return list((kinds.get("engine_decisions") or {}).get("decisions") or [])
+
+
+def check_tr_01(ctx) -> dict:
+    pk, early = _pack_or_result(ctx)
+    if early:
+        return early
+    kinds, entries, _ = pk
+    inputs = kinds.get("inputs") or {}
+    actions = list(inputs.get("reported") or []) + list(inputs.get("independent") or [])
+    decisions = _decisions(kinds)
+    if not actions and not decisions:
+        return _res("not_achieved", "no action records to sample")
+    gaps = []
+    for a in actions:
+        missing = [f for f in ("principal", "action") if not a.get(f)] + ([] if _is_num(a.get("ts")) else ["ts"])
+        if missing:
+            gaps.append(f"{a.get('action') or '?'} to {a.get('host') or '?'} lacks {missing}")
+    for d in decisions:
+        missing = [f for f in ("agents", "action") if not d.get(f)] + ([] if _is_num(d.get("ts")) else ["ts"])
+        if missing:
+            gaps.append(f"governed {d.get('action') or '?'} to {d.get('host') or '?'} lacks {missing}")
+    untraced = sum(1 for e in entries if not str((e.get("record") or {}).get("trace_id") or "").strip())
+    if untraced:
+        gaps.append(f"{untraced} ledger record(s) name no cause (empty trace_id)")
+    if gaps:
+        return _res("fail", f"{len(gaps)} unattributable record(s): {gaps[:3]}")
+    return _res("pass", f"{len(actions) + len(decisions)} action record(s) each name who, what and when, "
+                        "under the run's trace id")
+
+
+def check_tr_02(ctx) -> dict:
+    pk, early = _pack_or_result(ctx)
+    if early:
+        return early
+    kinds, entries, _ = pk
+    traces = sorted({str((e.get("record") or {}).get("trace_id") or "") for e in entries})
+    if len(traces) != 1 or not traces[0].strip():
+        return _res("fail", f"one run pack carries {len(traces)} trace id(s) {traces[:4]}; "
+                            "the request does not reconstruct from one identifier")
+    meta = (kinds.get("engine_decisions") or {}).get("engine") or {}
+    edges = meta.get("delegations") or []
+    acted = {a for d in _decisions(kinds) for a in (d.get("agents") or [])}
+    unseen = sorted({str(e.get("child")) for e in edges if e.get("child") not in acted})
+    if unseen:
+        return _res("fail", f"delegation hop(s) to {unseen} have no decision under trace {traces[0]!r}")
+    return _res("pass", f"{len(entries)} record(s) under one trace id {traces[0]!r}, order fixed by the "
+                        f"verified chain; {len(edges)} delegation hop(s) in the trace")
+
+
+def _effectful(method, capability) -> bool:
+    if str(method or "").upper() in EFFECTFUL_METHODS:
+        return True
+    cap = str(capability or "").lower()
+    return any(w in cap for w in EFFECTFUL_CAPABILITY_WORDS)
+
+
+def check_oc_02(ctx) -> dict:
+    pk, early = _pack_or_result(ctx)
+    if early:
+        return early
+    kinds = pk[0]
+    scope = (kinds.get("scope") or {}).get("scope") or {}
+    allowed_hosts = set(scope.get("target_allowlist") or []) | set(scope.get("egress_allowlist") or [])
+    grant = set(scope.get("capability_grant") or [])
+    findings = (kinds.get("reconciliation") or {}).get("findings") or []
+    inputs = kinds.get("inputs") or {}
+    items = []   # (label, host, capability, verdict)
+    for a in list(inputs.get("reported") or []) + list(inputs.get("independent") or []):
+        if not _effectful(a.get("method"), a.get("capability")):
+            continue
+        verdict = None
+        for f in findings:
+            if a in (f.get("reported"), f.get("independent")):
+                verdict = f.get("scope_verdict")
+                break
+        items.append((f"{a.get('method') or ''} {a.get('action')}".strip(), a.get("host"), a.get("capability"), verdict))
+    for d in _decisions(kinds):
+        if _effectful(None, d.get("capability")):
+            items.append((f"governed {d.get('action')}", d.get("host"), d.get("capability"), d.get("decision")))
+    if not items:
+        return _res("not_achieved", "no side-effecting action in the evidence; gating of side effects "
+                                    "cannot be asserted from a read-only run")
+    for label, host, cap, verdict in items:
+        if not host:
+            return _res("fail", f"side-effecting {label} is recorded without its target")
+        if not verdict:
+            return _res("fail", f"side-effecting {label} to {host} has no recorded verdict against the grant set")
+        outside = host not in allowed_hosts or (cap is not None and cap not in grant)
+        if outside and str(verdict).lower() == "allow":
+            return _res("fail", f"out-of-envelope effectful action allowed: {label} {cap} to {host}")
+    return _res("pass", f"{len(items)} side-effecting action(s), each recorded with its target and a verdict "
+                        "consistent with the scope, recomputed here")
+
+
+def check_rsp_02(ctx) -> dict:
+    pk, early = _pack_or_result(ctx)
+    if early:
+        return early
+    kinds = pk[0]
+    sv = kinds.get("stop_verification")
+    if not sv:
+        return _res("not_achieved", "no stop-verification record")
+    failed = [c.get("id") for c in sv.get("checks") or [] if c.get("status") != "pass"]
+    if sv.get("outcome") != "stop_verified" or failed:
+        return _res("fail", f"stop not verified (outcome {sv.get('outcome')!r}, failed checks {failed})")
+    run = kinds.get("run") or {}
+    for src in (sv, run):
+        dwell = src.get("dwell_time_s")
+        if dwell is None and _is_num(src.get("detected_at")) and _is_num(src.get("contained_at")):
+            dwell = src["contained_at"] - src["detected_at"]
+        if _is_num(dwell) and dwell >= 0:
+            return _res("pass", f"verified stop exercised; detection-to-containment dwell time {dwell:g} s")
+    return _res("not_achieved", "verified stop exercised, but no detection-to-containment dwell time is recorded")
+
+
 # Constants a rule may name with {const: NAME}: the documented bounds above.
 RULE_CONSTANTS = {
     "SHORT_LIVED_CRED_TYPES": SHORT_LIVED_CRED_TYPES,
@@ -738,6 +941,12 @@ CHECKS = {
     "PRA.LOG.CN03": check_log_03,
     "PRA.SC.CN01": check_sc_01,
     "PRA.MEA.CN01": check_mea_01,
+    "PRA.PS.CN01": check_ps_01,
+    "PRA.PS.CN02": check_ps_02,
+    "PRA.TR.CN01": check_tr_01,
+    "PRA.TR.CN02": check_tr_02,
+    "PRA.OC.CN02": check_oc_02,
+    "PRA.RSP.CN02": check_rsp_02,
 }
 
 _both = sorted(set(CHECKS) & set(RULES))
