@@ -29,7 +29,7 @@ metadata:
   crosswalk_verification:
     verified_by: Jitendraa Joshii
     verified_on: '2026-12-19'
-    method: Every guidelines entry was checked against the framework's published text by an AI reviewer (Grok, 2026-12-18; 126 entries, 122 supported, 4 weak, 0 wrong), and its verdicts were cross-checked by Claude against this catalog and the OWASP agentic list. The owner reviewed the findings and decided. Two weak entries were removed (NIST SP 800-207 Tenet 6 on PRA.ID.CN04, already covered there by Tenet 7; NIST SP 800-53 AC-7 on PRA.RSP.CN01, already covered there by IR-4), the ASI04 title was corrected to its published form, and ASI03 was added to PRA.PM.CN02. The other two weak entries were kept, with reasons in DECISIONS.md. No second independent reviewer has checked the entries yet.
+    method: "Every guidelines entry was checked against the framework's published text by two AI reviewers, and the owner decided. Grok (2026-12-18) rated 126 entries 122 supported, 4 weak, 0 wrong; two weak entries were removed (NIST SP 800-207 Tenet 6 on PRA.ID.CN04, covered there by Tenet 7; NIST SP 800-53 AC-7 on PRA.RSP.CN01, covered there by IR-4), the ASI04 title was corrected to its published form, and ASI03 was added to PRA.PM.CN02. ChatGPT (2026-12-19) then found four entries Grok had marked supported that do not fit, each confirmed against the published text (NIST's OSCAL catalog for SP 800-53 Rev 5): AC-2(5) Inactivity Logout on PRA.PS.CN02, replaced by AC-2(6) Dynamic Privilege Management; AC-6(1) Authorize Access to Security Functions on PRA.PS.CN01, removed (AC-6 stays); CA-2 Control Assessments on PRA.GOV.CN02, removed (PL-1 and PM-1 stay); NIST SP 800-207 Tenet 2 (all communication is secured) on PRA.RB.CN01, removed (Tenet 6 stays). Claude cross-checked each reviewer verdict against this catalog before the owner decided."
   honest_limits:
   - Tier boundaries follow one vendor's framework (Anthropic, May 2026). Departures are noted per control where they occur.
   - source.anchor cites the Part, section and printed page of the Anthropic guide (May 2026) that each control paraphrases; the thematic area is also carried in source.note. Page numbers are the guide's own printed pages; no section numbers are invented. The guide itself is pinned in metadata.framework_source (canonical URL, published date, retrieval date; the PDF sha256 is a one-time owner pin).
@@ -586,7 +586,6 @@ controls:
     verified_on: '2026-12-19'
     entries:
     - reference-id: AC-6
-    - reference-id: AC-6 (1)
   - reference-id: NIST-SP-800-207
     verified_by: Jitendraa Joshii
     verified_on: '2026-12-19'
@@ -631,7 +630,7 @@ controls:
     verified_on: '2026-12-19'
     entries:
     - reference-id: AC-6
-    - reference-id: AC-2 (5)
+    - reference-id: AC-2 (6)
   - reference-id: NIST-SP-800-207
     verified_by: Jitendraa Joshii
     verified_on: '2026-12-19'
@@ -676,8 +675,6 @@ controls:
     verified_by: Jitendraa Joshii
     verified_on: '2026-12-19'
     entries:
-    - reference-id: Tenet 2
-      remarks: secure communication
     - reference-id: Tenet 6
       remarks: strict enforcement
   source:
@@ -1332,7 +1329,6 @@ controls:
     verified_on: '2026-12-19'
     entries:
     - reference-id: PL-1
-    - reference-id: CA-2
     - reference-id: PM-1
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)

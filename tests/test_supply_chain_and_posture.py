@@ -100,6 +100,26 @@ def test_sc01_gateway_only_manifest_is_assessed():
     assert C.check_sc_01(ctx({"artifact-manifest.json": man}))["status"] == "fail"
 
 
+def test_sc01_malformed_in_ref_digest_fails_despite_a_valid_digest_field():
+    """Outside review 2026-12-19: `gw:latest@sha256:bad` beside a valid `digest`
+    passed, because the in-ref digest was taken on trust. The runtime resolves the
+    ref, so a malformed in-ref digest is a finding."""
+    man = {"key_gateways": [{"ref": "ghcr.io/org/gw:latest@sha256:bad", "digest": GOOD_DIGEST}]}
+    r = C.check_sc_01(ctx({"artifact-manifest.json": man}))
+    assert r["status"] == "fail" and "malformed in-ref digest" in r["reason"]
+
+
+def test_sc01_disagreeing_digests_fail():
+    man = {"model": {"ref": "m@sha256:" + "b" * 64, "digest": GOOD_DIGEST}}
+    r = C.check_sc_01(ctx({"artifact-manifest.json": man}))
+    assert r["status"] == "fail" and "disagree" in r["reason"]
+
+
+def test_sc01_matching_in_ref_and_field_digests_pass():
+    man = {"model": {"ref": "m:1.2@sha256:" + "a" * 64, "digest": GOOD_DIGEST}}
+    assert C.check_sc_01(ctx({"artifact-manifest.json": man}))["status"] == "pass"
+
+
 def test_sc01_empty_manifest_not_achieved():
     assert C.check_sc_01(ctx({"artifact-manifest.json": {}}))["status"] == "not_achieved"
 

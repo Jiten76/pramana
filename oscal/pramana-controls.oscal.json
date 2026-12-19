@@ -1343,11 +1343,6 @@
                 "class": "guideline"
               },
               {
-                "name": "nist-sp-800-53",
-                "value": "AC-6 (1)",
-                "class": "guideline"
-              },
-              {
                 "name": "crosswalk-verified-by",
                 "value": "Jitendraa Joshii",
                 "class": "nist-sp-800-53",
@@ -1454,7 +1449,7 @@
               },
               {
                 "name": "nist-sp-800-53",
-                "value": "AC-2 (5)",
+                "value": "AC-2 (6)",
                 "class": "guideline"
               },
               {
@@ -1572,12 +1567,6 @@
                 "value": "Jitendraa Joshii",
                 "class": "nist-sp-800-53",
                 "remarks": "verified on 2026-12-19"
-              },
-              {
-                "name": "nist-sp-800-207",
-                "value": "Tenet 2",
-                "class": "guideline",
-                "remarks": "secure communication"
               },
               {
                 "name": "nist-sp-800-207",
@@ -3316,11 +3305,6 @@
               {
                 "name": "nist-sp-800-53",
                 "value": "PL-1",
-                "class": "guideline"
-              },
-              {
-                "name": "nist-sp-800-53",
-                "value": "CA-2",
                 "class": "guideline"
               },
               {

@@ -113,6 +113,18 @@ def test_anchor_fails_closed_on_ledger_tamper():
     assert v.anchor.failed and not v.ok, v.anchor
 
 
+def test_an_extra_key_beside_the_record_fails_verification():
+    """A key added next to `record` is outside the entry hash, so it would ride along
+    unverified. It is rejected, linkage stops, and the anchor no longer verifies."""
+    e, a, t = _bundle_parts(LIVE / "live-sakshi-notes")
+    e2 = copy.deepcopy(e)
+    e2[2]["_tampered"] = True
+    v = verify_chain(e2, anchor=a, inpack_tip=t)
+    assert not v.ok
+    assert any("L3" in p and "unexpected key" in p for p in v.problems), v.problems
+    assert v.anchor.failed
+
+
 def test_anchor_fails_on_forged_signature():
     e, a, t = _bundle_parts(LIVE / "live-sakshi-notes")
     bad = copy.deepcopy(a)

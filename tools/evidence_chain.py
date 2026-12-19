@@ -273,6 +273,11 @@ class ChainVerification:
         return self.anchor.state
 
 
+#: The only keys a yukti ledger line carries (same rule as yukti 0.6.2's verifier,
+#: re-implemented here, never imported).
+LEDGER_LINE_KEYS = frozenset({"entry_sha256", "prev_entry", "record"})
+
+
 def verify_chain(entries: list, anchor: dict | None = None,
                  inpack_tip: str | None = None) -> ChainVerification:
     """Walk a yukti-format chain, checking per-record content-address, per-line
@@ -293,6 +298,14 @@ def verify_chain(entries: list, anchor: dict | None = None,
         if not (isinstance(e, dict) and "record" in e and "entry_sha256" in e):
             problems.append(f"L{i}: not a yukti chain entry (missing record/entry_sha256)")
             prev = ""  # linkage cannot hold past an unreadable line
+            continue
+        extra = sorted(set(e) - LEDGER_LINE_KEYS)
+        if extra:
+            # The entry hash covers prev_entry and record only, so a key beside them
+            # would ride along unverified. Not a ledger line; linkage stops here, so
+            # the recomputed tip differs and an anchor over the intact tip fails.
+            problems.append(f"L{i}: unexpected key(s) {extra} beside the hashed record")
+            prev = ""
             continue
         rec = e["record"]
         recomputed_entry = entry_sha(rec, prev)  # chain on the RECOMPUTED running hash

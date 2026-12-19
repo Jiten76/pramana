@@ -621,6 +621,24 @@ def _ref_uses_mutable_tag(ref) -> bool:
     return not re.fullmatch(r"[0-9a-f]{64}", tag)
 
 
+def _digest_conflict(entry: dict) -> str | None:
+    """Why an entry's digests cannot be trusted, or None. An in-ref `@sha256:` must be
+    followed by exactly 64 lowercase hex characters; a malformed one is not a pin even
+    when a separate valid `digest` field is present, because the runtime resolves the
+    ref, not the field. When both are valid they must name the same digest."""
+    ref = str(entry.get("ref", ""))
+    i = ref.find("@sha256:")
+    if i == -1:
+        return None
+    inref = ref[i + 8:]
+    if not re.fullmatch(r"[0-9a-f]{64}", inref):
+        return "malformed in-ref digest"
+    field = entry.get("digest")
+    if _is_digest(field) and str(field).split(":", 1)[-1] != inref:
+        return "in-ref digest and digest field disagree"
+    return None
+
+
 def _manifest_refs(manifest: dict) -> list:
     refs = []
     m = manifest.get("model")
@@ -660,15 +678,21 @@ def check_sc_01(ctx) -> dict:
         return _res("not_achieved",
                     "artifact manifest declares no model, tool, MCP server or gateway reference to pin",
                     evidence_type="config")
-    unpinned, mutable = [], []
+    unpinned, mutable, conflicted = [], [], []
     for kind, entry in refs:
         ref = entry.get("ref") or entry.get("name") or "<unnamed>"
+        conflict = _digest_conflict(entry)
+        if conflict is not None:
+            conflicted.append(f"{kind}:{ref} ({conflict})")
+            continue
         if not _entry_pinned(entry):
             unpinned.append(f"{kind}:{ref}")
         if _ref_uses_mutable_tag(entry.get("ref", "")):
             mutable.append(f"{kind}:{ref}")
-    if unpinned or mutable:
+    if unpinned or mutable or conflicted:
         parts = []
+        if conflicted:
+            parts.append(f"digest cannot be trusted: {conflicted[:4]}")
         if unpinned:
             parts.append(f"not digest-pinned: {unpinned[:4]}")
         if mutable:
