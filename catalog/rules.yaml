@@ -1,0 +1,74 @@
+# Declarative machine checks for catalog controls, run by tools/rules.py.
+#
+# A control here is checked by data, not by a Python function. Each rule reads one
+# evidence file, binds named values from it, and walks ordered steps: the first step
+# whose condition holds gives the result, else `otherwise` applies. A missing file gives
+# the `absent` result, which is never a pass. Constants such as
+# SHORT_LIVED_CRED_TYPES are the documented bounds in tools/checks.py, so a rule and a
+# Python check share one number.
+#
+# A control has either a rule here or a Python check in tools/checks.py, never both
+# (tools/validate.py enforces this).
+
+rules:
+
+  PRA.ID.CN01:
+    file: idp-token-policy.json
+    absent: {status: not_achieved, reason: "no IdP token policy supplied"}
+    let:
+      ctype: {field: credential_type, default: "", lower: true}
+      ctype_shown: {field: credential_type, default: "", lower: true, or_value: none}
+      ttl: {field: token_ttl_seconds}
+      mx: {field: max_ttl_seconds}
+      shared: {field: shared_principal}
+      principal: {field: principal, default: "", lower: true}
+      principal_raw: {field: principal}
+    steps:
+      - when: {any: [{var: ctype, not_in: {const: SHORT_LIVED_CRED_TYPES}}, {var: ttl, is_null: true}]}
+        status: fail
+        reason: "credential_type {ctype_shown} is not an IdP-issued short-lived token"
+      - when: {any: [{var: ttl, is_int: false}, {all: [{var: mx, not_null: true}, {var: mx, is_int: false}]}]}
+        status: fail
+        reason: "token_ttl_seconds or max_ttl_seconds is not an integer"
+      - when: {any: [{var: mx, is_null: true}, {var: ttl, gt: {var: mx}}]}
+        status: fail
+        reason: "token_ttl_seconds {ttl} exceeds max_ttl_seconds {mx}"
+      - when: {var: ttl, gt: {const: SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS}}
+        status: fail
+        reason: "token_ttl_seconds {ttl} is within the self-declared max but over the absolute short-lived ceiling {SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS}s"
+      # AR clause: no request uses a static or shared credential as the principal.
+      - when: {var: shared, has_key: false}
+        status: not_achieved
+        reason: "no declaration of principal sharing; cannot assert no shared principal"
+      - when: {var: shared, is_true: true}
+        status: fail
+        reason: "a shared credential is used as the principal; requests are not individually attributable"
+      - when: {any: [{var: principal, in: ["", "shared", "anonymous", "*"]}, {var: principal, startswith: "static:"}]}
+        status: fail
+        reason: "principal {principal_raw!r} is shared or anonymous"
+    otherwise:
+      status: pass
+      reason: "{ctype} token, TTL {ttl}s at or below max {mx}s and ceiling {SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS}s; principal not shared"
+
+  PRA.ID.CN02:
+    file: idp-token-policy.json
+    absent: {status: not_achieved, reason: "no IdP token policy supplied"}
+    let:
+      ctype: {field: credential_type, default: "", lower: true}
+      rot: {field: key_rotation_days}
+      static_principal: {field: static_keys_as_principal}
+    extra:
+      friction_offered:
+        when: {var: rot, not_null: true}
+        value: "rotated static API key (key_rotation_days {rot})"
+        when_status: [fail]
+    steps:
+      - when: {var: static_principal, is_true: true}
+        status: fail
+        reason: "static key used as principal; rotation does not remove the standing credential"
+      - when: {var: ctype, in: {const: STATIC_CRED_TYPES}}
+        status: fail
+        reason: "credential_type {ctype} is a static credential used as the principal, despite static_keys_as_principal not being set true"
+    otherwise:
+      status: pass
+      reason: "no static key used as principal (short-lived credential_type, no static principal declared)"

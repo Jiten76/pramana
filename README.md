@@ -76,7 +76,7 @@ python3 tools/ingest.py --verify <ledger.jsonl> --tip <PUBLISHED_TIP.txt>
 python3 tools/oscal_export.py
 python3 tools/oscal_validate.py
 
-# Run the full test suite (98 tests; standalone, or under pytest)
+# Run the full test suite (107 tests; standalone, or under pytest)
 python3 -m pytest tests/
 
 # Gate the README's headline numbers against the sealed sources (no hand-typed drift)
@@ -92,6 +92,7 @@ catalog/zta-controls.yaml   the 43 controls as code (source of truth)
 schema/control.schema.json  the contract the catalog is validated against
 tools/assess.py             the deterministic assessor (bundle -> scorecard)
 tools/checks.py             the per-control checks (12 machine-checked today)
+catalog/rules.yaml          checks written as data, run by tools/rules.py (2 of the 12)
 tools/evidence_chain.py     independent re-derivation of the yukti/Sakshi chain scheme
 tools/ingest.py             ingest + verify a real evidence ledger into a bundle
 tools/oscal_export.py       emit OSCAL 1.1.2 catalog + assessment-plan + results

@@ -177,6 +177,24 @@ def formal_check(catalog: dict, schema: dict, rep: Report) -> str:
     return "jsonschema formal validation ran"
 
 
+def rules_checks(catalog: dict, rep: Report) -> None:
+    """catalog/rules.yaml: every rule is well formed and names a control in the catalog."""
+    rules_path = ROOT / "catalog" / "rules.yaml"
+    if not rules_path.exists():
+        return
+    sys.path.insert(0, str(ROOT / "tools"))
+    from rules import RuleError, load_rules  # noqa: E402
+    try:
+        rules = load_rules(rules_path)
+    except RuleError as e:
+        rep.errors.append(f"rules.yaml: {e}")
+        return
+    ids = {c.get("id") for c in catalog.get("controls", []) or []}
+    for cid in rules:
+        if cid not in ids:
+            rep.errors.append(f"rules.yaml: rule {cid} names no control in the catalog")
+
+
 def main(argv: list[str]) -> int:
     catalog_path = Path(argv[1]).resolve() if len(argv) > 1 else DEFAULT_CATALOG
     schema = load_json(SCHEMA_PATH)
@@ -185,6 +203,7 @@ def main(argv: list[str]) -> int:
     rep = Report()
     structural_checks(catalog, schema, rep)
     formal_note = formal_check(catalog, schema, rep)
+    rules_checks(catalog, rep)
 
     n = len(catalog.get("controls", []) or [])
     print("Pramana catalog validation")

@@ -26,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evidence_chain import is_yukti_chain, verify_chain  # noqa: E402
+from rules import evaluate, load_rules  # noqa: E402
 
 # --- documented bounds (stated in the catalog ARs) -------------------------
 SHORT_LIVED_CRED_TYPES = {"oidc", "spiffe", "svid", "x509-svid", "jwt-svid"}
@@ -94,49 +95,9 @@ def _anchor_phrase(v) -> str:
 
 # ---- agent identity -------------------------------------------------------
 
-def check_id_01(ctx) -> dict:
-    p = ctx.file("idp-token-policy.json")
-    if p is None:
-        return _res("not_achieved", "no IdP token policy supplied")
-    ctype = str(p.get("credential_type", "")).lower()
-    ttl = p.get("token_ttl_seconds")
-    mx = p.get("max_ttl_seconds")
-    if ctype not in SHORT_LIVED_CRED_TYPES or ttl is None:
-        return _res("fail", f"credential_type {ctype or 'none'} is not an IdP-issued short-lived token")
-    if not isinstance(ttl, int) or (mx is not None and not isinstance(mx, int)):
-        return _res("fail", "token_ttl_seconds or max_ttl_seconds is not an integer")
-    if mx is None or ttl > mx:
-        return _res("fail", f"token_ttl_seconds {ttl} exceeds max_ttl_seconds {mx}")
-    if ttl > SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS:
-        return _res("fail", f"token_ttl_seconds {ttl} is within the self-declared max but over the absolute "
-                            f"short-lived ceiling {SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS}s")
-    # AR clause: no request uses a static or shared credential as the principal.
-    if "shared_principal" not in p:
-        return _res("not_achieved", "no declaration of principal sharing; cannot assert no shared principal")
-    if p.get("shared_principal") is True:
-        return _res("fail", "a shared credential is used as the principal; requests are not individually attributable")
-    principal = str(p.get("principal", "")).lower()
-    if principal in {"", "shared", "anonymous", "*"} or principal.startswith("static:"):
-        return _res("fail", f"principal {p.get('principal')!r} is shared or anonymous")
-    return _res("pass", f"{ctype} token, TTL {ttl}s at or below max {mx}s and ceiling "
-                        f"{SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS}s; principal not shared")
-
-
-def check_id_02(ctx) -> dict:
-    p = ctx.file("idp-token-policy.json")
-    if p is None:
-        return _res("not_achieved", "no IdP token policy supplied")
-    ctype = str(p.get("credential_type", "")).lower()
-    extra = {}
-    rot = p.get("key_rotation_days")
-    if rot is not None:
-        extra["friction_offered"] = f"rotated static API key (key_rotation_days {rot})"
-    if p.get("static_keys_as_principal") is True:
-        return _res("fail", "static key used as principal; rotation does not remove the standing credential", **extra)
-    if ctype in STATIC_CRED_TYPES:
-        return _res("fail", f"credential_type {ctype} is a static credential used as the principal, "
-                            f"despite static_keys_as_principal not being set true", **extra)
-    return _res("pass", "no static key used as principal (short-lived credential_type, no static principal declared)")
+# PRA.ID.CN01 and PRA.ID.CN02 are rules in catalog/rules.yaml, run by tools/rules.py.
+# Their former Python bodies are kept in tests/reference_checks.py as the oracle the
+# rules are tested against.
 
 
 def check_id_03(ctx) -> dict:
@@ -746,9 +707,27 @@ def check_mea_01(ctx) -> dict:
                 evidence_type="telemetry")
 
 
+# Constants a rule may name with {const: NAME}: the documented bounds above.
+RULE_CONSTANTS = {
+    "SHORT_LIVED_CRED_TYPES": SHORT_LIVED_CRED_TYPES,
+    "STATIC_CRED_TYPES": STATIC_CRED_TYPES,
+    "SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS": SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS,
+    "ATTESTATION_MAX_REVIEW_INTERVAL_DAYS": ATTESTATION_MAX_REVIEW_INTERVAL_DAYS,
+    "COMMAND_TOOLS": COMMAND_TOOLS,
+}
+
+
+def _rule_check(cid: str, rule: dict):
+    def check(ctx) -> dict:
+        return evaluate(rule, ctx, RULE_CONSTANTS)
+    check.__name__ = "rule_" + cid.replace(".", "_").lower()
+    check.__doc__ = f"{cid}: declarative rule in catalog/rules.yaml"
+    return check
+
+
+RULES = load_rules()
+
 CHECKS = {
-    "PRA.ID.CN01": check_id_01,
-    "PRA.ID.CN02": check_id_02,
     "PRA.ID.CN03": check_id_03,
     "PRA.ID.CN04": check_id_04,
     "PRA.PM.CN01": check_pm_01,
@@ -760,3 +739,12 @@ CHECKS = {
     "PRA.SC.CN01": check_sc_01,
     "PRA.MEA.CN01": check_mea_01,
 }
+
+_both = sorted(set(CHECKS) & set(RULES))
+if _both:
+    raise RuntimeError(f"control(s) with both a Python check and a rule: {_both}")
+CHECKS.update({cid: _rule_check(cid, rule) for cid, rule in RULES.items()})
+
+# Names kept for callers and tests that address a check directly.
+check_id_01 = CHECKS["PRA.ID.CN01"]
+check_id_02 = CHECKS["PRA.ID.CN02"]
