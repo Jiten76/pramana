@@ -1857,6 +1857,18 @@
                 "remarks": "verified on 2026-12-19"
               },
               {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 7",
+                "class": "guideline",
+                "remarks": "collect data on communications and access requests"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "rac-risk-patterns",
                 "value": "RP-09",
                 "class": "threat"
@@ -2040,6 +2052,18 @@
                 "remarks": "verified on 2026-12-19"
               },
               {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 4",
+                "class": "guideline",
+                "remarks": "previously observed behavior as an attribute of the requester"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "rac-risk-patterns",
                 "value": "RP-09",
                 "class": "threat"
@@ -2129,6 +2153,18 @@
                 "name": "crosswalk-verified-by",
                 "value": "Jitendraa Joshii",
                 "class": "nist-sp-800-53",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 4",
+                "class": "guideline",
+                "remarks": "measured deviations from observed usage patterns as a behavioral attribute"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
                 "remarks": "verified on 2026-12-19"
               },
               {
@@ -2963,6 +2999,18 @@
                 "remarks": "verified on 2026-12-19"
               },
               {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 5",
+                "class": "guideline",
+                "remarks": "monitor the state of devices and applications"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "rac-risk-patterns",
                 "value": "RP-10",
                 "class": "threat"
@@ -3545,6 +3593,18 @@
                 "remarks": "verified on 2026-12-19"
               },
               {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 5",
+                "class": "guideline",
+                "remarks": "measure the integrity of assets; no asset is inherently trusted"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
                 "name": "rac-risk-patterns",
                 "value": "RP-05",
                 "class": "threat"
@@ -3640,6 +3700,18 @@
                 "name": "crosswalk-verified-by",
                 "value": "Jitendraa Joshii",
                 "class": "owasp-asi-2026",
+                "remarks": "verified on 2026-12-19"
+              },
+              {
+                "name": "nist-sp-800-207",
+                "value": "Tenet 1",
+                "class": "guideline",
+                "remarks": "third-party agents are counted as resources"
+              },
+              {
+                "name": "crosswalk-verified-by",
+                "value": "Jitendraa Joshii",
+                "class": "nist-sp-800-207",
                 "remarks": "verified on 2026-12-19"
               },
               {

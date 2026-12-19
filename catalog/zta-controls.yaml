@@ -29,7 +29,7 @@ metadata:
   crosswalk_verification:
     verified_by: Jitendraa Joshii
     verified_on: '2026-12-19'
-    method: "Every guidelines entry was checked against the framework's published text by two AI reviewers, and the owner decided. Grok (2026-12-18) rated 126 entries 122 supported, 4 weak, 0 wrong; two weak entries were removed (NIST SP 800-207 Tenet 6 on PRA.ID.CN04, covered there by Tenet 7; NIST SP 800-53 AC-7 on PRA.RSP.CN01, covered there by IR-4), the ASI04 title was corrected to its published form, and ASI03 was added to PRA.PM.CN02. ChatGPT (2026-12-19) then found four entries Grok had marked supported that do not fit, each confirmed against the published text (NIST's OSCAL catalog for SP 800-53 Rev 5): AC-2(5) Inactivity Logout on PRA.PS.CN02, replaced by AC-2(6) Dynamic Privilege Management; AC-6(1) Authorize Access to Security Functions on PRA.PS.CN01, removed (AC-6 stays); CA-2 Control Assessments on PRA.GOV.CN02, removed (PL-1 and PM-1 stay); NIST SP 800-207 Tenet 2 (all communication is secured) on PRA.RB.CN01, removed (Tenet 6 stays). Claude cross-checked each reviewer verdict against this catalog before the owner decided."
+    method: "Every guidelines entry was checked against the framework's published text by two AI reviewers, and the owner decided. Grok (2026-12-18) rated 126 entries 122 supported, 4 weak, 0 wrong; two weak entries were removed (NIST SP 800-207 Tenet 6 on PRA.ID.CN04, covered there by Tenet 7; NIST SP 800-53 AC-7 on PRA.RSP.CN01, covered there by IR-4), the ASI04 title was corrected to its published form, and ASI03 was added to PRA.PM.CN02. ChatGPT (2026-12-19) then found four entries Grok had marked supported that do not fit, each confirmed against the published text (NIST's OSCAL catalog for SP 800-53 Rev 5): AC-2(5) Inactivity Logout on PRA.PS.CN02, replaced by AC-2(6) Dynamic Privilege Management; AC-6(1) Authorize Access to Security Functions on PRA.PS.CN01, removed (AC-6 stays); CA-2 Control Assessments on PRA.GOV.CN02, removed (PL-1 and PM-1 stay); NIST SP 800-207 Tenet 2 (all communication is secured) on PRA.RB.CN01, removed (Tenet 6 stays). Claude cross-checked each reviewer verdict against this catalog before the owner decided. Six NIST SP 800-207 entries were then added on 2026-12-19 so every tenet has at least one control, each checked against the tenet text in Section 2.1 and decided by the owner: Tenet 5 on PRA.SC.CN02 and PRA.CI.CN02, Tenet 1 on PRA.SC.CN03, Tenet 4 on PRA.AD.CN01 and PRA.BB.CN02, Tenet 7 on PRA.TR.CN02. These six have not yet been checked by an outside reviewer."
   honest_limits:
   - Tier boundaries follow one vendor's framework (Anthropic, May 2026). Departures are noted per control where they occur.
   - source.anchor cites the Part, section and printed page of the Anthropic guide (May 2026) that each control paraphrases; the thematic area is also carried in source.note. Page numbers are the guide's own printed pages; no section numbers are invented. The guide itself is pinned in metadata.framework_source (canonical URL, published date, retrieval date; the PDF sha256 is a one-time owner pin).
@@ -782,6 +782,12 @@ controls:
     entries:
     - reference-id: AU-3
     - reference-id: AU-10
+  - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
+    entries:
+    - reference-id: Tenet 7
+      remarks: collect data on communications and access requests
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Observability and auditing · Traceability (distributed tracing across multi-agent workflows, Advanced) (p.16–17)"
@@ -847,6 +853,12 @@ controls:
     entries:
     - reference-id: SI-4 (2)
     - reference-id: CA-7
+  - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
+    entries:
+    - reference-id: Tenet 4
+      remarks: previously observed behavior as an attribute of the requester
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Behavioral monitoring and response · Baseline establishment (automated baseline learning; continuous refinement with drift detection) (p.17); Phase 8 behavior (p.30)"
@@ -880,6 +892,12 @@ controls:
     entries:
     - reference-id: SI-4
     - reference-id: SI-4 (2)
+  - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
+    entries:
+    - reference-id: Tenet 4
+      remarks: measured deviations from observed usage patterns as a behavioral attribute
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Behavioral monitoring and response · Anomaly detection (threshold-based, deterministic first-pass) (p.17)"
@@ -1196,6 +1214,12 @@ controls:
     entries:
     - reference-id: CM-6
     - reference-id: CM-3 (1)
+  - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
+    entries:
+    - reference-id: Tenet 5
+      remarks: monitor the state of devices and applications
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part III · Integrity and recovery · Configuration integrity (signed configurations with deployment verification; drift from the approved baseline) (p.19–20)"
@@ -1427,6 +1451,12 @@ controls:
     entries:
     - reference-id: Supply Chain
       remarks: "LLM04:2026"
+  - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
+    entries:
+    - reference-id: Tenet 5
+      remarks: measure the integrity of assets; no asset is inherently trusted
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part IV · Phase 2: Manage supply chain risks · Cryptographic signing / runtime verification (p.24)"
@@ -1464,6 +1494,12 @@ controls:
     entries:
     - reference-id: Agentic Supply Chain Vulnerabilities
       remarks: "ASI04:2026"
+  - reference-id: NIST-SP-800-207
+    verified_by: Jitendraa Joshii
+    verified_on: '2026-12-19'
+    entries:
+    - reference-id: Tenet 1
+      remarks: third-party agents are counted as resources
   source:
     guide: Anthropic, Zero Trust for AI Agents (May 2026)
     anchor: "Part IV · Phase 2: Manage supply chain risks · Vendor assessments (p.24); AI-BOM provenance (p.23)"

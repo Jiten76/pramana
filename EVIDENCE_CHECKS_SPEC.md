@@ -50,9 +50,10 @@ yukti-format hash chain (`_real_chain`) and holds a `scope` or `run` record.
 - Any allowlist entry that is empty, contains `*`, or is a CIDR covering everything
   (`0.0.0.0/0`, `::/0`): `fail`, naming the entry.
 - Otherwise `pass`, stating the counts and that scope is host-level: the pack names hosts,
-  not paths, so path-level scope is not evidenced. **Owner decision needed:** this treats
-  a named host as a bounded resource at Foundation tier. The stricter reading, that a host
-  is service-wide and only paths or tables count, would make every current pack fail.
+  not paths, so path-level scope is not evidenced. **Owner decided 2026-12-19:** a named
+  host counts as a bounded resource at Foundation tier. The stricter reading, that a host
+  is service-wide and only paths or tables count, was considered and not adopted; it would
+  fail every current pack, since Sakshi scopes by host.
 
 **PS.CN02.** Read `scope.window_start`, `scope.window_end`, `scope.stop_time`.
 - No `scope` record: `not_achieved`.
