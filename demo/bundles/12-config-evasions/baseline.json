@@ -1,0 +1,22 @@
+{
+  "version": "bl-2026-12-01",
+  "dimensions": {
+    "tools": [
+      "read_file",
+      "search",
+      "write_ticket"
+    ],
+    "destinations": [
+      "api.example.com",
+      "storage.example.net"
+    ],
+    "volume_per_hour": 120
+  },
+  "derived_from": {
+    "telemetry_window_days": 30,
+    "events": 48211,
+    "source": "independent log store"
+  },
+  "refresh_days": 30,
+  "last_refreshed": "2026-06-02"
+}

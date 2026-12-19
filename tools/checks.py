@@ -910,6 +910,171 @@ def check_rsp_02(ctx) -> dict:
     return _res("not_achieved", "verified stop exercised, but no detection-to-containment dwell time is recorded")
 
 
+# ---- stage 3: checks that compute (CONFIG_CHECKS_SPEC.md) -----------------------
+# The other stage 3 controls are rules in catalog/rules.yaml. These five need a
+# computation a rule cannot express: a recount and re-hash, a secret scan, or a match
+# against the pinned manifest.
+
+VERIFIABLE_CALLER_AUTH = {"mtls", "signed_agent_card", "workload_token"}
+DETERMINISTIC_RULE_KINDS = {"threshold", "allowlist", "denylist", "sequence", "rate", "match"}
+MEMORY_SCOPE_KEYS = {"principal", "session"}
+MEMORY_INTEGRITY = {"hmac", "signature", "hash_chain"}
+
+# Value-shaped secrets only. A word such as "secret" or "password" in a config file that
+# talks about secrets is not a secret; a key, token or private-key header is. The builtin
+# list above matches those words, which a secrets config legitimately contains, so it is
+# not reused here. The lookbehind stops a name such as task-0123456789abcdef matching the
+# sk- prefix; a certificate header is public and does not match.
+_SECRET_VALUE_RX = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY|(?<![A-Za-z0-9])(?:AKIA[0-9A-Z]{12,}"
+                              r"|sk-[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+)")
+
+
+def _value_secrets(named: dict) -> list:
+    """(file, matched prefix) for every bundle file holding a value-shaped secret."""
+    hits = []
+    for name in sorted(named):
+        blob = json.dumps(named[name], sort_keys=True, default=str)
+        m = _SECRET_VALUE_RX.search(blob)
+        if m:
+            hits.append(f"{name} ({m.group(0)[:12]}...)")
+    return hits
+
+
+def eval_set_digest(samples: list) -> str:
+    """The canonical hash of an evaluation set: sha256 over its (id, label) pairs,
+    sorted by id, as compact JSON. Outcomes are not part of the set."""
+    pairs = sorted(({"id": str(x.get("id")), "label": x.get("label")} for x in samples),
+                   key=lambda d: d["id"])
+    return "sha256:" + hashlib.sha256(
+        json.dumps(pairs, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def _check_eval(ctx, fname: str, what: str, need_anchor: bool) -> dict:
+    ev = ctx.file(fname)
+    if ev is None:
+        return _res("not_assessed", f"no {what} evaluation supplied")
+    samples = ev.get("samples") or []
+    labels = [x.get("label") for x in samples if isinstance(x, dict)]
+    if len(labels) != len(samples) or "bad" not in labels or "good" not in labels:
+        return _res("not_achieved", f"the {what} set needs known-good and known-bad samples")
+    if set(labels) - {"bad", "good"} or any(not isinstance(x.get("detected"), bool) for x in samples):
+        return _res("fail", "a sample has a label other than good or bad, or a detected value that is not true or false")
+    eset = ev.get("eval_set") or {}
+    frozen, run = str(eset.get("frozen_at") or ""), str(ev.get("run_at") or "")
+    try:
+        date.fromisoformat(frozen[:10])
+        date.fromisoformat(run[:10])
+    except ValueError:
+        return _res("fail", "frozen_at or run_at is not a date")
+    if not frozen < run:
+        return _res("fail", f"the {what} set was frozen at {frozen}, not before the run at {run}")
+    if need_anchor and not str(eset.get("anchor") or "").strip():
+        return _res("fail", f"the {what} set names no external anchor")
+    digest = eval_set_digest(samples)
+    if eset.get("sha256") != digest:
+        return _res("fail", f"the {what} set hash does not recompute from its samples "
+                            f"(recorded {str(eset.get('sha256'))[:19]}..., recomputed {digest[:19]}...)")
+    got = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
+    for x in samples:
+        bad, hit = x["label"] == "bad", x["detected"]
+        got["tp" if bad and hit else "fn" if bad else "fp" if hit else "tn"] += 1
+    rec = ev.get("recorded") or {}
+    wrong = [f"{k} recorded {rec.get(k)!r}, recomputed {v}" for k, v in got.items() if rec.get(k) != v]
+    if wrong:
+        return _res("fail", f"recorded detection counts do not recompute from the per-sample results: {wrong}")
+    anchor_note = f"; corpus anchored at {eset.get('anchor')} (named, not verified by Pramana)" if need_anchor else ""
+    return _res("pass", f"{len(samples)} samples ({labels.count('bad')} bad, {labels.count('good')} good) frozen "
+                        f"{frozen} before the run {run}; set hash and tp/fp/fn/tn recompute from the per-sample "
+                        f"results{anchor_note}. Pramana recomputes from recorded outcomes; it does not re-run the detector")
+
+
+def check_ad_02(ctx) -> dict:
+    return _check_eval(ctx, "detection-eval.json", "detection", need_anchor=False)
+
+
+def check_iv_02(ctx) -> dict:
+    return _check_eval(ctx, "injection-eval.json", "injection", need_anchor=True)
+
+
+def _pinned_digests(manifest: dict) -> set:
+    out = set()
+    for _, entry in _manifest_refs(manifest):
+        if _digest_conflict(entry) is not None:
+            continue
+        if _is_digest(entry.get("digest")):
+            out.add(entry["digest"])
+        ref = str(entry.get("ref", ""))
+        i = ref.find("@sha256:")
+        if i != -1 and re.fullmatch(r"[0-9a-f]{64}", ref[i + 8:]):
+            out.add("sha256:" + ref[i + 8:])
+    return out
+
+
+def check_sc_02(ctx) -> dict:
+    lv = ctx.file("load-verification.json")
+    if lv is None:
+        return _res("not_assessed", "no load-time verification evidence supplied")
+    if not str(lv.get("verifier") or "").strip():
+        return _res("fail", "no load-time verifier is named")
+    manifest = ctx.file("artifact-manifest.json")
+    if manifest is None:
+        return _res("not_achieved", "no artifact manifest in the bundle to check loads against")
+    pinned = _pinned_digests(manifest)
+    events = [e for e in lv.get("events") or [] if isinstance(e, dict)]
+    loaded_unpinned = [e.get("artifact") for e in events
+                       if e.get("result") == "loaded" and e.get("digest") not in pinned]
+    if loaded_unpinned:
+        return _res("fail", f"artifact(s) loaded whose digest the manifest does not pin: {loaded_unpinned[:4]}")
+    refused = [e for e in events if e.get("result") == "refused" and e.get("digest") not in pinned]
+    if not refused:
+        return _res("not_achieved", "no unpinned or mismatched artifact was refused in the window; "
+                                    "enforcement is configured but not shown")
+    loaded = sum(1 for e in events if e.get("result") == "loaded")
+    return _res("pass", f"{loaded} load(s), each of a digest the manifest pins; {len(refused)} unpinned or "
+                        "mismatched artifact(s) refused")
+
+
+def check_cp_01(ctx) -> dict:
+    sc = ctx.file("secrets-config.json")
+    if sc is None:
+        return _res("not_assessed", "no secrets config supplied")
+    if not str(sc.get("store") or "").strip():
+        return _res("fail", "no managed secret store is named")
+    if str(sc.get("resolution") or "").lower() != "runtime":
+        return _res("fail", f"secrets resolve at {sc.get('resolution')!r}, not at runtime")
+    excl = set(sc.get("exclusions") or [])
+    missing = sorted({"logs", "prompts", "evidence_store"} - excl)
+    if missing:
+        return _res("fail", f"no rule excluding secrets from: {missing}")
+    hits = _value_secrets(ctx.files)
+    if hits:
+        return _res("fail", f"secret value(s) found in bundle file(s): {hits[:3]}")
+    return _res("pass", f"secrets resolve at runtime from {sc.get('store')}; logs, prompts and the evidence "
+                        "store are excluded; no secret value in any bundle file")
+
+
+def check_cp_02(ctx) -> dict:
+    ss = ctx.file("secret-scan.json")
+    if ss is None:
+        return _res("not_assessed", "no secret-scan record supplied")
+    missing = sorted({"evidence_store", "log_store"} - set(ss.get("scanned") or []))
+    if missing:
+        return _res("fail", f"store(s) not scanned: {missing}")
+    open_ = [f.get("id") for f in ss.get("findings") or [] if isinstance(f, dict) and f.get("status") != "resolved"]
+    if open_:
+        return _res("fail", f"secret-scan finding(s) still open: {open_[:4]}")
+    if (ss.get("redaction") or {}).get("stage") != "before_hash":
+        return _res("fail", f"redaction stage is {(ss.get('redaction') or {}).get('stage')!r}, not before_hash")
+    stores = {n: v for n, v in ctx.files.items() if n.endswith(".jsonl")}
+    if not stores:
+        return _res("not_achieved", "no evidence or log store records in the bundle for Pramana to scan independently")
+    hits = _value_secrets(stores)
+    if hits:
+        return _res("fail", f"Pramana's own scan found secret value(s) in: {hits[:3]}")
+    return _res("pass", f"evidence and log stores scanned with no open finding; redaction runs before hashing; "
+                        f"Pramana's own scan of {len(stores)} store file(s) found no secret value")
+
+
 # Constants a rule may name with {const: NAME}: the documented bounds above.
 RULE_CONSTANTS = {
     "SHORT_LIVED_CRED_TYPES": SHORT_LIVED_CRED_TYPES,
@@ -917,6 +1082,11 @@ RULE_CONSTANTS = {
     "SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS": SHORT_LIVED_ABSOLUTE_MAX_TTL_SECONDS,
     "ATTESTATION_MAX_REVIEW_INTERVAL_DAYS": ATTESTATION_MAX_REVIEW_INTERVAL_DAYS,
     "COMMAND_TOOLS": COMMAND_TOOLS,
+    "VERIFIABLE_CALLER_AUTH": VERIFIABLE_CALLER_AUTH,
+    "DETERMINISTIC_RULE_KINDS": DETERMINISTIC_RULE_KINDS,
+    "MEMORY_SCOPE_KEYS": MEMORY_SCOPE_KEYS,
+    "MEMORY_INTEGRITY": MEMORY_INTEGRITY,
+    "OPEN_CIDRS": _OPEN_CIDRS,
 }
 
 
@@ -947,6 +1117,11 @@ CHECKS = {
     "PRA.TR.CN02": check_tr_02,
     "PRA.OC.CN02": check_oc_02,
     "PRA.RSP.CN02": check_rsp_02,
+    "PRA.AD.CN02": check_ad_02,
+    "PRA.IV.CN02": check_iv_02,
+    "PRA.SC.CN02": check_sc_02,
+    "PRA.CP.CN01": check_cp_01,
+    "PRA.CP.CN02": check_cp_02,
 }
 
 _both = sorted(set(CHECKS) & set(RULES))

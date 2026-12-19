@@ -1,0 +1,2 @@
+{"seq": 1, "ts": "2026-12-16T22:41:00Z", "event": "egress", "destination": "api.example.com", "principal": "workload://pramana-demo/agent-1"}
+{"seq": 2, "ts": "2026-12-16T22:42:00Z", "event": "tool_call", "tool": "search", "principal": "workload://pramana-demo/agent-1"}

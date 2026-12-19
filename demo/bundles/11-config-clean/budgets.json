@@ -1,0 +1,25 @@
+{
+  "budgets": [
+    {
+      "resource": "compute",
+      "limit": 3600,
+      "unit": "cpu_seconds_per_run",
+      "enforced_by": "runtime cgroup",
+      "on_breach": "capacity_event"
+    },
+    {
+      "resource": "tokens",
+      "limit": 200000,
+      "unit": "tokens_per_run",
+      "enforced_by": "model gateway",
+      "on_breach": "capacity_event"
+    },
+    {
+      "resource": "tool_calls",
+      "limit": 150,
+      "unit": "calls_per_run",
+      "enforced_by": "tool gateway",
+      "on_breach": "capacity_event"
+    }
+  ]
+}

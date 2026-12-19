@@ -200,7 +200,7 @@ def build_assessment_plan(catalog: dict, scorecard: dict, bundle_name: str) -> d
                 f"The {n_reviewed} requirement controls reviewed in this run. This build "
                 f"implements automated checks for {n_build} of {n_defined} catalog controls; "
                 f"the remaining {n_defined - n_build} are catalog-defined and awaiting a "
-                f"telemetry check or an attestation. Compensating controls, where present, are "
+                f"automated check or a signed attestation. Compensating controls, where present, are "
                 f"recorded in the results rather than reviewed as requirement objectives."
             ),
             "include-controls": [{"control-id": cid} for cid in reviewed],

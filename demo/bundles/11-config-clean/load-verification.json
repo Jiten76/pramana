@@ -1,0 +1,20 @@
+{
+  "verifier": "admission controller (signature and digest)",
+  "events": [
+    {
+      "artifact": "models/agent-model",
+      "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "result": "loaded"
+    },
+    {
+      "artifact": "tools/tool-gateway",
+      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "result": "loaded"
+    },
+    {
+      "artifact": "tools/unsigned-plugin",
+      "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "result": "refused"
+    }
+  ]
+}

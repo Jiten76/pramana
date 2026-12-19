@@ -1,0 +1,19 @@
+{
+  "baseline_ref": "agent-config@e4f5a6b",
+  "checked_at": "2026-12-18",
+  "schedule_days": 1,
+  "items": [
+    {
+      "key": "egress.default_action",
+      "expected": "deny",
+      "running": "deny",
+      "status": "ok"
+    },
+    {
+      "key": "budgets.tool_calls.limit",
+      "expected": 150,
+      "running": 300,
+      "status": "flagged"
+    }
+  ]
+}

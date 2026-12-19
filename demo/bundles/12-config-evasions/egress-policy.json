@@ -1,0 +1,13 @@
+{
+  "default_action": "deny",
+  "allow": [
+    {
+      "host": "api.example.com",
+      "port": 443
+    },
+    {
+      "host": "*.storage.example.net",
+      "port": 443
+    }
+  ]
+}

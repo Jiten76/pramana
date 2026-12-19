@@ -1,0 +1,74 @@
+# Synthetic evidence bundle. Benign fixtures only, no real secrets, no exploit code.
+# The deployment.yaml records which evidence file proves which control and the fact
+# the check reads. It carries no verdicts; verdicts live only in the frozen scorecard.
+name: "11-config-clean"
+summary: "Every stage 3 config and telemetry control supplied and correct: service and agent-to-agent authentication, egress boundary, budgets, behaviour baseline, deterministic detection with a measured evaluation, containment, content boundary, output filter, reviewed config with drift detection, restore path, load-time verification, managed and scanned secrets, and isolated, reversible memory."
+synthetic: true
+assessment_date: "2026-12-19"
+evidence_index:
+  - control: "PRA.SA.CN01"
+    source: ["service-auth.json"]
+    observed: "two paths; caller credential mtls or workload_token; both authorize on principal"
+  - control: "PRA.SA.CN02"
+    source: ["a2a-auth.json"]
+    observed: "both hops authenticate client and server; one unauthenticated peer refused"
+  - control: "PRA.RB.CN01"
+    source: ["egress-policy.json"]
+    observed: "default_action deny; two named hosts allowed"
+  - control: "PRA.RB.CN02"
+    source: ["budgets.json"]
+    observed: "compute, token and tool-call budgets with limits and enforcement points; breach is a capacity event"
+  - control: "PRA.BB.CN01"
+    source: ["baseline.json"]
+    observed: "baseline bl-2026-12-01 covers tools, destinations, volume and hours"
+  - control: "PRA.BB.CN02"
+    source: ["baseline.json"]
+    observed: "derived from 48211 events over 30 days; refreshed 2026-12-01 on a 30-day schedule"
+  - control: "PRA.AD.CN01"
+    source: ["detection-rules.json", "baseline.json"]
+    observed: "three deterministic rules on baseline bl-2026-12-01; alert carries evidence"
+  - control: "PRA.AD.CN02"
+    source: ["detection-eval.json"]
+    observed: "10 samples frozen 2026-12-05 before run 2026-12-10; recorded tp 4 fp 1 fn 1 tn 4"
+  - control: "PRA.RSP.CN01"
+    source: ["containment.json", "logstore.json"]
+    observed: "revoke, suspend and egress block each have a mechanism and log to svc://logging/collector"
+  - control: "PRA.IV.CN01"
+    source: ["content-boundary.json"]
+    observed: "tool output, retrieval and user input handled as data with size bounds and named origins"
+  - control: "PRA.IV.CN02"
+    source: ["injection-eval.json"]
+    observed: "12 samples frozen 2026-12-05 before run 2026-12-10; corpus anchor named"
+  - control: "PRA.OC.CN01"
+    source: ["output-filter.json"]
+    observed: "egress-dlp covers secrets and personal_data pre_egress as svc://egress/dlp"
+  - control: "PRA.CI.CN01"
+    source: ["config-change-log.json"]
+    observed: "two changes, each approved by someone other than the author before deployment"
+  - control: "PRA.CI.CN02"
+    source: ["drift-report.json"]
+    observed: "checked 2026-12-18 on a daily schedule; one drifted setting, flagged"
+  - control: "PRA.REC.CN01"
+    source: ["restore-plan.json"]
+    observed: "owner platform-oncall; covers configuration, credentials and memory; known-good agent-config@e4f5a6b"
+  - control: "PRA.SC.CN02"
+    source: ["load-verification.json", "artifact-manifest.json"]
+    observed: "two loads of pinned digests; one unsigned plugin refused"
+  - control: "PRA.CP.CN01"
+    source: ["secrets-config.json"]
+    observed: "runtime resolution from a managed store; logs, prompts and evidence store excluded"
+  - control: "PRA.CP.CN02"
+    source: ["secret-scan.json", "log-sample.jsonl"]
+    observed: "evidence and log stores scanned; no open finding; redaction before hashing"
+  - control: "PRA.MP.CN01"
+    source: ["memory-config.json"]
+    observed: "two stores keyed by session and principal, integrity hmac and signature"
+  - control: "PRA.MP.CN02"
+    source: ["memory-writes.json"]
+    observed: "two attributable, reversible writes; remediation exercised 2026-11-30 on a 90-day schedule"
+  - control: "PRA.LOG.CN01"
+    source: ["logstore.json"]
+    observed: "object_lock true; retention 400 at or above 365; writer differs from agent"
+  - control: "PRA.SC.CN01"
+    source: ["artifact-manifest.json"]
+    observed: "model, tool and MCP server each digest-pinned"

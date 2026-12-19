@@ -59,7 +59,10 @@ def _policies():
 
 def test_rules_load_and_validate():
     rules = RL.load_rules()
-    assert set(rules) == {"PRA.ID.CN01", "PRA.ID.CN02"}
+    stage3 = {"PRA.SA.CN01", "PRA.SA.CN02", "PRA.RB.CN01", "PRA.RB.CN02", "PRA.BB.CN01",
+              "PRA.BB.CN02", "PRA.AD.CN01", "PRA.RSP.CN01", "PRA.IV.CN01", "PRA.OC.CN01",
+              "PRA.CI.CN01", "PRA.CI.CN02", "PRA.REC.CN01", "PRA.MP.CN01", "PRA.MP.CN02"}
+    assert set(rules) == {"PRA.ID.CN01", "PRA.ID.CN02"} | stage3
 
 
 def test_rule_backed_checks_are_registered():
@@ -156,6 +159,15 @@ def test_an_unknown_constant_raises_instead_of_passing():
     except RL.RuleError:
         return
     raise AssertionError("an unknown constant was evaluated")
+
+
+def test_a_template_cannot_reach_attributes():
+    r = _good_rule()
+    r["otherwise"]["reason"] = "{ctype.__class__}"
+    assert _refused(r)
+    r = _good_rule()
+    r["otherwise"]["reason"] = "{ctype[0]}"
+    assert _refused(r)
 
 
 def test_rule_text_is_never_executed():

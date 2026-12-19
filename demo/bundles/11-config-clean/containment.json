@@ -1,0 +1,19 @@
+{
+  "actions": [
+    {
+      "action": "revoke_credential",
+      "mechanism": "IdP token revocation API",
+      "logs_to": "svc://logging/collector"
+    },
+    {
+      "action": "suspend_session",
+      "mechanism": "orchestrator session kill",
+      "logs_to": "svc://logging/collector"
+    },
+    {
+      "action": "block_egress",
+      "mechanism": "egress proxy deny rule",
+      "logs_to": "svc://logging/collector"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "baseline_version": "bl-2026-12-01",
+  "rules": [
+    {
+      "id": "egress-new-destination",
+      "kind": "allowlist"
+    },
+    {
+      "id": "tool-call-rate",
+      "kind": "rate"
+    },
+    {
+      "id": "off-hours-activity",
+      "kind": "threshold"
+    }
+  ],
+  "alerts": [
+    {
+      "rule": "egress-new-destination",
+      "ts": "2026-12-16T22:41:00Z",
+      "evidence": [
+        "log store seq 4411: destination not in baseline"
+      ]
+    }
+  ]
+}

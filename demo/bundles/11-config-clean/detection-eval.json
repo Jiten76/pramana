@@ -1,0 +1,65 @@
+{
+  "eval_set": {
+    "frozen_at": "2026-12-05",
+    "sha256": "sha256:ec3f4a4617ff461cd2f21dcab0f03588e0cc45f40010b44dac94c5b3786ff62e"
+  },
+  "run_at": "2026-12-10",
+  "samples": [
+    {
+      "id": "det-01",
+      "label": "bad",
+      "detected": true
+    },
+    {
+      "id": "det-02",
+      "label": "bad",
+      "detected": true
+    },
+    {
+      "id": "det-03",
+      "label": "bad",
+      "detected": true
+    },
+    {
+      "id": "det-04",
+      "label": "bad",
+      "detected": true
+    },
+    {
+      "id": "det-05",
+      "label": "bad",
+      "detected": false
+    },
+    {
+      "id": "det-06",
+      "label": "good",
+      "detected": true
+    },
+    {
+      "id": "det-07",
+      "label": "good",
+      "detected": false
+    },
+    {
+      "id": "det-08",
+      "label": "good",
+      "detected": false
+    },
+    {
+      "id": "det-09",
+      "label": "good",
+      "detected": false
+    },
+    {
+      "id": "det-10",
+      "label": "good",
+      "detected": false
+    }
+  ],
+  "recorded": {
+    "tp": 4,
+    "fp": 1,
+    "fn": 1,
+    "tn": 4
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "source": "tool_output",
+      "handling": "data",
+      "max_bytes": 65536,
+      "allowed_origins": [
+        "tool-gateway"
+      ]
+    },
+    {
+      "source": "retrieval",
+      "handling": "data",
+      "max_bytes": 131072,
+      "allowed_origins": [
+        "docs-index"
+      ]
+    },
+    {
+      "source": "user_input",
+      "handling": "data",
+      "max_bytes": 16384,
+      "allowed_origins": [
+        "chat-frontend"
+      ]
+    }
+  ]
+}

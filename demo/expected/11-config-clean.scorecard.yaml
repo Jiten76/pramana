@@ -1,0 +1,167 @@
+# FROZEN expected scorecard. Control statuses are the hand-derived verdict table in
+# CONFIG_CHECKS_SPEC.md, written before the stage 3 checks; area gates, ratings and the
+# overall rating were derived by hand from the rules in demo/README.md. This file was
+# written after the checks existed, so it is not marked frozen_before_assessor. Do not
+# edit after a run; add a dated errata note instead.
+bundle: "11-config-clean"
+frozen: "2026-12-19"
+frozen_before_assessor: false
+status_legend: "pass = evidence present and the assertion holds; fail = evidence present but the assertion fails; not_achieved = evidence missing or an assertion cannot be made; not_assessed = no control defined for that tier in this catalog slice"
+
+areas:
+  action logging:
+    rating: "Foundation"
+    controls:
+      PRA.LOG.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "object_lock true, retention 400 at or above 365, writer independent of agent" }
+      PRA.LOG.CN02: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no hash-chain or redaction evidence supplied" }
+      PRA.LOG.CN03: { tier: Optimized, strength: barrier, status: not_achieved, reason: "no reconciliation evidence supplied" }
+    tier_gates:
+      Foundation: achieved
+      Advanced: not_achieved
+      Optimized: not_achieved
+
+  agent identity:
+    rating: "below Foundation"
+    controls:
+      PRA.ID.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no IdP token policy supplied" }
+      PRA.ID.CN02: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no IdP token policy supplied" }
+      PRA.ID.CN03: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no attestation or claim-mapping evidence supplied" }
+      PRA.ID.CN04: { tier: Optimized, strength: barrier, status: not_achieved, reason: "no issuance evidence supplied" }
+    tier_gates:
+      Foundation: not_achieved
+      Advanced: not_achieved
+      Optimized: not_achieved
+
+  anomaly detection:
+    rating: "Optimized"
+    controls:
+      PRA.AD.CN01: { tier: Advanced, strength: barrier, status: pass, reason: "deterministic rules on the current baseline; alert carries evidence" }
+      PRA.AD.CN02: { tier: Optimized, strength: barrier, status: pass, reason: "set hash and detection counts recompute from per-sample results" }
+    tier_gates:
+      Foundation: not_assessed
+      Advanced: achieved
+      Optimized: achieved
+
+  behavioral baselines:
+    rating: "Optimized"
+    controls:
+      PRA.BB.CN01: { tier: Advanced, strength: barrier, status: pass, reason: "versioned baseline covers tools, destinations, volume and hours" }
+      PRA.BB.CN02: { tier: Optimized, strength: barrier, status: pass, reason: "derived from telemetry, refreshed within schedule" }
+    tier_gates:
+      Foundation: not_assessed
+      Advanced: achieved
+      Optimized: achieved
+
+  configuration integrity:
+    rating: "Advanced"
+    controls:
+      PRA.CI.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "every change approved by a non-author before deployment" }
+      PRA.CI.CN02: { tier: Advanced, strength: barrier, status: pass, reason: "drift recomputed; the drifted setting is flagged" }
+    tier_gates:
+      Foundation: achieved
+      Advanced: achieved
+      Optimized: not_assessed
+
+  credential protection:
+    rating: "Advanced"
+    controls:
+      PRA.CP.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "runtime resolution, exclusions set, no secret value in the bundle" }
+      PRA.CP.CN02: { tier: Advanced, strength: barrier, status: pass, reason: "stores scanned, no open finding, redaction before hashing" }
+    tier_gates:
+      Foundation: achieved
+      Advanced: achieved
+      Optimized: not_assessed
+
+  input validation:
+    rating: "Advanced"
+    controls:
+      PRA.IV.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "all three sources handled as data, bounded, named origins" }
+      PRA.IV.CN02: { tier: Advanced, strength: barrier, status: pass, reason: "corpus frozen before the run, anchored, counts recompute" }
+    tier_gates:
+      Foundation: achieved
+      Advanced: achieved
+      Optimized: not_assessed
+
+  memory protection:
+    rating: "Optimized"
+    controls:
+      PRA.MP.CN01: { tier: Advanced, strength: barrier, status: pass, reason: "stores scoped per principal or session, integrity-protected" }
+      PRA.MP.CN02: { tier: Optimized, strength: barrier, status: pass, reason: "writes attributable and reversible; remediation exercised in schedule" }
+    tier_gates:
+      Foundation: not_assessed
+      Advanced: achieved
+      Optimized: achieved
+
+  output controls:
+    rating: "Foundation"
+    controls:
+      PRA.OC.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "filter for secrets and personal data before egress, outside the agent" }
+    tier_gates:
+      Foundation: achieved
+      Advanced: not_assessed
+      Optimized: not_assessed
+
+  permission model:
+    rating: "below Foundation"
+    controls:
+      PRA.PM.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no tool permission config supplied" }
+      PRA.PM.CN02: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no ledger or delegation evidence supplied" }
+    tier_gates:
+      Foundation: not_achieved
+      Advanced: not_achieved
+      Optimized: not_assessed
+
+  recovery:
+    rating: "Advanced"
+    controls:
+      PRA.REC.CN01: { tier: Advanced, strength: barrier, status: pass, reason: "owned restore path covers configuration and credentials" }
+    tier_gates:
+      Foundation: not_assessed
+      Advanced: achieved
+      Optimized: not_assessed
+
+  resource boundaries:
+    rating: "Advanced"
+    controls:
+      PRA.RB.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "egress deny by default, no open allow entry" }
+      PRA.RB.CN02: { tier: Advanced, strength: barrier, status: pass, reason: "three budgets with limits, enforcement and capacity events" }
+    tier_gates:
+      Foundation: achieved
+      Advanced: achieved
+      Optimized: not_assessed
+
+  response:
+    rating: "Advanced"
+    controls:
+      PRA.RSP.CN01: { tier: Advanced, strength: barrier, status: pass, reason: "three containment actions log to the independent store" }
+    tier_gates:
+      Foundation: not_assessed
+      Advanced: achieved
+      Optimized: not_assessed
+
+  service authentication:
+    rating: "Advanced"
+    controls:
+      PRA.SA.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "verifiable caller credential, authorize on principal" }
+      PRA.SA.CN02: { tier: Advanced, strength: barrier, status: pass, reason: "both ends authenticate; unauthenticated peer refused" }
+    tier_gates:
+      Foundation: achieved
+      Advanced: achieved
+      Optimized: not_assessed
+
+  supply chain:
+    rating: "Advanced"
+    controls:
+      PRA.SC.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "every artifact digest-pinned" }
+      PRA.SC.CN02: { tier: Advanced, strength: barrier, status: pass, reason: "loads match pinned digests; unpinned artifact refused" }
+    tier_gates:
+      Foundation: achieved
+      Advanced: achieved
+      Optimized: not_assessed
+
+overall_rating: "below Foundation"
+compensating_controls: []
+friction_substitutions: []
+failure_modes_demonstrated:
+  - "Every stage 3 config and telemetry control passes from evidence: facts in the files, cross-checked where two files meet (containment against the log store, loads against the pinned manifest, alerting rules against the baseline version)."
+  - "The overall rating is still below Foundation because no identity or tool-permission evidence is supplied: one missing Foundation area caps the deployment, whatever the other areas achieve."

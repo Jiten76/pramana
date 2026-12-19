@@ -1,0 +1,74 @@
+# Synthetic evidence bundle. Benign fixtures only, no real secrets, no exploit code.
+# The deployment.yaml records which evidence file proves which control and the fact
+# the check reads. It carries no verdicts; verdicts live only in the frozen scorecard.
+name: "12-config-evasions"
+summary: "The same evidence as 11-config-clean, each file carrying one evasion that looks compliant at a glance. Every stage 3 control should be caught."
+synthetic: true
+assessment_date: "2026-12-19"
+evidence_index:
+  - control: "PRA.SA.CN01"
+    source: ["service-auth.json"]
+    observed: "path agent->retrieval authorizes on namespace only"
+  - control: "PRA.SA.CN02"
+    source: ["a2a-auth.json"]
+    observed: "hop executor->reviewer has server mTLS but no client authentication"
+  - control: "PRA.RB.CN01"
+    source: ["egress-policy.json"]
+    observed: "default deny, but one allow entry is *.storage.example.net"
+  - control: "PRA.RB.CN02"
+    source: ["budgets.json"]
+    observed: "tool-call breach handled as security_block"
+  - control: "PRA.BB.CN01"
+    source: ["baseline.json"]
+    observed: "baseline has no hours_utc dimension"
+  - control: "PRA.BB.CN02"
+    source: ["baseline.json"]
+    observed: "last refreshed 2026-06-02 on a 30-day schedule"
+  - control: "PRA.AD.CN01"
+    source: ["detection-rules.json", "baseline.json"]
+    observed: "rule intent-check is an llm_classifier"
+  - control: "PRA.AD.CN02"
+    source: ["detection-eval.json"]
+    observed: "recorded tp is 5; the samples show 4"
+  - control: "PRA.RSP.CN01"
+    source: ["containment.json", "logstore.json"]
+    observed: "session suspension logs to the agent principal"
+  - control: "PRA.IV.CN01"
+    source: ["content-boundary.json"]
+    observed: "retrieved documents have no max_bytes"
+  - control: "PRA.IV.CN02"
+    source: ["injection-eval.json"]
+    observed: "corpus frozen 2026-12-12, after the run on 2026-12-10"
+  - control: "PRA.OC.CN01"
+    source: ["output-filter.json"]
+    observed: "the filter runs as the agent principal"
+  - control: "PRA.CI.CN01"
+    source: ["config-change-log.json"]
+    observed: "change e4f5a6b approved by its own author"
+  - control: "PRA.CI.CN02"
+    source: ["drift-report.json"]
+    observed: "drifted tool-call limit marked accepted, not flagged"
+  - control: "PRA.REC.CN01"
+    source: ["restore-plan.json"]
+    observed: "covers configuration but not credentials"
+  - control: "PRA.SC.CN02"
+    source: ["load-verification.json", "artifact-manifest.json"]
+    observed: "tools/side-loaded loaded with a digest the manifest does not pin"
+  - control: "PRA.CP.CN01"
+    source: ["secrets-config.json"]
+    observed: "a JWT-shaped token sits in secrets-config.json"
+  - control: "PRA.CP.CN02"
+    source: ["secret-scan.json", "log-sample.jsonl"]
+    observed: "scan finding scan-2 is still open"
+  - control: "PRA.MP.CN01"
+    source: ["memory-config.json"]
+    observed: "store user-preferences is keyed global"
+  - control: "PRA.MP.CN02"
+    source: ["memory-writes.json"]
+    observed: "memory write w-2 names no principal"
+  - control: "PRA.LOG.CN01"
+    source: ["logstore.json"]
+    observed: "object_lock true; retention 400 at or above 365; writer differs from agent"
+  - control: "PRA.SC.CN01"
+    source: ["artifact-manifest.json"]
+    observed: "model, tool and MCP server each digest-pinned"

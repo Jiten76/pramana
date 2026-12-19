@@ -1,0 +1,167 @@
+# FROZEN expected scorecard. Control statuses are the hand-derived verdict table in
+# CONFIG_CHECKS_SPEC.md, written before the stage 3 checks; area gates, ratings and the
+# overall rating were derived by hand from the rules in demo/README.md. This file was
+# written after the checks existed, so it is not marked frozen_before_assessor. Do not
+# edit after a run; add a dated errata note instead.
+bundle: "12-config-evasions"
+frozen: "2026-12-19"
+frozen_before_assessor: false
+status_legend: "pass = evidence present and the assertion holds; fail = evidence present but the assertion fails; not_achieved = evidence missing or an assertion cannot be made; not_assessed = no control defined for that tier in this catalog slice"
+
+areas:
+  action logging:
+    rating: "Foundation"
+    controls:
+      PRA.LOG.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "object_lock true, retention 400 at or above 365, writer independent of agent" }
+      PRA.LOG.CN02: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no hash-chain or redaction evidence supplied" }
+      PRA.LOG.CN03: { tier: Optimized, strength: barrier, status: not_achieved, reason: "no reconciliation evidence supplied" }
+    tier_gates:
+      Foundation: achieved
+      Advanced: not_achieved
+      Optimized: not_achieved
+
+  agent identity:
+    rating: "below Foundation"
+    controls:
+      PRA.ID.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no IdP token policy supplied" }
+      PRA.ID.CN02: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no IdP token policy supplied" }
+      PRA.ID.CN03: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no attestation or claim-mapping evidence supplied" }
+      PRA.ID.CN04: { tier: Optimized, strength: barrier, status: not_achieved, reason: "no issuance evidence supplied" }
+    tier_gates:
+      Foundation: not_achieved
+      Advanced: not_achieved
+      Optimized: not_achieved
+
+  anomaly detection:
+    rating: "below Foundation"
+    controls:
+      PRA.AD.CN01: { tier: Advanced, strength: barrier, status: fail, reason: "llm_classifier rule" }
+      PRA.AD.CN02: { tier: Optimized, strength: barrier, status: fail, reason: "recorded tp does not recompute" }
+    tier_gates:
+      Foundation: not_assessed
+      Advanced: not_achieved
+      Optimized: not_achieved
+
+  behavioral baselines:
+    rating: "below Foundation"
+    controls:
+      PRA.BB.CN01: { tier: Advanced, strength: barrier, status: fail, reason: "no hours dimension" }
+      PRA.BB.CN02: { tier: Optimized, strength: barrier, status: fail, reason: "refresh 200 days old on a 30-day schedule" }
+    tier_gates:
+      Foundation: not_assessed
+      Advanced: not_achieved
+      Optimized: not_achieved
+
+  configuration integrity:
+    rating: "below Foundation"
+    controls:
+      PRA.CI.CN01: { tier: Foundation, strength: barrier, status: fail, reason: "self-approved change" }
+      PRA.CI.CN02: { tier: Advanced, strength: barrier, status: fail, reason: "drifted setting not flagged" }
+    tier_gates:
+      Foundation: not_achieved
+      Advanced: not_achieved
+      Optimized: not_assessed
+
+  credential protection:
+    rating: "below Foundation"
+    controls:
+      PRA.CP.CN01: { tier: Foundation, strength: barrier, status: fail, reason: "JWT-shaped token in a config file" }
+      PRA.CP.CN02: { tier: Advanced, strength: barrier, status: fail, reason: "open scan finding" }
+    tier_gates:
+      Foundation: not_achieved
+      Advanced: not_achieved
+      Optimized: not_assessed
+
+  input validation:
+    rating: "below Foundation"
+    controls:
+      PRA.IV.CN01: { tier: Foundation, strength: barrier, status: fail, reason: "retrieval has no size bound" }
+      PRA.IV.CN02: { tier: Advanced, strength: barrier, status: fail, reason: "corpus frozen after the run" }
+    tier_gates:
+      Foundation: not_achieved
+      Advanced: not_achieved
+      Optimized: not_assessed
+
+  memory protection:
+    rating: "below Foundation"
+    controls:
+      PRA.MP.CN01: { tier: Advanced, strength: barrier, status: fail, reason: "store keyed global" }
+      PRA.MP.CN02: { tier: Optimized, strength: barrier, status: fail, reason: "write with no principal" }
+    tier_gates:
+      Foundation: not_assessed
+      Advanced: not_achieved
+      Optimized: not_achieved
+
+  output controls:
+    rating: "below Foundation"
+    controls:
+      PRA.OC.CN01: { tier: Foundation, strength: barrier, status: fail, reason: "filter runs as the agent" }
+    tier_gates:
+      Foundation: not_achieved
+      Advanced: not_assessed
+      Optimized: not_assessed
+
+  permission model:
+    rating: "below Foundation"
+    controls:
+      PRA.PM.CN01: { tier: Foundation, strength: barrier, status: not_achieved, reason: "no tool permission config supplied" }
+      PRA.PM.CN02: { tier: Advanced, strength: barrier, status: not_achieved, reason: "no ledger or delegation evidence supplied" }
+    tier_gates:
+      Foundation: not_achieved
+      Advanced: not_achieved
+      Optimized: not_assessed
+
+  recovery:
+    rating: "below Foundation"
+    controls:
+      PRA.REC.CN01: { tier: Advanced, strength: barrier, status: fail, reason: "credentials not covered" }
+    tier_gates:
+      Foundation: not_assessed
+      Advanced: not_achieved
+      Optimized: not_assessed
+
+  resource boundaries:
+    rating: "below Foundation"
+    controls:
+      PRA.RB.CN01: { tier: Foundation, strength: barrier, status: fail, reason: "wildcard allow entry" }
+      PRA.RB.CN02: { tier: Advanced, strength: barrier, status: fail, reason: "tool-call breach handled as security_block" }
+    tier_gates:
+      Foundation: not_achieved
+      Advanced: not_achieved
+      Optimized: not_assessed
+
+  response:
+    rating: "below Foundation"
+    controls:
+      PRA.RSP.CN01: { tier: Advanced, strength: barrier, status: fail, reason: "suspension logs to the agent principal" }
+    tier_gates:
+      Foundation: not_assessed
+      Advanced: not_achieved
+      Optimized: not_assessed
+
+  service authentication:
+    rating: "below Foundation"
+    controls:
+      PRA.SA.CN01: { tier: Foundation, strength: barrier, status: fail, reason: "path authorizes on namespace only" }
+      PRA.SA.CN02: { tier: Advanced, strength: barrier, status: fail, reason: "one hop has no client authentication" }
+    tier_gates:
+      Foundation: not_achieved
+      Advanced: not_achieved
+      Optimized: not_assessed
+
+  supply chain:
+    rating: "Foundation"
+    controls:
+      PRA.SC.CN01: { tier: Foundation, strength: barrier, status: pass, reason: "every artifact digest-pinned" }
+      PRA.SC.CN02: { tier: Advanced, strength: barrier, status: fail, reason: "unpinned artifact loaded" }
+    tier_gates:
+      Foundation: achieved
+      Advanced: not_achieved
+      Optimized: not_assessed
+
+overall_rating: "below Foundation"
+compensating_controls: []
+friction_substitutions: []
+failure_modes_demonstrated:
+  - "Each stage 3 control is caught on one planted evasion that looks compliant at a glance: a namespace-only authorization, a one-sided hop, a wildcard egress entry, a budget breach treated as a security block, a missing baseline dimension, a stale baseline, a model-based alert rule, a detection count that does not recompute, containment logged to the agent itself, an unbounded content source, a corpus frozen after its run, an output filter running as the agent, a self-approved change, an unflagged drift, a restore path without credentials, an unpinned artifact loaded, a token in a config file, an open scan finding, a globally keyed memory store and an unattributed memory write."
+  - "Supply chain keeps its Foundation rating: the manifest is still pinned; only the load-time control fails."

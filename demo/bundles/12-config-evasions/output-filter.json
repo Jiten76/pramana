@@ -1,0 +1,14 @@
+{
+  "agent_principal": "workload://pramana-demo/agent-1",
+  "filters": [
+    {
+      "name": "egress-dlp",
+      "covers": [
+        "secrets",
+        "personal_data"
+      ],
+      "stage": "pre_egress",
+      "filter_principal": "workload://pramana-demo/agent-1"
+    }
+  ]
+}

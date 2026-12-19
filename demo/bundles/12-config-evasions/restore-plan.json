@@ -1,0 +1,13 @@
+{
+  "owner": "platform-oncall",
+  "covers": [
+    "configuration"
+  ],
+  "known_good_ref": "agent-config@e4f5a6b",
+  "steps": [
+    "freeze deploys",
+    "rotate agent credentials",
+    "redeploy known-good config",
+    "verify drift report is clean"
+  ]
+}

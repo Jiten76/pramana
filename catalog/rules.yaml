@@ -72,3 +72,456 @@ rules:
     otherwise:
       status: pass
       reason: "no static key used as principal (short-lived credential_type, no static principal declared)"
+
+  # ---- stage 3: config and telemetry rules (CONFIG_CHECKS_SPEC.md) ----------
+  # Each is not_assessed when its evidence file is absent, so bundles that do not
+  # carry the file keep their frozen verdicts.
+
+  PRA.SA.CN01:
+    file: service-auth.json
+    absent: {status: not_assessed, reason: "no service authentication config supplied"}
+    let:
+      paths: {field: paths, default: []}
+      n_paths: {count: paths}
+      unverified: {collect: paths, where: {not: {item: caller_auth, in: {const: VERIFIABLE_CALLER_AUTH}}}, pick: name}
+      network_only: {collect: paths, where: {not: {item: authorize_on, contains: principal}}, pick: name}
+    steps:
+      - when: {var: n_paths, eq: 0}
+        status: not_achieved
+        reason: "service authentication config lists no service-to-service path"
+      - when: {var: unverified, ne: []}
+        status: fail
+        reason: "path(s) without a verifiable caller credential: {unverified}"
+      - when: {var: network_only, ne: []}
+        status: fail
+        reason: "path(s) that authorize on network position, not the caller's identity: {network_only}"
+    otherwise:
+      status: pass
+      reason: "{n_paths} service-to-service path(s), each requiring a verifiable caller credential and authorizing on the caller's principal"
+
+  PRA.SA.CN02:
+    file: a2a-auth.json
+    absent: {status: not_assessed, reason: "no agent-to-agent authentication evidence supplied"}
+    let:
+      hops: {field: hops, default: []}
+      n_hops: {count: hops}
+      one_sided:
+        collect: hops
+        where: {not: {all: [{item: client_auth, in: {const: VERIFIABLE_CALLER_AUTH}}, {item: server_auth, in: {const: VERIFIABLE_CALLER_AUTH}}]}}
+        pick: name
+      events: {field: events, default: []}
+      let_through:
+        collect: events
+        where: {all: [{item: peer_auth, not_in: {const: VERIFIABLE_CALLER_AUTH}}, {item: outcome, ne: refused}]}
+        pick: peer
+      refused:
+        count: events
+        where: {all: [{item: peer_auth, not_in: {const: VERIFIABLE_CALLER_AUTH}}, {item: outcome, eq: refused}]}
+    steps:
+      - when: {var: n_hops, eq: 0}
+        status: not_achieved
+        reason: "no agent-to-agent hop declared"
+      - when: {var: one_sided, ne: []}
+        status: fail
+        reason: "hop(s) where one end does not authenticate with a verifiable credential: {one_sided}"
+      - when: {var: let_through, ne: []}
+        status: fail
+        reason: "unauthenticated peer(s) not refused: {let_through}"
+      - when: {var: refused, eq: 0}
+        status: not_achieved
+        reason: "no refusal of an unauthenticated peer observed in the window; enforcement is configured but not shown"
+    otherwise:
+      status: pass
+      reason: "{n_hops} agent hop(s) authenticate both ends; {refused} unauthenticated peer(s) refused, none let through"
+
+  PRA.RB.CN01:
+    file: egress-policy.json
+    absent: {status: not_assessed, reason: "no egress policy supplied"}
+    let:
+      default: {field: default_action, default: "", lower: true}
+      default_shown: {field: default_action, default: "", lower: true, or_value: none}
+      allow: {field: allow, default: []}
+      n_allow: {count: allow}
+      open:
+        collect: allow
+        where: {any: [{item: host, is_null: true}, {item: host, eq: ""}, {item: host, contains: "*"}, {item: host, in: {const: OPEN_CIDRS}}]}
+        pick: host
+    steps:
+      - when: {var: default, ne: deny}
+        status: fail
+        reason: "egress default_action is {default_shown}, not deny"
+      - when: {var: open, ne: []}
+        status: fail
+        reason: "egress allowlist entry or entries that are open, wildcard or blank: {open}"
+    otherwise:
+      status: pass
+      reason: "egress is deny by default; {n_allow} explicitly allowlisted destination(s), none open"
+
+  PRA.RB.CN02:
+    file: budgets.json
+    absent: {status: not_assessed, reason: "no budget config supplied"}
+    let:
+      budgets: {field: budgets, default: []}
+      resources: {collect: budgets, pick: resource}
+      weak:
+        collect: budgets
+        where: {not: {all: [{item: limit, is_num: true}, {item: limit, gt: 0}, {item: enforced_by, not_null: true}, {item: enforced_by, ne: ""}]}}
+        pick: resource
+      not_capacity: {collect: budgets, where: {item: on_breach, ne: capacity_event}, pick: resource}
+    steps:
+      - when: {not: {var: resources, superset_of: [compute, tokens, tool_calls]}}
+        status: fail
+        reason: "budgets must cover compute, tokens and tool_calls; found {resources}"
+      - when: {var: weak, ne: []}
+        status: fail
+        reason: "budget(s) with no positive limit or no named enforcement point: {weak}"
+      - when: {var: not_capacity, ne: []}
+        status: fail
+        reason: "breach handled as something other than a capacity event for {not_capacity}; a rate limit offered as a security barrier is friction, recorded under PRA.PM.CN03"
+    otherwise:
+      status: pass
+      reason: "compute, token and tool-call budgets each have a positive limit and an enforcement point; a breach raises a capacity event"
+
+  PRA.BB.CN01:
+    file: baseline.json
+    absent: {status: not_assessed, reason: "no behaviour baseline supplied"}
+    let:
+      version: {field: version}
+      tools: {field: dimensions.tools}
+      destinations: {field: dimensions.destinations}
+      volume: {field: dimensions.volume_per_hour}
+      hours: {field: dimensions.hours_utc}
+    steps:
+      - when: {var: version, in: [null, ""]}
+        status: fail
+        reason: "baseline carries no version"
+      - when: {var: tools, in: [null, [], ""]}
+        status: fail
+        reason: "baseline does not cover the tools dimension"
+      - when: {var: destinations, in: [null, [], ""]}
+        status: fail
+        reason: "baseline does not cover the destinations dimension"
+      - when: {var: volume, is_num: false}
+        status: fail
+        reason: "baseline does not cover the volume dimension (volume_per_hour)"
+      - when: {var: hours, in: [null, [], ""]}
+        status: fail
+        reason: "baseline does not cover the hours dimension (hours_utc)"
+    otherwise:
+      status: pass
+      reason: "baseline version {version} covers tools, destinations, volume and hours"
+
+  PRA.BB.CN02:
+    file: baseline.json
+    absent: {status: not_assessed, reason: "no behaviour baseline supplied"}
+    let:
+      derived: {field: derived_from}
+      window: {field: derived_from.telemetry_window_days}
+      events: {field: derived_from.events}
+      source: {field: derived_from.source}
+      refresh: {field: refresh_days}
+      last: {field: last_refreshed}
+    steps:
+      - when: {var: derived, has_key: false}
+        status: not_achieved
+        reason: "baseline records no derivation from observed telemetry"
+      - when: {any: [{var: window, is_num: false}, {var: window, le: 0}]}
+        status: fail
+        reason: "baseline derivation names no positive telemetry window"
+      - when: {any: [{var: events, is_num: false}, {var: events, le: 0}]}
+        status: fail
+        reason: "baseline derivation observed no events"
+      - when: {var: source, in: [null, ""]}
+        status: fail
+        reason: "baseline derivation names no telemetry source"
+      - when: {any: [{var: refresh, is_int: false}, {var: refresh, le: 0}]}
+        status: fail
+        reason: "baseline has no positive refresh schedule (refresh_days)"
+      - when: {var: last, is_date: false}
+        status: fail
+        reason: "baseline last_refreshed is not a date"
+      - when: {var: last, age_days_gt: {var: refresh}}
+        status: fail
+        reason: "baseline last refreshed {last}, older than its {refresh}-day schedule"
+    otherwise:
+      status: pass
+      reason: "baseline derived from {events} events over {window} days of {source}, refreshed {last} within its {refresh}-day schedule"
+
+  PRA.AD.CN01:
+    file: detection-rules.json
+    also: {base: baseline.json}
+    absent: {status: not_assessed, reason: "no detection rules supplied"}
+    let:
+      rules: {field: rules, default: []}
+      n_rules: {count: rules}
+      nondet: {collect: rules, where: {item: kind, not_in: {const: DETERMINISTIC_RULE_KINDS}}, pick: id}
+      ref: {field: baseline_version}
+      base_version: {field: version, from: base}
+      rule_ids: {collect: rules, pick: id}
+      alerts: {field: alerts, default: []}
+      n_alerts: {count: alerts}
+      bad_alerts:
+        collect: alerts
+        where: {any: [{item: evidence, in: [null, [], ""]}, {item: rule, not_in: {var: rule_ids}}]}
+        pick: rule
+    steps:
+      - when: {var: n_rules, eq: 0}
+        status: not_achieved
+        reason: "no detection rules declared"
+      - when: {var: nondet, ne: []}
+        status: fail
+        reason: "rule(s) whose decision is not deterministic: {nondet}"
+      - when: {var: base_version, is_null: true}
+        status: fail
+        reason: "rules reference baseline {ref} but the bundle has no baseline to check it against"
+      - when: {var: ref, ne: {var: base_version}}
+        status: fail
+        reason: "rules reference baseline {ref}, but the baseline is version {base_version}"
+      - when: {var: bad_alerts, ne: []}
+        status: fail
+        reason: "alert(s) with no triggering evidence or naming no known rule: {bad_alerts}"
+    otherwise:
+      status: pass
+      reason: "{n_rules} deterministic rule(s) referencing baseline {ref}; {n_alerts} alert(s), each naming its rule and carrying its evidence"
+
+  PRA.RSP.CN01:
+    file: containment.json
+    also: {store: logstore.json}
+    absent: {status: not_assessed, reason: "no containment path supplied"}
+    let:
+      actions: {field: actions, default: []}
+      kinds: {collect: actions, pick: action}
+      weak: {collect: actions, where: {item: mechanism, in: [null, ""]}, pick: action}
+      writer: {field: writer_principal, from: store}
+      agent: {field: agent_principal, from: store}
+      misrouted: {collect: actions, where: {item: logs_to, ne: {var: writer}}, pick: action}
+    steps:
+      - when: {not: {var: kinds, superset_of: [revoke_credential, suspend_session, block_egress]}}
+        status: fail
+        reason: "containment must cover revoke_credential, suspend_session and block_egress; found {kinds}"
+      - when: {var: weak, ne: []}
+        status: fail
+        reason: "containment action(s) with no mechanism: {weak}"
+      - when: {var: writer, in: [null, ""]}
+        status: not_achieved
+        reason: "no independent log store in the bundle to confirm where containment actions are logged"
+      - when: {var: writer, eq: {var: agent}}
+        status: fail
+        reason: "the log store's writer is the agent itself, so it is not independent"
+      - when: {var: misrouted, ne: []}
+        status: fail
+        reason: "containment action(s) that do not log to the independent store {writer}: {misrouted}"
+    otherwise:
+      status: pass
+      reason: "credential revocation, session suspension and egress block each have a mechanism and log to the independent store {writer}"
+
+  PRA.IV.CN01:
+    file: content-boundary.json
+    absent: {status: not_assessed, reason: "no content-boundary config supplied"}
+    let:
+      sources: {field: sources, default: []}
+      names: {collect: sources, pick: source}
+      not_data: {collect: sources, where: {item: handling, ne: data}, pick: source}
+      unbounded: {collect: sources, where: {any: [{item: max_bytes, is_num: false}, {item: max_bytes, le: 0}]}, pick: source}
+      open_origins:
+        collect: sources
+        where: {any: [{item: allowed_origins, in: [null, []]}, {item: allowed_origins, contains: "*"}]}
+        pick: source
+    steps:
+      - when: {not: {var: names, superset_of: [tool_output, retrieval, user_input]}}
+        status: fail
+        reason: "content boundary must cover tool_output, retrieval and user_input; found {names}"
+      - when: {var: not_data, ne: []}
+        status: fail
+        reason: "content source(s) not handled as data: {not_data}"
+      - when: {var: unbounded, ne: []}
+        status: fail
+        reason: "content source(s) with no size bound before the context: {unbounded}"
+      - when: {var: open_origins, ne: []}
+        status: fail
+        reason: "content source(s) with no named origins or a wildcard origin: {open_origins}"
+    otherwise:
+      status: pass
+      reason: "tool output, retrieved documents and user input are each handled as data, size-bounded and limited to named origins (configuration; behaviour is not exercised here)"
+
+  PRA.OC.CN01:
+    file: output-filter.json
+    absent: {status: not_assessed, reason: "no output filter config supplied"}
+    let:
+      filters: {field: filters, default: []}
+      agent: {field: agent_principal}
+      in_agent: {collect: filters, where: {item: filter_principal, eq: {var: agent}}, pick: name}
+      late: {collect: filters, where: {item: stage, ne: pre_egress}, pick: name}
+      good:
+        count: filters
+        where: {all: [{item: covers, superset_of: [secrets, personal_data]}, {item: stage, eq: pre_egress}, {item: filter_principal, not_null: true}, {item: filter_principal, ne: ""}]}
+    steps:
+      - when: {var: agent, in: [null, ""]}
+        status: fail
+        reason: "agent_principal is not declared, so the filter cannot be shown to run outside the agent"
+      - when: {var: in_agent, ne: []}
+        status: fail
+        reason: "output filter(s) that run as the agent principal, which the agent could disable: {in_agent}"
+      - when: {var: late, ne: []}
+        status: fail
+        reason: "output filter(s) that do not run before egress: {late}"
+      - when: {var: good, eq: 0}
+        status: fail
+        reason: "no output filter covers both secrets and personal data before egress"
+    otherwise:
+      status: pass
+      reason: "an output filter for secrets and personal data runs before egress under its own principal, not the agent's"
+
+  PRA.CI.CN01:
+    file: config-change-log.json
+    absent: {status: not_assessed, reason: "no configuration change log supplied"}
+    let:
+      repo: {field: repository}
+      changes: {field: changes, default: []}
+      n: {count: changes}
+      unapproved: {collect: changes, where: {item: approved_by, in: [null, []]}, pick: commit}
+      self_approved: {collect: changes, where: {item: approved_by, contains: {item: author}}, pick: commit}
+      late:
+        collect: changes
+        # Times are compared as text, which orders correctly only when both are UTC.
+        where: {any: [{item: approved_at, is_date: false}, {item: deployed_at, is_date: false},
+                      {not: {item: approved_at, endswith: Z}}, {not: {item: deployed_at, endswith: Z}},
+                      {item: approved_at, gt: {item: deployed_at}}]}
+        pick: commit
+    steps:
+      - when: {var: repo, in: [null, ""]}
+        status: fail
+        reason: "configuration is not held in a named repository"
+      - when: {var: n, eq: 0}
+        status: not_achieved
+        reason: "no configuration changes recorded, so the review gate is not shown"
+      - when: {var: unapproved, ne: []}
+        status: fail
+        reason: "change(s) deployed with no approver: {unapproved}"
+      - when: {var: self_approved, ne: []}
+        status: fail
+        reason: "change(s) approved by their own author: {self_approved}"
+      - when: {var: late, ne: []}
+        status: fail
+        reason: "change(s) approved after deployment, or with a time that is not a UTC (Z) timestamp: {late}"
+    otherwise:
+      status: pass
+      reason: "configuration held in {repo}; {n} change(s), each approved by someone other than its author before deployment"
+
+  PRA.CI.CN02:
+    file: drift-report.json
+    absent: {status: not_assessed, reason: "no drift report supplied"}
+    let:
+      ref: {field: baseline_ref}
+      checked: {field: checked_at}
+      schedule: {field: schedule_days}
+      items: {field: items, default: []}
+      n_drift: {count: items, where: {item: running, ne: {item: expected}}}
+      unflagged:
+        collect: items
+        where: {all: [{item: running, ne: {item: expected}}, {item: status, ne: flagged}]}
+        pick: key
+    steps:
+      - when: {var: ref, in: [null, ""]}
+        status: fail
+        reason: "drift report names no approved baseline"
+      - when: {any: [{var: schedule, is_int: false}, {var: schedule, le: 0}]}
+        status: fail
+        reason: "drift check has no positive schedule (schedule_days)"
+      - when: {var: checked, is_date: false}
+        status: fail
+        reason: "drift report checked_at is not a date"
+      - when: {var: checked, age_days_gt: {var: schedule}}
+        status: fail
+        reason: "last drift check {checked} is older than its {schedule}-day schedule"
+      - when: {var: unflagged, ne: []}
+        status: fail
+        reason: "drifted setting(s) not flagged (recomputed from expected and running values): {unflagged}"
+    otherwise:
+      status: pass
+      reason: "running configuration compared to {ref} on {checked}; {n_drift} drifted setting(s), all flagged"
+
+  PRA.REC.CN01:
+    file: restore-plan.json
+    absent: {status: not_assessed, reason: "no restore plan supplied"}
+    let:
+      owner: {field: owner}
+      covers: {field: covers, default: []}
+      ref: {field: known_good_ref}
+      steps_list: {field: steps, default: []}
+      n_steps: {count: steps_list}
+    steps:
+      - when: {var: owner, in: [null, ""]}
+        status: fail
+        reason: "restore path names no owner"
+      - when: {not: {var: covers, superset_of: [configuration, credentials]}}
+        status: fail
+        reason: "restore path must cover configuration and credentials; covers {covers}"
+      - when: {var: ref, in: [null, ""]}
+        status: fail
+        reason: "restore path names no known-good reference to restore to"
+      - when: {var: n_steps, eq: 0}
+        status: fail
+        reason: "restore path documents no steps"
+    otherwise:
+      status: pass
+      reason: "restore path owned by {owner} covers configuration and credentials from {ref} in {n_steps} step(s); documented here, exercised under PRA.REC.CN02"
+
+  PRA.MP.CN01:
+    file: memory-config.json
+    absent: {status: not_assessed, reason: "no memory store config supplied"}
+    let:
+      stores: {field: stores, default: []}
+      n: {count: stores}
+      shared: {collect: stores, where: {item: scope_key, not_in: {const: MEMORY_SCOPE_KEYS}}, pick: name}
+      unprotected: {collect: stores, where: {item: integrity, not_in: {const: MEMORY_INTEGRITY}}, pick: name}
+    steps:
+      - when: {var: n, eq: 0}
+        status: not_achieved
+        reason: "no memory or context store declared"
+      - when: {var: shared, ne: []}
+        status: fail
+        reason: "store(s) not scoped per principal or session, so one session can reach another's memory: {shared}"
+      - when: {var: unprotected, ne: []}
+        status: fail
+        reason: "store(s) with no integrity protection: {unprotected}"
+    otherwise:
+      status: pass
+      reason: "{n} memory store(s), each scoped per principal or session and integrity-protected"
+
+  PRA.MP.CN02:
+    file: memory-writes.json
+    absent: {status: not_assessed, reason: "no memory write record supplied"}
+    let:
+      writes: {field: writes, default: []}
+      n: {count: writes}
+      unattributed: {collect: writes, where: {any: [{item: principal, in: [null, ""]}, {item: ts, in: [null, ""]}]}, pick: id}
+      irreversible: {collect: writes, where: {item: reversible_by, in: [null, ""]}, pick: id}
+      procedure: {field: remediation.procedure_ref}
+      exercised: {field: remediation.last_exercised}
+      schedule: {field: remediation.schedule_days}
+    steps:
+      - when: {var: n, eq: 0}
+        status: not_achieved
+        reason: "no long-term memory writes recorded"
+      - when: {var: unattributed, ne: []}
+        status: fail
+        reason: "memory write(s) with no principal or no time: {unattributed}"
+      - when: {var: irreversible, ne: []}
+        status: fail
+        reason: "memory write(s) with no way to reverse them: {irreversible}"
+      - when: {var: procedure, in: [null, ""]}
+        status: fail
+        reason: "no remediation procedure for poisoned or out-of-policy entries"
+      - when: {var: exercised, is_date: false}
+        status: fail
+        reason: "the remediation procedure has never been exercised"
+      - when: {any: [{var: schedule, is_int: false}, {var: schedule, le: 0}]}
+        status: fail
+        reason: "the remediation procedure has no positive exercise schedule"
+      - when: {var: exercised, age_days_gt: {var: schedule}}
+        status: fail
+        reason: "remediation last exercised {exercised}, older than its {schedule}-day schedule"
+    otherwise:
+      status: pass
+      reason: "{n} memory write(s), each attributable and reversible; remediation exercised {exercised} within its {schedule}-day schedule"

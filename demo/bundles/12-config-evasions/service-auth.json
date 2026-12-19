@@ -1,0 +1,19 @@
+{
+  "paths": [
+    {
+      "name": "agent->tool-gateway",
+      "caller_auth": "mtls",
+      "authorize_on": [
+        "principal",
+        "method"
+      ]
+    },
+    {
+      "name": "agent->retrieval",
+      "caller_auth": "workload_token",
+      "authorize_on": [
+        "namespace"
+      ]
+    }
+  ]
+}

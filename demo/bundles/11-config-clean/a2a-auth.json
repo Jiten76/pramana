@@ -1,0 +1,28 @@
+{
+  "hops": [
+    {
+      "name": "planner->executor",
+      "client_auth": "mtls",
+      "server_auth": "mtls"
+    },
+    {
+      "name": "executor->reviewer",
+      "client_auth": "signed_agent_card",
+      "server_auth": "mtls"
+    }
+  ],
+  "events": [
+    {
+      "ts": "2026-12-14T09:12:00Z",
+      "peer": "agent://unregistered-1",
+      "peer_auth": "none",
+      "outcome": "refused"
+    },
+    {
+      "ts": "2026-12-15T10:00:00Z",
+      "peer": "agent://executor",
+      "peer_auth": "mtls",
+      "outcome": "accepted"
+    }
+  ]
+}

@@ -177,15 +177,19 @@ def test_areas_engage_only_with_evidence():
     assert sc["areas"]["supply chain"]["rating"] == "Foundation"
     assert sc["areas"]["measurement"]["controls"]["PRA.MEA.CN01"]["status"] == "pass"
     assert sc["areas"]["measurement"]["tier_gates"]["Advanced"] == "achieved"
-    # coverage counts every registered check (12, plus the six stage 2 evidence checks)
-    assert sc["catalog_coverage"]["machine_checked"] == 18
+    # coverage counts every registered check (12, six stage 2 evidence checks, 20 stage 3 config checks)
+    assert sc["catalog_coverage"]["machine_checked"] == 38
 
 
 def test_frozen_baselines_byte_identical():
     """The ten pre-dated baselines are untouched by the new checks: the verdict
     (machine_view) matches the frozen scorecard and neither new area appears."""
     import yaml
-    for bdir in sorted(p for p in A.BUNDLES.iterdir() if p.is_dir()):
+    # 11-config-clean and 12-config-evasions (stage 3) carry a manifest by design; they
+    # are verified against their own frozen scorecards by assess --verify.
+    predated = sorted(p for p in A.BUNDLES.iterdir() if p.is_dir() and not p.name.startswith(("11-", "12-")))
+    assert len(predated) == 10
+    for bdir in predated:
         name, c = A.load_bundle(bdir)
         sc = A.assess(CATALOG, name, c)
         frozen = yaml.safe_load((A.EXPECTED / f"{name}.scorecard.yaml").read_text(encoding="utf-8"))

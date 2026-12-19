@@ -1,0 +1,14 @@
+{
+  "stores": [
+    {
+      "name": "session-scratch",
+      "scope_key": "session",
+      "integrity": "hmac"
+    },
+    {
+      "name": "user-preferences",
+      "scope_key": "principal",
+      "integrity": "signature"
+    }
+  ]
+}
