@@ -8,6 +8,5 @@ summary: Real 6-record evidence ledger ingested from ledger.jsonl and independen
   yukti-evidence-tip).
 assessment_date: '2026-12-04'
 provenance: provenance.json
-note: Evidence is the verbatim committed ledger. Scoring this bundle into the maturity
-  scorecard (control mapping + frozen expectation) is the next stage; this bundle
-  establishes verified real evidence, not yet a rating.
+note: Evidence is the verbatim committed ledger. Its frozen expected scorecard sits
+  beside the bundle as <name>.expected.scorecard.yaml once one is derived.

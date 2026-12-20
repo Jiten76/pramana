@@ -241,9 +241,8 @@ def stage(source: Path, name: str, anchor: dict | None, tip_path: Path | None, i
                     f"independently re-verified in yukti's chain scheme" + anchor_summary),
         "assessment_date": date.today().isoformat(),
         "provenance": "provenance.json",
-        "note": ("Evidence is the verbatim committed ledger. Scoring this bundle into the maturity "
-                 "scorecard (control mapping + frozen expectation) is the next stage; this bundle "
-                 "establishes verified real evidence, not yet a rating."),
+        "note": ("Evidence is the verbatim committed ledger. Its frozen expected scorecard sits "
+                 "beside the bundle as <name>.expected.scorecard.yaml once one is derived."),
     }
     (out / "deployment.yaml").write_text(
         "# Real evidence bundle - NOT synthetic. Bytes copied verbatim from a committed\n"

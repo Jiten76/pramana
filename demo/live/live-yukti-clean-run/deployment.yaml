@@ -7,6 +7,5 @@ summary: Real 10-record evidence ledger ingested from attempts-ledger.jsonl and 
   re-verified in yukti's chain scheme, anchored out of band (git_tag, namespace git).
 assessment_date: '2026-12-04'
 provenance: provenance.json
-note: Evidence is the verbatim committed ledger. Scoring this bundle into the maturity
-  scorecard (control mapping + frozen expectation) is the next stage; this bundle
-  establishes verified real evidence, not yet a rating.
+note: Evidence is the verbatim committed ledger. Its frozen expected scorecard sits
+  beside the bundle as <name>.expected.scorecard.yaml once one is derived.
