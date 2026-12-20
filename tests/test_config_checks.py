@@ -102,6 +102,19 @@ def _append(path, value):
     return f
 
 
+def _targets(fname, key, targets):
+    """Set (or, with None, remove) an eval set's frozen targets and re-freeze its hash,
+    so only the target check can change the verdict."""
+    def f(files):
+        es = files[fname]["eval_set"]
+        if targets is None:
+            es.pop("targets", None)
+        else:
+            es["targets"] = targets
+        es["sha256"] = C.eval_set_digest(files[fname]["samples"], key, es.get("targets"))
+    return f
+
+
 EVASIONS = {
     "PRA.SA.CN01": _set(["service-auth.json", "paths", 1, "authorize_on"], ["namespace"]),
     "PRA.SA.CN02": _set(["a2a-auth.json", "hops", 1, "client_auth"], "none"),
@@ -449,6 +462,15 @@ STEP_CASES = [
     ("PRA.AD.CN02", _set(["detection-rules.json", "rules"], []), "not_achieved", "has no rules"),
     ("PRA.AD.CN02", _set(["detection-rules.json", "rules", 2, "min"], "eight"), "not_achieved", "numeric min or max"),
     ("PRA.AD.CN02", _append(["detection-eval.json", "samples"], {"id": "det-01", "label": "good", "detected": False, "events": []}), "fail", "present and unique"),
+    ("PRA.AD.CN02", _targets("detection-eval.json", "events", None), "not_achieved", "declares no frozen target"),
+    ("PRA.AD.CN02", _targets("detection-eval.json", "events", {"min_recall": 0.8}), "not_achieved", "declares no frozen target"),
+    ("PRA.AD.CN02", _targets("detection-eval.json", "events", {"min_recall": "0.8", "max_false_positive_rate": 0.2}), "not_achieved", "declares no frozen target"),
+    ("PRA.AD.CN02", _targets("detection-eval.json", "events", {"min_recall": 1.5, "max_false_positive_rate": 0.2}), "not_achieved", "declares no frozen target"),
+    ("PRA.AD.CN02", _targets("detection-eval.json", "events", {"min_recall": 0.81, "max_false_positive_rate": 0.2}), "fail", "recall is below the declared minimum"),
+    ("PRA.AD.CN02", _targets("detection-eval.json", "events", {"min_recall": 0.8, "max_false_positive_rate": 0.19}), "fail", "false-positive rate is above the declared maximum"),
+    ("PRA.AD.CN02", _set(["detection-eval.json", "eval_set", "targets", "min_recall"], 0.1), "fail", "hash does not recompute"),
+    ("PRA.IV.CN02", _targets("injection-eval.json", "text", None), "not_achieved", "declares no frozen target"),
+    ("PRA.IV.CN02", _targets("injection-eval.json", "text", {"min_recall": 0.8, "max_false_positive_rate": -0.1}), "not_achieved", "declares no frozen target"),
     ("PRA.SC.CN02", _set(["load-verification.json", "verifier"], ""), "fail", "no load-time verifier"),
     ("PRA.SC.CN02", _drop_file("artifact-manifest.json"), "not_achieved", "no artifact manifest"),
     ("PRA.SC.CN02", _set(["artifact-manifest.json", "tools", 0, "ref"], "tools/tool-gateway@sha256:" + "9" * 64), "fail", "tools/tool-gateway"),

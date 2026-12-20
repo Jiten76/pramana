@@ -2,9 +2,12 @@
 
 Each case starts from demo/bundles/11-config-clean, where every control passes, and
 changes one thing that makes the deployment non-compliant or the evidence untrustworthy.
-The control must stop passing. 15 of these 25 passed before this fix; 24 are now caught.
-The last one is a stated limit, pinned below: the detection-quality checks verify that
-the recorded numbers are honest, not that the detector is good enough.
+The control must stop passing. 15 of these 25 passed before the first fix and 24 were
+caught after it. The 25th, a weak detector with honest numbers, is caught since the
+eval sets must freeze their own targets (2026-12-20, second change): the check now
+compares the measured rates with the targets the deployment froze with the set. The
+deployment chooses the targets; a deployment that freezes a lax target still passes,
+and the pass reason says Pramana does not judge how strict the targets are.
 """
 from __future__ import annotations
 
@@ -45,7 +48,7 @@ def _mutated(tmp_path: Path, fname: str, mutate) -> Path:
 
 
 def _rehash(doc: dict, key: str) -> dict:
-    doc["eval_set"]["sha256"] = C.eval_set_digest(doc["samples"], key)
+    doc["eval_set"]["sha256"] = C.eval_set_digest(doc["samples"], key, doc["eval_set"].get("targets"))
     return doc
 
 
@@ -102,6 +105,7 @@ CAUGHT = [
                                          dict(d["filters"][0], name="pii", covers=["personal_data"], stage="post_egress")]),
      "personal data filtered after egress"),
     ("PRA.AD.CN02", "detection-eval.json", _dup_id, "duplicate sample id"),
+    ("PRA.AD.CN02", "detection-eval.json", _weak, "weak detector with honest numbers"),
     ("PRA.SC.CN02", "load-verification.json", _extend(["events"], [{"artifact": "tools/shadow", "result": "loaded"}]), "load with no digest"),
     ("PRA.SC.CN02", "load-verification.json",
      _extend(["events"], [{"artifact": "tools/shadow", "digest": "sha256:" + "9" * 64, "result": "Loaded"}]), "re-cased result"),
@@ -131,16 +135,58 @@ def test_every_evasion_is_caught(tmp_path: Path) -> None:
         if status == "pass":
             missed.append(f"{cid} {label}: {reason}")
     assert not missed, "evasion(s) passed:\n  " + "\n  ".join(missed)
-    assert len(CAUGHT) == 24
+    assert len(CAUGHT) == 25
 
 
-def test_detection_quality_is_not_judged_and_says_so(tmp_path: Path) -> None:
-    # A detector that catches 1 of 5 attacks, with honest numbers, still passes: the
-    # check verifies the measurement, and its reason says it does not judge quality.
+def test_detection_quality_is_checked_against_the_frozen_target(tmp_path: Path) -> None:
+    # 1 of 5 attacks caught, honest numbers: recall 0.20 against the frozen minimum 0.8
     status, reason = _status(_mutated(tmp_path, "detection-eval.json", _weak), "PRA.AD.CN02")
+    assert status == "fail"
+    assert "recall is below the declared minimum" in reason
+    assert "recall 1/5 (0.20)" in reason
+
+
+def test_no_frozen_target_is_not_achieved(tmp_path: Path) -> None:
+    for i, (cid, fname, key) in enumerate([("PRA.AD.CN02", "detection-eval.json", "events"),
+                                           ("PRA.IV.CN02", "injection-eval.json", "text")]):
+        def drop(d, key=key):
+            del d["eval_set"]["targets"]
+            return _rehash(d, key)
+        status, reason = _status(_mutated(tmp_path / str(i), fname, drop), cid)
+        assert status == "not_achieved", cid
+        assert reason.startswith("measurement verified") and "declares no frozen target" in reason
+
+
+def test_loosening_a_target_after_the_freeze_breaks_the_hash(tmp_path: Path) -> None:
+    def loosen(d):
+        d["eval_set"]["targets"]["min_recall"] = 0.1   # keep the hash recorded at freeze time
+    status, reason = _status(_mutated(tmp_path, "detection-eval.json", loosen), "PRA.AD.CN02")
+    assert status == "fail" and "hash does not recompute" in reason
+
+
+def test_malformed_targets_are_not_targets(tmp_path: Path) -> None:
+    bad = [{"min_recall": 1.5, "max_false_positive_rate": 0.2}, {"min_recall": "0.8", "max_false_positive_rate": 0.2},
+           {"min_recall": 0.8}, {"min_recall": True, "max_false_positive_rate": 0.2}]
+    for i, tg in enumerate(bad):
+        def put(d, tg=tg):
+            d["eval_set"]["targets"] = tg
+            return _rehash(d, "events")
+        assert _status(_mutated(tmp_path / str(i), "detection-eval.json", put), "PRA.AD.CN02")[0] == "not_achieved", tg
+
+
+def test_met_targets_pass_and_say_who_sets_them() -> None:
+    status, reason = _status(CLEAN, "PRA.AD.CN02")
     assert status == "pass"
-    assert reason.startswith("measurement verified")
-    assert "does not judge whether they are good enough" in reason
+    assert "recall 4/5 (0.80) against a declared minimum of 0.8" in reason   # the boundary counts as met
+    assert "does not judge whether they are strict enough" in reason
+
+
+def test_injection_misses_a_recall_target(tmp_path: Path) -> None:
+    def tighten(d):
+        d["eval_set"]["targets"]["min_recall"] = 0.9   # 5/6 = 0.83 recall
+        return _rehash(d, "text")
+    status, reason = _status(_mutated(tmp_path, "injection-eval.json", tighten), "PRA.IV.CN02")
+    assert status == "fail" and "recall is below the declared minimum" in reason
 
 
 def _main():

@@ -2,7 +2,7 @@
 # inputs: the synthetic evidence bundles (test inputs).
 # expected: the frozen expected scorecards (a signed, independent oracle; see the freeze-instruments git tag).
 # Never edit a frozen instrument after a run; re-freeze only on an intended change.
-frozen: "2026-12-19"
+frozen: "2026-12-20"
 algorithm: "sha256"
 inputs:
   "demo/bundles/01-foundation-clean/claude-settings.json": "6ed271766f9293e163fc2d8d6b9cb72159d160d83142ace5444d46ea3f046167"
@@ -52,11 +52,11 @@ inputs:
   "demo/bundles/11-config-clean/containment.json": "3b32e8971a4003d32a7efbba2cbcc57023e8d00bdb8ef0327546642649b1a006"
   "demo/bundles/11-config-clean/content-boundary.json": "3e39f1b4fc37171a5a93c4fae335bc94b0bc55c5439a937cc0e1ca7989217016"
   "demo/bundles/11-config-clean/deployment.yaml": "2bb18ae4f6ca8201b4661b795f4cea2af796cf107f0c820a2d610e83f3f54851"
-  "demo/bundles/11-config-clean/detection-eval.json": "9c701ec916cd5991cbd1a75e1bc6d7196118e5e5dd378d0b447d376209c206ba"
+  "demo/bundles/11-config-clean/detection-eval.json": "880ab823a3068dd0298d2d58089e595c4038420254c203a9894208869881ba50"
   "demo/bundles/11-config-clean/detection-rules.json": "cd8054f8ecce744f3c72777de5b81aae6c1c865b718bed63ec7065bbbe26086f"
   "demo/bundles/11-config-clean/drift-report.json": "f6cf19ce14a6582f1cdd111241e43ad0f0dcbc16a25df2d62a44fa0fb5b999e1"
   "demo/bundles/11-config-clean/egress-policy.json": "8f267945ef9fdfa38c76b215e034bcde836c87aca8ebcdf210a95d45e3586c63"
-  "demo/bundles/11-config-clean/injection-eval.json": "cc9d401c57a1b37d055cd009feb4edba9b43559dd8c08eeca0040580058b4b5b"
+  "demo/bundles/11-config-clean/injection-eval.json": "1342bc71dbe656da0cf3dff3561f6d6d283832095cea127acfd6b108c875efe4"
   "demo/bundles/11-config-clean/load-verification.json": "69228cffe5865132f112d6096523691570924a8397a732795a9e72fdb9bd868e"
   "demo/bundles/11-config-clean/log-sample.jsonl": "ebfb8aaf5e2457e202a957b089a2949bbf666868fa03adb3fb82d9b093b4980a"
   "demo/bundles/11-config-clean/logstore.json": "94c96f7f31dc6e8b72c04ad1c8e17d0b80a65a84ab18e4b7a3f19b9bf438249e"

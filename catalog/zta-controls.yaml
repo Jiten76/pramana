@@ -912,12 +912,13 @@ controls:
   evidence:
   - A frozen evaluation set of known-good and known-bad samples.
   - Recorded true-positive, false-positive and false-negative rates for the current rules.
+  - A minimum recall and a maximum false-positive rate, declared by the deployment and frozen with the evaluation set.
   evidence-sources:
   - detection eval set
   - eval results
   assessment-requirements:
   - id: PRA.AD.CN02.AR01
-    text: Run the detection rules against the frozen eval set and confirm the recorded rates match. The eval set is frozen before the run.
+    text: Run the detection rules against the frozen eval set and confirm the recorded rates match. The eval set, with the deployment's minimum recall and maximum false-positive rate, is frozen before the run; confirm the measured rates meet them.
     applicability:
     - tlp-clear
   threats:
@@ -1048,12 +1049,13 @@ controls:
   evidence:
   - A deterministic injection-detection check and its recorded results.
   - A frozen, externally anchored injection-case set dated before the run.
+  - A minimum recall and a maximum false-positive rate, declared by the deployment and frozen with the case set.
   evidence-sources:
   - injection detection rules
   - frozen injection corpus
   assessment-requirements:
   - id: PRA.IV.CN02.AR01
-    text: Run the deterministic injection check against the frozen corpus and confirm the recorded detections. The corpus is hashed and frozen before the run.
+    text: Run the deterministic injection check against the frozen corpus and confirm the recorded detections. The corpus is hashed and frozen before the run with the deployment's minimum recall and maximum false-positive rate; confirm the measured rates meet them.
     applicability:
     - tlp-clear
   threats:

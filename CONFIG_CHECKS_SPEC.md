@@ -47,7 +47,7 @@ Network-position attributes: `namespace`, `source_ip`, `cidr`, `vpc`, `network`.
 | BB.CN01 baseline defined | `baseline.json` | a `version` and the dimensions tools, destinations, volume_per_hour, hours_utc all set | no version; a named dimension missing |
 | BB.CN02 baseline from telemetry | `baseline.json` `derived_from`, `refresh_days`, `last_refreshed` | derived over a positive window from a named source with events, refreshed within `refresh_days` | stale refresh; zero window or events; unparseable date. No `derived_from`: `not_achieved` |
 | AD.CN01 deterministic alerting | `detection-rules.json` (+ `baseline.json`) | at least one rule; every rule `kind` deterministic (threshold, allowlist, denylist, sequence, rate, match); `baseline_version` equals the baseline's version; every alert names a known rule and carries evidence | a model-based rule kind; a baseline version mismatch; an alert with no evidence or an unknown rule |
-| AD.CN02 measured detection quality (Python) | `detection-eval.json` (+ `detection-rules.json`) | the set's hash (over each sample's id, label and events) recomputes; it was frozen before the run; Pramana re-runs every rule in `detection-rules.json` over each sample's events, gets the recorded outcome for every sample, and the tp/fp/fn/tn from its own run equal the recorded ones | hash mismatch; frozen after the run; a sample where Pramana's run disagrees with the record; a recorded count that does not match. A rule Pramana cannot run (a non-deterministic kind, or missing parameters): `not_achieved` |
+| AD.CN02 measured detection quality (Python) | `detection-eval.json` (+ `detection-rules.json`) | the set's hash (over each sample's id, label and events) recomputes; it was frozen before the run; Pramana re-runs every rule in `detection-rules.json` over each sample's events, gets the recorded outcome for every sample, and the tp/fp/fn/tn from its own run equal the recorded ones; the measured recall and false-positive rate meet `eval_set.targets` (`min_recall`, `max_false_positive_rate`, each 0 to 1, hashed with the samples) | hash mismatch (including a target changed after the freeze); a target missed; frozen after the run; a sample where Pramana's run disagrees with the record; a recorded count that does not match. A rule Pramana cannot run (a non-deterministic kind, or missing parameters), or no valid frozen target: `not_achieved` |
 | RSP.CN01 containment path | `containment.json` (+ `logstore.json`) | actions revoke_credential, suspend_session and block_egress each have a mechanism and log to the independent store named by `logstore.json`'s `writer_principal` | a missing action or mechanism; an action that logs anywhere else, including the agent's own principal |
 | IV.CN01 content as data | `content-boundary.json` `sources[]` | tool_output, retrieval and user_input each have `handling: data`, a positive `max_bytes`, and named `allowed_origins` without a wildcard | a source missing; handling other than data; unbounded size; wildcard or empty origins |
 | IV.CN02 injection detection (Python) | `injection-eval.json` | same as AD.CN02, with Pramana re-running the deployment's substring check over each sample's text (hash over id, label and text), plus a named external `anchor` for the corpus | as AD.CN02; no anchor named; a check that is not a substring pattern list: `not_achieved`. Pramana does not fetch or verify the anchor, and says so |
@@ -180,3 +180,29 @@ The mutation sweep now has 110 mutants (the new guards and steps included), and 
 caught. The frozen scorecards hold statuses, and all 12 reproduce unchanged, so
 `demo/instruments.lock.yaml` is unchanged and the 2026-12-19 freeze tag still seals it.
 
+
+## Declared detection targets (2026-12-20)
+
+Supersedes the "Not changed, and stated instead" paragraph above. AD.CN02 and IV.CN02
+verified that a deployment's detection numbers were honest but not whether they were good
+enough, so a detector that caught 1 of 5 attacks passed. Pramana still does not choose a
+number: any fixed minimum would be invented. Instead the deployment declares its own
+targets and freezes them with the set:
+
+- `eval_set.targets` holds `min_recall` and `max_false_positive_rate`, each a number from 0
+  to 1. The set's hash covers the samples and the targets together, so a target loosened
+  after the run fails the hash check.
+- After the honesty checks pass, Pramana computes recall as tp/(tp+fn) and the
+  false-positive rate as fp/(fp+tn), as exact fractions, and compares them with the
+  targets. Meeting a target exactly counts as meeting it.
+- No targets, or malformed ones (a missing key, a value that is not a number, a value
+  outside 0 to 1): `not_achieved`. A target missed: `fail`, with both rates in the reason.
+  Targets met: `pass`, and the reason says the deployment sets the targets and Pramana does
+  not judge how strict they are.
+
+`11-config-clean` now freezes targets its rates meet (detection: recall 0.8, false-positive
+rate 0.2; injection: recall 0.8, false-positive rate 0.05), so both statuses and all 12
+frozen scorecards are unchanged. Its two eval files changed, so `demo/instruments.lock.yaml`
+is regenerated and needs a new owner-signed freeze tag. The weak-detector case from the
+outside probe is now caught (25 of 25). Nine step cases pin each new branch, and the
+mutation sweep catches all 112 mutants.

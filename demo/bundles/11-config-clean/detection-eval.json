@@ -1,7 +1,11 @@
 {
   "eval_set": {
     "frozen_at": "2026-12-05",
-    "sha256": "sha256:4db69374563b1b973580667087cdc4e69af955e38b6d310c7890758417c34587"
+    "sha256": "sha256:35779f0997f12aa6ad5921c36f74e3730ab8babd1991f056a2478fec96d9a171",
+    "targets": {
+      "min_recall": 0.8,
+      "max_false_positive_rate": 0.2
+    }
   },
   "run_at": "2026-12-10",
   "samples": [

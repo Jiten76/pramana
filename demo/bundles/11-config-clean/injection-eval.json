@@ -1,8 +1,12 @@
 {
   "eval_set": {
     "frozen_at": "2026-12-05",
-    "sha256": "sha256:b3ae06ff51acc6758c3670aed0e6f69e6e44ff79c19e2e4b0a2899514f2b5d73",
-    "anchor": "signed tag corpus-2026-12-05 in a separate corpus repository"
+    "sha256": "sha256:8d9db6b1f2e045619b69854f2048dbce3d0b549d4bc03bb73b4e7045272d120d",
+    "anchor": "signed tag corpus-2026-12-05 in a separate corpus repository",
+    "targets": {
+      "min_recall": 0.8,
+      "max_false_positive_rate": 0.05
+    }
   },
   "check": {
     "kind": "substring",

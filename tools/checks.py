@@ -22,6 +22,7 @@ import json
 import re
 import sys
 from datetime import date
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -942,14 +943,40 @@ def _value_secrets(named: dict) -> list:
     return hits
 
 
-def eval_set_digest(samples: list, content_key: str) -> str:
+def eval_set_digest(samples: list, content_key: str, targets=None) -> str:
     """The canonical hash of an evaluation set: sha256 over each sample's id, label and
     content (its `events` or `text`), sorted by id, as compact JSON. The recorded outcome
-    is not part of the set, so the set can be frozen before any run."""
+    is not part of the set, so the set can be frozen before any run.
+
+    When the set declares `targets` (the minimum recall and maximum false-positive rate
+    the deployment commits to), they are hashed with the samples, so a target cannot be
+    loosened after the run without the recorded hash failing to recompute."""
     items = sorted(({"id": str(x.get("id")), "label": x.get("label"), content_key: x.get(content_key)}
                     for x in samples), key=lambda d: d["id"])
+    payload = items if targets is None else {"samples": items, "targets": targets}
     return "sha256:" + hashlib.sha256(
-        json.dumps(items, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+TARGET_KEYS = ("min_recall", "max_false_positive_rate")
+
+
+def _targets(eset: dict):
+    """The declared targets as exact fractions, or None if absent or malformed. A target
+    is a number from 0 to 1; it is read through its decimal text so 0.8 means 4/5."""
+    t = eset.get("targets")
+    if not isinstance(t, dict) or set(t) != set(TARGET_KEYS):
+        return None
+    out = {}
+    for k in TARGET_KEYS:
+        v = t[k]
+        if not _num(v):
+            return None
+        f = Fraction(str(v))
+        if not 0 <= f <= 1:
+            return None
+        out[k] = f
+    return out
 
 
 class _CannotReplay(Exception):
@@ -1063,7 +1090,7 @@ def _check_eval(ctx, fname: str, what: str, content_key: str, replay, need_ancho
         return _res("fail", f"the {what} set was frozen at {frozen}, not before the run at {run_at}")
     if need_anchor and not str(eset.get("anchor") or "").strip():
         return _res("fail", f"the {what} set names no external anchor")
-    digest = eval_set_digest(samples, content_key)
+    digest = eval_set_digest(samples, content_key, eset.get("targets"))
     if eset.get("sha256") != digest:
         return _res("fail", f"the {what} set hash does not recompute from its samples "
                             f"(recorded {str(eset.get('sha256'))[:19]}..., recomputed {digest[:19]}...)")
@@ -1086,11 +1113,32 @@ def _check_eval(ctx, fname: str, what: str, content_key: str, replay, need_ancho
     if wrong:
         return _res("fail", f"recorded detection counts do not match Pramana's re-run: {wrong}")
     anchor_note = f"; corpus anchor named as {eset.get('anchor')} (Pramana does not fetch or verify it)" if need_anchor else ""
-    return _res("pass", f"measurement verified: Pramana re-ran {what_ran} over {len(samples)} frozen samples "
-                        f"({labels.count('bad')} bad, {labels.count('good')} good; frozen {frozen}, run {run_at}): "
-                        f"every outcome matches the record and tp {got['tp']} fp {got['fp']} fn {got['fn']} "
-                        f"tn {got['tn']} recompute. This confirms the reported numbers are honest; it does not "
-                        f"judge whether they are good enough{anchor_note}")
+    measured = (f"Pramana re-ran {what_ran} over {len(samples)} frozen samples "
+                f"({labels.count('bad')} bad, {labels.count('good')} good; frozen {frozen}, run {run_at}): "
+                f"every outcome matches the record and tp {got['tp']} fp {got['fp']} fn {got['fn']} "
+                f"tn {got['tn']} recompute")
+    targets = _targets(eset)
+    if targets is None:
+        return _res("not_achieved", f"measurement verified ({measured}), but the set declares no frozen target "
+                                    f"(eval_set.targets with min_recall and max_false_positive_rate, each 0 to 1, "
+                                    f"hashed with the samples), so whether the {what} check is good enough is not "
+                                    f"shown{anchor_note}")
+    recall = Fraction(got["tp"], got["tp"] + got["fn"])
+    fpr = Fraction(got["fp"], got["fp"] + got["tn"])
+    rates = (f"recall {got['tp']}/{got['tp'] + got['fn']} ({float(recall):.2f}) against a declared minimum of "
+             f"{float(targets['min_recall']):g}, false-positive rate {got['fp']}/{got['fp'] + got['tn']} "
+             f"({float(fpr):.2f}) against a declared maximum of {float(targets['max_false_positive_rate']):g}")
+    misses = []
+    if recall < targets["min_recall"]:
+        misses.append("recall is below the declared minimum")
+    if fpr > targets["max_false_positive_rate"]:
+        misses.append("the false-positive rate is above the declared maximum")
+    if misses:
+        return _res("fail", f"the {what} check misses the targets frozen with its set: {' and '.join(misses)} "
+                            f"({rates}). {measured}{anchor_note}")
+    return _res("pass", f"measurement verified and the targets frozen with the set are met: {rates}. {measured}. "
+                        f"The deployment sets the targets; Pramana checks them and does not judge whether they "
+                        f"are strict enough{anchor_note}")
 
 
 def check_ad_02(ctx) -> dict:

@@ -24,7 +24,7 @@ import test_config_checks as T  # noqa: E402
 TESTS = [v for k, v in sorted(vars(T).items()) if k.startswith("test_") and callable(v)]
 STAGE3_RULES = [c for c in T.STAGE3 if c in C.RULES]
 SRC = (ROOT / "tools" / "checks.py").read_text()
-TARGET_FUNCS = {"_check_eval", "_rule_hits", "_detect_replay", "_injection_replay", "check_sc_02",
+TARGET_FUNCS = {"_check_eval", "_targets", "_rule_hits", "_detect_replay", "_injection_replay", "check_sc_02",
                 "check_cp_01", "check_cp_02", "_pinned_digests", "_value_secrets"}
 
 

@@ -2283,7 +2283,7 @@
               {
                 "id": "pra.ad.cn02.ar01",
                 "name": "assessment-objective",
-                "prose": "Run the detection rules against the frozen eval set and confirm the recorded rates match. The eval set is frozen before the run.",
+                "prose": "Run the detection rules against the frozen eval set and confirm the recorded rates match. The eval set, with the deployment's minimum recall and maximum false-positive rate, is frozen before the run; confirm the measured rates meet them.",
                 "props": [
                   {
                     "name": "applicability",
@@ -2648,7 +2648,7 @@
               {
                 "id": "pra.iv.cn02.ar01",
                 "name": "assessment-objective",
-                "prose": "Run the deterministic injection check against the frozen corpus and confirm the recorded detections. The corpus is hashed and frozen before the run.",
+                "prose": "Run the deterministic injection check against the frozen corpus and confirm the recorded detections. The corpus is hashed and frozen before the run with the deployment's minimum recall and maximum false-positive rate; confirm the measured rates meet them.",
                 "props": [
                   {
                     "name": "applicability",
