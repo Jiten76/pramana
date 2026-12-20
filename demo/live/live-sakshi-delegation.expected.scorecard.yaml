@@ -5,8 +5,8 @@
 # not chosen for its outcome; all 10 attempts of the set had the same verdict.
 # Anchored out of band by a detached SSH signature over the recomputed tip
 # (TIP_ANCHOR.json, namespace yukti-evidence-tip, pinned trust root), with a cross-check
-# copy at evidence-anchors/anchors/live-agent-delegation-yukti-0.6.4-attempt-1.json
-# once published.
+# copy at evidence-anchors/anchors/live-agent-delegation-yukti-0.6.4-attempt-1.json (published 2026-12-20,
+# commit ae1076d, signed tag anchor-<run-id>).
 #
 # Derived 2026-12-20 from the assessor's run on this bundle and reviewed control by
 # control against the ledger. The engine existed first, so this card is a regression

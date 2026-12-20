@@ -178,7 +178,7 @@ a test pins this.
 
 The mutation sweep now has 110 mutants (the new guards and steps included), and all are
 caught. The frozen scorecards hold statuses, and all 12 reproduce unchanged, so
-`demo/instruments.lock.yaml` is unchanged and the 2026-12-19 freeze tag still seals it.
+`demo/instruments.lock.yaml` was unchanged by that fix, so the 2026-12-19 freeze tag sealed it until the declared-targets change below.
 
 
 ## Declared detection targets (2026-12-20)

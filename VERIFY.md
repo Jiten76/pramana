@@ -45,7 +45,7 @@ git -c gpg.ssh.allowedSignersFile=/tmp/pramana_allowed_signers verify-tag "$TAG"
 Expected output:
 
 ```
-tag: freeze-instruments-2026-12-19
+tag: freeze-instruments-2026-12-20
 Good "git" signature for 34012423+Jiten76@users.noreply.github.com with ED25519 key SHA256:H7P0E5VGLTFE3/1sLrzFUiwXZ0q9FZ6Jyklpz0+xv3E
 ```
 
@@ -61,7 +61,7 @@ shasum -a 256 demo/instruments.lock.yaml
 recorded in the tag message, which you can read in full with `git tag -v "$TAG"`:
 
 ```
-c8df403ca9023061671fca9975ea4c60ae59261128f000ddc67233326b69ecd0  demo/instruments.lock.yaml
+66e8e451bd90909c8d2883b7fbce1847f0eeee7c9c5a6f6c11e37401d8d53721  demo/instruments.lock.yaml
 ```
 
 If both match, the oracle you are about to reproduce is the sealed, signed one, byte for
