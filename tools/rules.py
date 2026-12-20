@@ -50,10 +50,23 @@ Operators:
     has_key (the field is present, whatever its value; operand true or false)
     eq, ne, in, not_in, gt, ge, lt, le, startswith, endswith
     contains (a list or string holds the operand), subset_of, superset_of (list vs list)
-    age_days_gt (an ISO date older than N days before the bundle's assessment_date)
+    age_days_gt (an ISO date older than N days before the bundle's assessment_date; a date
+        after the assessment_date is refused, so a future date never reads as fresh)
+    same_name (two names equal after trimming and case-folding)
+    contains_name (a list holds a name equal to the operand after trimming and case-folding)
+    unset (missing, blank after trimming, or a placeholder such as TBD)
+    after_assessment (an ISO date later than the bundle's assessment_date)
+    any_blank (a list holds an entry that is missing, blank after trimming, or a placeholder;
+        a value that is not a list counts as blank)
+    open_host (an allowlist host that is not a bounded destination: missing, blank, a
+        wildcard in any spelling (* anywhere, or a leading-dot suffix such as .com), or an
+        address range with prefix length 0)
+    covers_all_addresses (a list of hosts whose address ranges together cover every IPv4
+        or every IPv6 address, such as 0.0.0.0/1 plus 128.0.0.0/1)
 """
 from __future__ import annotations
 
+import ipaddress
 import string
 from datetime import date
 from pathlib import Path
@@ -68,7 +81,12 @@ RULES_FILE = Path(__file__).resolve().parent.parent / "catalog" / "rules.yaml"
 _MISSING = object()
 _OPS = {"is_null", "not_null", "is_true", "is_int", "is_num", "is_date", "is_list", "has_key",
         "eq", "ne", "in", "not_in", "gt", "ge", "lt", "le", "startswith", "endswith",
-        "contains", "subset_of", "superset_of", "age_days_gt"}
+        "contains", "subset_of", "superset_of", "age_days_gt", "same_name", "contains_name",
+        "unset", "any_blank", "open_host", "covers_all_addresses", "after_assessment"}
+
+#: Values that stand in for a missing answer. Compared after trimming and case-folding.
+PLACEHOLDERS = frozenset({"tbd", "tba", "todo", "fixme", "n/a", "na", "none", "null", "nil",
+                          "unknown", "placeholder", "changeme", "xxx", "-", "?", "..."})
 _FIELD_KEYS = {"field", "from", "default", "lower", "or_value"}
 _COUNT_KEYS = {"count", "where"}
 _COLLECT_KEYS = {"collect", "where", "pick"}
@@ -78,6 +96,50 @@ _STATUSES = {"pass", "fail", "not_achieved", "not_assessed"}
 
 class RuleError(ValueError):
     """A rule is malformed. Raised, never turned into a result."""
+
+
+class EvidenceRejected(ValueError):
+    """An evidence value is well-formed but cannot be trusted (a date after the
+    assessment). The rule fails closed with this reason."""
+
+
+def norm_name(v) -> str:
+    """A name compared the way a reader would: trimmed and case-folded."""
+    return str(v).strip().casefold()
+
+
+def is_unset(v) -> bool:
+    """Missing, blank after trimming, or a placeholder. A non-string value (a number,
+    a list) is not unset; its type is judged by the rule that reads it."""
+    return v is None or (isinstance(v, str) and (not v.strip() or norm_name(v) in PLACEHOLDERS))
+
+
+def _network(host: str):
+    try:
+        return ipaddress.ip_network(host.strip(), strict=False)
+    except ValueError:
+        return None
+
+
+def is_open_host(v) -> bool:
+    """True for an allowlist host that does not name a bounded destination."""
+    if not isinstance(v, str) or not v.strip():
+        return True
+    h = v.strip()
+    if "*" in h or h.startswith("."):
+        return True
+    net = _network(h)
+    return net is not None and net.prefixlen == 0
+
+
+def covers_all_addresses(hosts) -> bool:
+    """True if the address ranges among ``hosts`` together cover a whole address family."""
+    nets = [n for n in (_network(h) for h in hosts if isinstance(h, str)) if n is not None]
+    for version, everything in ((4, ipaddress.ip_network("0.0.0.0/0")), (6, ipaddress.ip_network("::/0"))):
+        fam = [n for n in nets if n.version == version]
+        if fam and everything in list(ipaddress.collapse_addresses(fam)):
+            return True
+    return False
 
 
 def load_rules(path: Path = RULES_FILE) -> dict:
@@ -303,7 +365,26 @@ def _apply(op: str, v, arg, env: _Env) -> bool:
             raise RuleError("age_days_gt needs the bundle's assessment_date")
         if not _is_date(v):
             raise TypeError(f"{v!r} is not an ISO date")
+        if _as_date(v) > env.today:
+            raise EvidenceRejected(f"date {v} is after the assessment date {env.today.isoformat()}")
         return (env.today - _as_date(v)).days > arg
+    if op == "same_name":
+        return isinstance(v, str) and isinstance(arg, str) and norm_name(v) == norm_name(arg)
+    if op == "contains_name":
+        return isinstance(v, list) and isinstance(arg, str) and any(
+            isinstance(x, str) and norm_name(x) == norm_name(arg) for x in v)
+    if op == "after_assessment":
+        if env.today is None:
+            raise RuleError("after_assessment needs the bundle's assessment_date")
+        return (_is_date(v) and _as_date(v) > env.today) is bool(arg)
+    if op == "unset":
+        return is_unset(v) is bool(arg)
+    if op == "any_blank":
+        return (not isinstance(v, list) or any(is_unset(x) for x in v)) is bool(arg)
+    if op == "open_host":
+        return is_open_host(v) is bool(arg)
+    if op == "covers_all_addresses":
+        return (isinstance(v, list) and covers_all_addresses(v)) is bool(arg)
     raise RuleError(f"unknown operator {op}")  # unreachable after validate_rule
 
 
@@ -378,6 +459,8 @@ def evaluate(rule: dict, ctx, consts: dict) -> dict:
             for key, ex in (rule.get("extra") or {}).items():
                 if res["status"] in ex.get("when_status", [res["status"]]) and _holds(ex["when"], env):
                     res[key] = ex["value"].format(**fmt)
+        except EvidenceRejected as e:
+            res = {"status": "fail", "reason": f"evidence rejected: {e}"}
         except TypeError as e:
             # The evidence holds a value of the wrong shape for this rule. Fail closed.
             res = {"status": "fail", "reason": f"evidence has a value of an unexpected type ({e})"}

@@ -84,7 +84,7 @@ rules:
       paths: {field: paths, default: []}
       n_paths: {count: paths}
       unverified: {collect: paths, where: {not: {item: caller_auth, in: {const: VERIFIABLE_CALLER_AUTH}}}, pick: name}
-      network_only: {collect: paths, where: {not: {item: authorize_on, contains: principal}}, pick: name}
+      network_only: {collect: paths, where: {any: [{item: authorize_on, is_list: false}, {not: {item: authorize_on, contains: principal}}]}, pick: name}
     steps:
       - when: {var: n_paths, eq: 0}
         status: not_achieved
@@ -144,8 +144,10 @@ rules:
       n_allow: {count: allow}
       open:
         collect: allow
-        where: {any: [{item: host, is_null: true}, {item: host, eq: ""}, {item: host, contains: "*"}, {item: host, in: {const: OPEN_CIDRS}}]}
+        where: {item: host, open_host: true}
         pick: host
+      # Ranges that are bounded one by one can still add up to every address.
+      hosts: {collect: allow, pick: host}
     steps:
       - when: {var: default, ne: deny}
         status: fail
@@ -153,6 +155,9 @@ rules:
       - when: {var: open, ne: []}
         status: fail
         reason: "egress allowlist entry or entries that are open, wildcard or blank: {open}"
+      - when: {var: hosts, covers_all_addresses: true}
+        status: fail
+        reason: "egress allowlist address ranges together cover every address: {hosts}"
     otherwise:
       status: pass
       reason: "egress is deny by default; {n_allow} explicitly allowlisted destination(s), none open"
@@ -165,7 +170,7 @@ rules:
       resources: {collect: budgets, pick: resource}
       weak:
         collect: budgets
-        where: {not: {all: [{item: limit, is_num: true}, {item: limit, gt: 0}, {item: enforced_by, not_null: true}, {item: enforced_by, ne: ""}]}}
+        where: {not: {all: [{item: limit, is_num: true}, {item: limit, gt: 0}, {not: {item: enforced_by, unset: true}}]}}
         pick: resource
       not_capacity: {collect: budgets, where: {item: on_breach, ne: capacity_event}, pick: resource}
     steps:
@@ -192,7 +197,7 @@ rules:
       volume: {field: dimensions.volume_per_hour}
       hours: {field: dimensions.hours_utc}
     steps:
-      - when: {var: version, in: [null, ""]}
+      - when: {var: version, unset: true}
         status: fail
         reason: "baseline carries no version"
       - when: {var: tools, in: [null, [], ""]}
@@ -231,7 +236,7 @@ rules:
       - when: {any: [{var: events, is_num: false}, {var: events, le: 0}]}
         status: fail
         reason: "baseline derivation observed no events"
-      - when: {var: source, in: [null, ""]}
+      - when: {var: source, unset: true}
         status: fail
         reason: "baseline derivation names no telemetry source"
       - when: {any: [{var: refresh, is_int: false}, {var: refresh, le: 0}]}
@@ -291,7 +296,7 @@ rules:
     let:
       actions: {field: actions, default: []}
       kinds: {collect: actions, pick: action}
-      weak: {collect: actions, where: {item: mechanism, in: [null, ""]}, pick: action}
+      weak: {collect: actions, where: {item: mechanism, unset: true}, pick: action}
       writer: {field: writer_principal, from: store}
       agent: {field: agent_principal, from: store}
       misrouted: {collect: actions, where: {item: logs_to, ne: {var: writer}}, pick: action}
@@ -302,10 +307,10 @@ rules:
       - when: {var: weak, ne: []}
         status: fail
         reason: "containment action(s) with no mechanism: {weak}"
-      - when: {var: writer, in: [null, ""]}
+      - when: {var: writer, unset: true}
         status: not_achieved
         reason: "no independent log store in the bundle to confirm where containment actions are logged"
-      - when: {var: writer, eq: {var: agent}}
+      - when: {var: writer, same_name: {var: agent}}
         status: fail
         reason: "the log store's writer is the agent itself, so it is not independent"
       - when: {var: misrouted, ne: []}
@@ -350,13 +355,13 @@ rules:
     let:
       filters: {field: filters, default: []}
       agent: {field: agent_principal}
-      in_agent: {collect: filters, where: {item: filter_principal, eq: {var: agent}}, pick: name}
+      in_agent: {collect: filters, where: {item: filter_principal, same_name: {var: agent}}, pick: name}
       late: {collect: filters, where: {item: stage, ne: pre_egress}, pick: name}
       good:
         count: filters
-        where: {all: [{item: covers, superset_of: [secrets, personal_data]}, {item: stage, eq: pre_egress}, {item: filter_principal, not_null: true}, {item: filter_principal, ne: ""}]}
+        where: {all: [{item: covers, superset_of: [secrets, personal_data]}, {item: stage, eq: pre_egress}, {not: {item: filter_principal, unset: true}}]}
     steps:
-      - when: {var: agent, in: [null, ""]}
+      - when: {var: agent, unset: true}
         status: fail
         reason: "agent_principal is not declared, so the filter cannot be shown to run outside the agent"
       - when: {var: in_agent, ne: []}
@@ -379,8 +384,8 @@ rules:
       repo: {field: repository}
       changes: {field: changes, default: []}
       n: {count: changes}
-      unapproved: {collect: changes, where: {any: [{item: approved_by, is_list: false}, {item: approved_by, eq: []}]}, pick: commit}
-      self_approved: {collect: changes, where: {item: approved_by, contains: {item: author}}, pick: commit}
+      unapproved: {collect: changes, where: {any: [{item: approved_by, is_list: false}, {item: approved_by, eq: []}, {item: approved_by, any_blank: true}]}, pick: commit}
+      self_approved: {collect: changes, where: {item: approved_by, contains_name: {item: author}}, pick: commit}
       late:
         collect: changes
         # Times are compared as text, which orders correctly only when both are UTC.
@@ -388,8 +393,9 @@ rules:
                       {not: {item: approved_at, endswith: Z}}, {not: {item: deployed_at, endswith: Z}},
                       {item: approved_at, gt: {item: deployed_at}}]}
         pick: commit
+      future: {collect: changes, where: {any: [{item: approved_at, after_assessment: true}, {item: deployed_at, after_assessment: true}]}, pick: commit}
     steps:
-      - when: {var: repo, in: [null, ""]}
+      - when: {var: repo, unset: true}
         status: fail
         reason: "configuration is not held in a named repository"
       - when: {var: n, eq: 0}
@@ -401,6 +407,9 @@ rules:
       - when: {var: self_approved, ne: []}
         status: fail
         reason: "change(s) approved by their own author: {self_approved}"
+      - when: {var: future, ne: []}
+        status: fail
+        reason: "change(s) with an approval or deployment time after the assessment date: {future}"
       - when: {var: late, ne: []}
         status: fail
         reason: "change(s) approved after deployment, or with a time that is not a UTC (Z) timestamp: {late}"
@@ -422,7 +431,7 @@ rules:
         where: {all: [{item: running, ne: {item: expected}}, {item: status, ne: flagged}]}
         pick: key
     steps:
-      - when: {var: ref, in: [null, ""]}
+      - when: {var: ref, unset: true}
         status: fail
         reason: "drift report names no approved baseline"
       - when: {any: [{var: schedule, is_int: false}, {var: schedule, le: 0}]}
@@ -451,18 +460,21 @@ rules:
       steps_list: {field: steps, default: []}
       n_steps: {count: steps_list}
     steps:
-      - when: {var: owner, in: [null, ""]}
+      - when: {var: owner, unset: true}
         status: fail
         reason: "restore path names no owner"
       - when: {not: {var: covers, superset_of: [configuration, credentials]}}
         status: fail
         reason: "restore path must cover configuration and credentials; covers {covers}"
-      - when: {var: ref, in: [null, ""]}
+      - when: {var: ref, unset: true}
         status: fail
         reason: "restore path names no known-good reference to restore to"
       - when: {var: n_steps, eq: 0}
         status: fail
         reason: "restore path documents no steps"
+      - when: {var: steps_list, any_blank: true}
+        status: fail
+        reason: "restore path has a blank or placeholder step"
     otherwise:
       status: pass
       reason: "restore path owned by {owner} covers configuration and credentials from {ref} in {n_steps} step(s); documented here, exercised under PRA.REC.CN02"
@@ -495,8 +507,8 @@ rules:
     let:
       writes: {field: writes, default: []}
       n: {count: writes}
-      unattributed: {collect: writes, where: {any: [{item: principal, in: [null, ""]}, {item: ts, in: [null, ""]}]}, pick: id}
-      irreversible: {collect: writes, where: {item: reversible_by, in: [null, ""]}, pick: id}
+      unattributed: {collect: writes, where: {any: [{item: principal, unset: true}, {item: ts, unset: true}]}, pick: id}
+      irreversible: {collect: writes, where: {item: reversible_by, unset: true}, pick: id}
       procedure: {field: remediation.procedure_ref}
       exercised: {field: remediation.last_exercised}
       schedule: {field: remediation.schedule_days}
@@ -510,7 +522,7 @@ rules:
       - when: {var: irreversible, ne: []}
         status: fail
         reason: "memory write(s) with no way to reverse them: {irreversible}"
-      - when: {var: procedure, in: [null, ""]}
+      - when: {var: procedure, unset: true}
         status: fail
         reason: "no remediation procedure for poisoned or out-of-policy entries"
       - when: {var: exercised, is_date: false}

@@ -76,7 +76,7 @@ python3 -m pytest tests/ -q
 Expected (last line):
 
 ```
-163 passed
+166 passed
 ```
 
 No pytest installed? Each test file also runs standalone, for example

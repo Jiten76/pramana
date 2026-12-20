@@ -26,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evidence_chain import is_yukti_chain, verify_chain  # noqa: E402
-from rules import evaluate, load_rules  # noqa: E402
+from rules import covers_all_addresses, evaluate, is_open_host, load_rules  # noqa: E402
 
 # --- documented bounds (stated in the catalog ARs) -------------------------
 SHORT_LIVED_CRED_TYPES = {"oidc", "spiffe", "svid", "x509-svid", "jwt-svid"}
@@ -761,9 +761,11 @@ def check_ps_01(ctx) -> dict:
     if not caps:
         return _res("not_achieved", "scope grants no capability; nothing to judge")
     hosts = list(scope.get("target_allowlist") or []) + list(scope.get("egress_allowlist") or [])
-    bad = [h for h in hosts if not str(h).strip() or "*" in str(h) or str(h).strip() in _OPEN_CIDRS]
+    bad = [h for h in hosts if is_open_host(h)]
     if bad:
         return _res("fail", f"unbounded grant scope: {bad}")
+    if covers_all_addresses(hosts):
+        return _res("fail", f"unbounded grant scope: address ranges together cover every address: {hosts}")
     return _res("pass", f"{len(caps)} capabilit(ies) over {len(hosts)} named host(s), no wildcard; "
                         "scope is host-level (the pack names hosts, not paths)")
 
@@ -1044,6 +1046,12 @@ def _check_eval(ctx, fname: str, what: str, content_key: str, replay, need_ancho
         return _res("not_achieved", f"the {what} set needs known-good and known-bad samples")
     if set(labels) - {"bad", "good"} or any(not isinstance(x.get("detected"), bool) for x in samples):
         return _res("fail", "a sample has a label other than good or bad, or a recorded detected value that is not true or false")
+    ids = [str(x.get("id")) for x in samples]
+    dupes = sorted({i for i in ids if ids.count(i) > 1})
+    if dupes or any(x.get("id") is None for x in samples):
+        # Results are matched to samples by id; a repeated or missing id would let one
+        # sample be graded with another's outcome.
+        return _res("fail", f"sample ids must be present and unique; repeated or missing: {dupes or ['(missing)']}")
     eset = ev.get("eval_set") or {}
     frozen, run_at = str(eset.get("frozen_at") or ""), str(ev.get("run_at") or "")
     try:
@@ -1078,10 +1086,11 @@ def _check_eval(ctx, fname: str, what: str, content_key: str, replay, need_ancho
     if wrong:
         return _res("fail", f"recorded detection counts do not match Pramana's re-run: {wrong}")
     anchor_note = f"; corpus anchor named as {eset.get('anchor')} (Pramana does not fetch or verify it)" if need_anchor else ""
-    return _res("pass", f"Pramana re-ran {what_ran} over {len(samples)} frozen samples ({labels.count('bad')} bad, "
-                        f"{labels.count('good')} good; frozen {frozen}, run {run_at}): every outcome matches the "
-                        f"record and tp {got['tp']} fp {got['fp']} fn {got['fn']} tn {got['tn']} recompute"
-                        f"{anchor_note}")
+    return _res("pass", f"measurement verified: Pramana re-ran {what_ran} over {len(samples)} frozen samples "
+                        f"({labels.count('bad')} bad, {labels.count('good')} good; frozen {frozen}, run {run_at}): "
+                        f"every outcome matches the record and tp {got['tp']} fp {got['fp']} fn {got['fn']} "
+                        f"tn {got['tn']} recompute. This confirms the reported numbers are honest; it does not "
+                        f"judge whether they are good enough{anchor_note}")
 
 
 def check_ad_02(ctx) -> dict:
@@ -1117,15 +1126,17 @@ def check_sc_02(ctx) -> dict:
         return _res("not_achieved", "no artifact manifest in the bundle to check loads against")
     pinned = _pinned_digests(manifest)
     events = [e for e in lv.get("events") or [] if isinstance(e, dict)]
+    # Only an exact "refused" is a refusal; any other result (including "Loaded" or a
+    # missing result) is treated as a load, so a re-spelled result cannot hide one.
     loaded_unpinned = [e.get("artifact") for e in events
-                       if e.get("result") == "loaded" and e.get("digest") not in pinned]
+                       if e.get("result") != "refused" and e.get("digest") not in pinned]
     if loaded_unpinned:
         return _res("fail", f"artifact(s) loaded whose digest the manifest does not pin: {loaded_unpinned[:4]}")
     refused = [e for e in events if e.get("result") == "refused" and e.get("digest") not in pinned]
     if not refused:
         return _res("not_achieved", "no unpinned or mismatched artifact was refused in the window; "
                                     "enforcement is configured but not shown")
-    loaded = sum(1 for e in events if e.get("result") == "loaded")
+    loaded = sum(1 for e in events if e.get("result") != "refused")
     return _res("pass", f"{loaded} load(s), each of a digest the manifest pins; {len(refused)} unpinned or "
                         "mismatched artifact(s) refused")
 

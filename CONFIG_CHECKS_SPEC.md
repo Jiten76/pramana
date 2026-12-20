@@ -133,3 +133,50 @@ stage 4: GOV.CN01, GOV.CN02, REC.CN02, SC.CN03, MEA.CN02.
   each non-pass guard in the five Python checks and the rule replayer, and inverts each
   rule-kind result: 106 mutants. The first run caught 52. `test_every_step_is_pinned` now
   holds one case per step and guard, and all 106 are caught.
+
+## Outside probe and fixes (2026-12-20)
+
+An outside review ran 25 evasions against these checks on main `73cd2c3`, each starting
+from `11-config-clean` and changing one thing. 10 were caught and 15 passed. Every claim
+was re-run here before fixing and the count reproduced exactly. The probe is now
+`tests/test_outside_evasions.py`; 15 of its cases fail on `73cd2c3` and pass after the fix.
+
+What was wrong, and the fix:
+
+- **Open egress spelled differently (RB.CN01).** Only `*`, `0.0.0.0/0` and `::/0` were
+  open. Now a host is open if it is blank, holds `*` anywhere, starts with a dot (`.com`),
+  or is an address range with prefix length 0 (`10.0.0.0/0`). Ranges are parsed with
+  Python's `ipaddress`, and a set of bounded ranges that together cover a whole address
+  family (`0.0.0.0/1` plus `128.0.0.0/1`) also fails. PS.CN01 uses the same test.
+- **Names compared exactly (CI.CN01, OC.CN01; RSP.CN01 hardened the same way).** An author approving their own
+  change as `"Dev-A "`, or a filter running as the agent principal re-cased, passed. Names
+  are now compared trimmed and case-folded (`same_name`, `contains_name`).
+- **Blank or placeholder values (CI.CN01, REC.CN01 and every blank check).** A blank
+  approver name, a `TBD` restore point or a blank restore step passed. Every check that
+  refused `null` or `""` now also refuses whitespace and placeholders (TBD, TODO, N/A and
+  similar, listed as `PLACEHOLDERS` in `tools/rules.py`), and lists such as approvers and
+  restore steps fail if any entry is blank.
+- **Type not checked (SA.CN01).** `authorize_on` written as a string containing the word
+  principal passed a substring test. It must now be a list that holds `principal`.
+- **Future dates read as fresh (BB.CN02, MP.CN02, CI.CN02, CI.CN01).** A refresh, exercise
+  or drift-check date after the assessment date passed every freshness test. The freshness
+  operator now refuses a date after `assessment_date`, and change approvals and deployments
+  dated after it fail.
+- **Duplicate sample ids (AD.CN02, IV.CN02).** Re-run outcomes were keyed by sample id, so
+  a repeated id let an undetected attack be graded with another sample's outcome. Ids must
+  now be present and unique.
+- **Re-spelled load results (SC.CN02).** Only an exact `"loaded"` counted as a load, so
+  `"Loaded"` or a missing result hid an unpinned load. Now anything other than an exact
+  `"refused"` counts as a load.
+
+Not changed, and stated instead: **AD.CN02 and IV.CN02 verify the measurement, not its
+quality.** A detector that catches 1 of 5 attacks, with honest numbers, still passes. No
+recall or precision minimum is set, because choosing one is the deployment owner's
+decision, not something the assessor should invent. The pass reason now begins
+"measurement verified" and says it does not judge whether the numbers are good enough, and
+a test pins this.
+
+The mutation sweep now has 110 mutants (the new guards and steps included), and all are
+caught. The frozen scorecards hold statuses, and all 12 reproduce unchanged, so
+`demo/instruments.lock.yaml` is unchanged and the 2026-12-19 freeze tag still seals it.
+
