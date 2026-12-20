@@ -1,0 +1,13 @@
+# Real evidence bundle - NOT synthetic. Bytes copied verbatim from a committed
+# yukti/Sakshi ledger and independently re-verified. See provenance.json.
+name: live-sakshi-delegation
+real: true
+synthetic: false
+summary: Real 7-record evidence ledger ingested from ledger.jsonl and independently
+  re-verified in yukti's chain scheme, anchored out of band (tip_anchor_json, namespace
+  yukti-evidence-tip).
+assessment_date: '2026-12-20'
+provenance: provenance.json
+note: Evidence is the verbatim committed ledger. Scoring this bundle into the maturity
+  scorecard (control mapping + frozen expectation) is the next stage; this bundle
+  establishes verified real evidence, not yet a rating.

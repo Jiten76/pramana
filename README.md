@@ -38,7 +38,7 @@ Pramana is deliberately conservative about what it claims. The point is a trustw
 - **Absence of evidence is reported, never assumed.** A control whose evidence is missing is `not_achieved`, not a pass. A real run can score *below Foundation* with higher-tier controls passing, because a passing Advanced control never lifts a failed Foundation gate.
 - **Detection and injection quality is checked against the deployment's own targets.** `PRA.AD.CN02` and `PRA.IV.CN02` re-run the deployment's checks over its frozen samples, confirm the recorded counts are honest, and compare the measured recall and false-positive rate with the targets the deployment froze with the set (hashed with the samples, so they cannot be loosened after the run). No target: not achieved. A target missed: fail. Pramana does not choose the targets, so a deployment that freezes a lax target passes; the pass reason says so.
 - **Config evidence shows design, not operating effectiveness.** Proving a control *operates* needs telemetry or an attestation/evidence pack.
-- **Delegation narrowing (`PRA.PM.CN02`) is checked on real evidence.** On a Sakshi live-run pack it re-checks every delegation edge from the pack alone, without importing Yukti or Sakshi and without trusting the engine's own verdict on the edge: both agents' envelopes must be in the pack, each declared by an operator rather than an agent, the delegation must have gone through the governed path, and the child's declared envelope must sit inside the parent's on every dimension. `tests/fixtures/` holds two such packs, written by the Sakshi harness with the real Yukti engine and a scripted model: one where the sub-agent was declared narrower (pass) and one where it was declared with an outbound host the parent never had (fail, naming the dimension). Editing a pack to hide a widening breaks its hash chain. The two demo bundles carry no delegation edges, so there it still returns `not_achieved`.
+- **Delegation narrowing (`PRA.PM.CN02`) is checked on real evidence.** On a Sakshi live-run pack it re-checks every delegation edge from the pack alone, without importing Yukti or Sakshi and without trusting the engine's own verdict on the edge: both agents' envelopes must be in the pack, each declared by an operator rather than an agent, the delegation must have gone through the governed path, and the child's declared envelope must sit inside the parent's on every dimension. `tests/fixtures/` holds two such packs, written by the Sakshi harness with the real Yukti engine and a scripted model: one where the sub-agent was declared narrower (pass) and one where it was declared with an outbound host the parent never had (fail, naming the dimension). Editing a pack to hide a widening breaks its hash chain. The two demo bundles carry no delegation edges, so there it still returns `not_achieved`. `demo/live/live-sakshi-delegation` is a pack from a real Claude model run (Sakshi's delegation set, attempt 1, recorded under Yukti 0.6.4), and `PRA.PM.CN02` passes on it. The same real packs fail `PRA.TR.CN01`: their engine decisions carry no timestamp, and in a single-agent run no agent name, so a governed action cannot be attributed to who and when from the pack alone. That is a gap in what Sakshi records, shown as found.
 - **Tier boundaries follow one vendor's framework** (Anthropic, May 2026). Where Pramana deliberately departs - e.g. it requires an independent append-only log at Foundation, which the guide places at Advanced - the departure is documented on that control, not hidden.
 - **It assesses one deployment at a time.** There is no fleet view, no trend, no scoring across deployments.
 - **It is pre-release software, but the source is open-licensed under Apache-2.0** (see `LICENSE`), matching yukti and the portfolio index. `AUTHORS.md` records ownership.
@@ -70,6 +70,11 @@ python3 tools/assess.py --verify
 # Validate the control catalog against its schema
 python3 tools/validate.py
 
+# See a real catch end to end, offline: re-verify two real-model run packs against the
+# pinned trust root, then show the declared limits, what the independent logs saw,
+# Yukti's live decisions, Sakshi's verdict, and the Pramana score
+python3 tools/catch.py
+
 # Independently verify a REAL evidence ledger (no staging)
 python3 tools/ingest.py --verify <ledger.jsonl> --tip <PUBLISHED_TIP.txt>
 
@@ -77,7 +82,7 @@ python3 tools/ingest.py --verify <ledger.jsonl> --tip <PUBLISHED_TIP.txt>
 python3 tools/oscal_export.py
 python3 tools/oscal_validate.py
 
-# Run the full test suite (171 tests; standalone, or under pytest)
+# Run the full test suite (175 tests; standalone, or under pytest)
 python3 -m pytest tests/
 
 # Gate the README's headline numbers against the sealed sources (no hand-typed drift)
@@ -96,6 +101,7 @@ tools/checks.py             the per-control checks (38 machine-checked today)
 catalog/rules.yaml          checks written as data, run by tools/rules.py (17 of the 38)
 tools/evidence_chain.py     independent re-derivation of the yukti/Sakshi chain scheme
 tools/ingest.py             ingest + verify a real evidence ledger into a bundle
+tools/catch.py              one-command catch report over real live-run bundles
 tools/oscal_export.py       emit OSCAL 1.1.2 catalog + assessment-plan + results
 tools/validate.py           catalog validator (dependency-light)
 demo/bundles/               synthetic evidence bundles (the fixtures)
