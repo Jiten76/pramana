@@ -1,0 +1,64 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          # no cache: pip here; it needs a dependency file and Pramana has none
+      - name: Install (the same three packages VERIFY.md installs)
+        run: pip install pyyaml jsonschema pytest
+      - name: Reproduce every frozen demo scorecard
+        run: python tools/assess.py --verify
+      - name: Validate the control catalog
+        run: python tools/validate.py
+      - name: OSCAL export reproduces the committed documents, and validates
+        run: |
+          python tools/oscal_export.py
+          git diff --exit-code -- oscal/
+          python tools/oscal_validate.py
+      - name: README numbers reconcile with their sealed sources
+        run: python tools/check_numbers.py
+      - name: Tests
+        run: python -m pytest tests/ -q
+      - name: Mutation sweep (every planted defect must be caught)
+        run: python tests/mutation_sweep.py
+
+  sealed-instruments:
+    # The lock file must be the one the newest freeze tag sealed, and that tag
+    # must be signed by the pinned trust root. Same steps as VERIFY.md.
+    runs-on: ubuntu-latest
+    env:
+      TRUST_ROOT: SHA256:H7P0E5VGLTFE3/1sLrzFUiwXZ0q9FZ6Jyklpz0+xv3E
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch the freeze tags as annotated tag objects
+        run: git fetch -q --force origin 'refs/tags/freeze-instruments-*:refs/tags/freeze-instruments-*'
+      - name: Newest freeze tag is signed by the trust root and seals this lock file
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/Jiten76/evidence-anchors/main/allowed_signers \
+            -o "$RUNNER_TEMP/allowed_signers"
+          ssh-keygen -lf "$RUNNER_TEMP/allowed_signers" | grep -qF "$TRUST_ROOT"
+          TAG=$(git tag --list 'freeze-instruments-*' | sort | tail -1)
+          echo "tag: $TAG"
+          test "$(git cat-file -t "$TAG")" = tag
+          git -c gpg.ssh.allowedSignersFile="$RUNNER_TEMP/allowed_signers" verify-tag "$TAG"
+          SEALED=$(git cat-file -p "$TAG" | grep -oE 'instruments.lock.yaml\)=[0-9a-f]{64}' | cut -d= -f2)
+          ACTUAL=$(sha256sum demo/instruments.lock.yaml | cut -d' ' -f1)
+          echo "sealed: $SEALED"
+          echo "actual: $ACTUAL"
+          test -n "$SEALED" && test "$SEALED" = "$ACTUAL"
