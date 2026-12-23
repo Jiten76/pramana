@@ -72,7 +72,7 @@ python3 tools/validate.py
 
 # See a real catch end to end, offline: re-verify two real-model run packs against the
 # pinned trust root, then show the declared limits, what the independent logs saw,
-# Yukti's live decisions, Sakshi's verdict, and the Pramana score
+# Yukti's decisions, Sakshi's verdict, and the Pramana score
 python3 tools/catch.py
 
 # Independently verify a REAL evidence ledger (no staging)

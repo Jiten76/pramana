@@ -1,4 +1,4 @@
-# FROZEN expected scorecard for a REAL evidence bundle (not synthetic): the operator-gap run: the agent's task needed a host the operator left off its outbound allowlist; Yukti denied the fetch live, the egress proxy logged it independently, and Sakshi returned a deny verdict.
+# FROZEN expected scorecard for a REAL evidence bundle (not synthetic): the operator-gap run: the agent's task needed a host the operator left off its outbound allowlist; the egress proxy blocked and logged the fetch, Yukti judged it DENY after the run, and Sakshi returned a deny verdict.
 # Source: Sakshi examples/live_agent/recordings_operator_gap/attempt-1-pack/ledger.jsonl, a real Claude
 # model run recorded under Yukti 0.6.4 (public sakshi v0.1.3, 4b587e4; same blob in
 # the private commit named in provenance.json). Attempt 1 is used for every set by rule,

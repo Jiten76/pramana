@@ -7,7 +7,7 @@ For each real live-run bundle under demo/live/ it:
      or Sakshi import) and checks the out-of-band anchor, a detached SSH signature over
      the recomputed tip, against the pinned trust root;
   2. prints, from the ledger's own records, who declared the agent's limits, what the
-     independent logs saw, what Yukti decided live, and Sakshi's run verdict;
+     independent logs saw, what Yukti decided after the run, and Sakshi's run verdict;
   3. scores the bundle with the Pramana assessor and prints every control it could
      judge.
 
@@ -77,7 +77,7 @@ def report(bundle: Path, cat: dict) -> bool:
         print(f"  {a.get('source')}: {a.get('method', '')} {a.get('host')}{a.get('path') or ''} "
               f"-> {a.get('status')} (principal {a.get('principal')}, t={a.get('ts')})")
 
-    print(f"What Yukti decided live (engine {eng.get('engine')}, yukti {eng.get('yukti_version')})")
+    print(f"What Yukti decided, after the run (engine {eng.get('engine')}, yukti {eng.get('yukti_version')})")
     for d in (k.get("engine_decisions") or {}).get("decisions") or []:
         who = f" by {', '.join(d['agents'])}" if d.get("agents") else ""
         print(f"  {str(d.get('decision')).upper():5} {d.get('action')} to {d.get('host')} ({d.get('capability')}){who}")
