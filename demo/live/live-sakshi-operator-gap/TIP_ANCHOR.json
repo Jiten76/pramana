@@ -1,7 +1,7 @@
 {
-  "anchor_ref": "anchors/live-agent-operator-gap-yukti-0.6.4-attempt-1.json",
+  "anchor_ref": "anchors/live-agent-operator-gap-yukti-0.7.1-in-run-attempt-1.json",
   "anchor_repo": "github.com/Jiten76/evidence-anchors",
   "identity": "34012423+Jiten76@users.noreply.github.com",
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgNUF29W2bEnHTsqGih+EeYsGmd2\ndHI6jszZQ8BcJn/cEAAAASeXVrdGktZXZpZGVuY2UtdGlwAAAAAAAAAAZzaGE1MTIAAABT\nAAAAC3NzaC1lZDI1NTE5AAAAQMmdGEa4btpJnm56+lCu6skWCkRrnPunV27jY6Bd3+CTTn\nYmyI5ByVOugaR0t4TxzQPpeMKkrnKFVOTJhveytAM=\n-----END SSH SIGNATURE-----\n",
-  "tip": "8e792b5c40ffefa05be534623d977080ec452331e524137eec03412c1c03e2e0"
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgNUF29W2bEnHTsqGih+EeYsGmd2\ndHI6jszZQ8BcJn/cEAAAASeXVrdGktZXZpZGVuY2UtdGlwAAAAAAAAAAZzaGE1MTIAAABT\nAAAAC3NzaC1lZDI1NTE5AAAAQI6lPftYJF0VkykMX/zcdkLmF+3c6hh4oM9zbxGxde5Rq/\nReFUoDx/bEgXzOu6pKe9tcTj1PjxIdPTnX2s4s6g0=\n-----END SSH SIGNATURE-----\n",
+  "tip": "dd770856da31409bed0c3f3d8ac8dcf88dea59ae8d914166aaddf097b22e721d"
 }

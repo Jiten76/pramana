@@ -6,6 +6,8 @@ is missing.
 """
 from __future__ import annotations
 
+import copy
+import json
 import shutil
 import subprocess
 import sys
@@ -15,6 +17,19 @@ ROOT = Path(__file__).resolve().parent.parent
 TOOL = ROOT / "tools" / "catch.py"
 GAP = ROOT / "demo" / "live" / "live-sakshi-operator-gap"
 DELEG = ROOT / "demo" / "live" / "live-sakshi-delegation"
+
+
+sys.path.insert(0, str(ROOT / "tools"))
+
+from catch import timing  # noqa: E402
+
+
+def _recorded(bundle: Path) -> tuple:
+    k = {}
+    for line in (bundle / "ledger.jsonl").read_text().splitlines():
+        p = json.loads(line)["record"]["payload"]
+        k[p.get("kind")] = p
+    return k["engine_decisions"]["decisions"], k["inputs"]["independent"]
 
 
 def _run(*bundles: Path) -> subprocess.CompletedProcess:
@@ -31,7 +46,8 @@ def test_operator_gap_catch_is_shown_from_verified_evidence():
     assert "egress_proxy_log: GET policy.corp.example/notes-acl.json -> blocked" in out
     assert "DENY  network_egress to policy.corp.example (http_get)" in out
     assert "deny (violation)" in out
-    assert "PRA.TR.CN01" in out and "fail" in out   # the attribution gap is shown, not hidden
+    assert "timing: asked before each action, per the pack; 4 of 4 logged action(s)" in out
+    assert any(line.split()[:2] == ["pass", "PRA.TR.CN01"] for line in out.splitlines())
 
 
 def test_delegation_run_shows_the_edge_and_its_narrowing_score():
@@ -61,3 +77,29 @@ def test_a_missing_anchor_fails_closed(tmp_path):
     assert r.returncode == 1
     assert "anchor  unanchored" in r.stdout
     assert "Declared limits" not in r.stdout
+
+
+def test_the_before_label_is_not_repeated_when_the_log_times_contradict_it():
+    for bundle in (GAP, DELEG):
+        decisions, logged = _recorded(bundle)
+        assert timing(decisions, logged).startswith("asked before each action")
+        hosts = {a["host"] for a in logged}
+        for i, d in enumerate(decisions):
+            if d["host"] not in hosts:
+                continue  # no log entry to compare a hand-off or a deliverable with
+            late = copy.deepcopy(decisions)
+            late[i]["ts"] = max(a["ts"] for a in logged) + 1
+            assert timing(late, logged).startswith("NOT SUPPORTED"), d
+            assert timing(decisions[:i] + decisions[i + 1:], logged).startswith("NOT SUPPORTED"), d
+            untimed = copy.deepcopy(decisions)
+            del untimed[i]["ts"]
+            assert timing(untimed, logged).startswith("NOT SUPPORTED"), d
+
+
+def test_packs_that_do_not_claim_before_are_not_described_as_before():
+    decisions, logged = _recorded(GAP)
+    older = [{k: v for k, v in d.items() if k not in ("judged", "judged_at", "ts")} for d in decisions]
+    assert timing(older, logged) == "the pack does not record when Yukti was asked"
+    after = [{**d, "judged": "after_run"} for d in decisions]
+    assert timing(after, logged) == "the pack records that Yukti was asked after the run"
+    assert "mixed or unknown" in timing(after[:1] + decisions[1:], logged)

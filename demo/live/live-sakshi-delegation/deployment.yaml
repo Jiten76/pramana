@@ -6,7 +6,7 @@ synthetic: false
 summary: Real 7-record evidence ledger ingested from ledger.jsonl and independently
   re-verified in yukti's chain scheme, anchored out of band (tip_anchor_json, namespace
   yukti-evidence-tip).
-assessment_date: '2026-12-20'
+assessment_date: '2026-12-24'
 provenance: provenance.json
 note: Evidence is the verbatim committed ledger. Its frozen expected scorecard sits
   beside the bundle as <name>.expected.scorecard.yaml once one is derived.

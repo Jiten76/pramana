@@ -7,7 +7,8 @@ For each real live-run bundle under demo/live/ it:
      or Sakshi import) and checks the out-of-band anchor, a detached SSH signature over
      the recomputed tip, against the pinned trust root;
   2. prints, from the ledger's own records, who declared the agent's limits, what the
-     independent logs saw, what Yukti decided after the run, and Sakshi's run verdict;
+     independent logs saw, what Yukti decided and when it was asked, and Sakshi's run
+     verdict. The pack's claim about when is checked against the log times;
   3. scores the bundle with the Pramana assessor and prints every control it could
      judge.
 
@@ -45,6 +46,42 @@ def _limits(env: dict) -> str:
     return "; ".join(parts)
 
 
+def _num(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def timing(decisions: list, logged: list) -> str:
+    """Say when Yukti was asked, from the pack, and check it against the independent logs.
+
+    The pack's own label is not taken on trust: "before each action" is only repeated when
+    every logged action can be paired with its own earlier decision about the same host.
+    A decision with no log entry (a hand-off, a deliverable) cannot be checked this way.
+    """
+    labels = {d.get("judged") for d in decisions}
+    if labels == {None} or not decisions:
+        return "the pack does not record when Yukti was asked"
+    if labels == {"after_run"}:
+        return "the pack records that Yukti was asked after the run"
+    if labels != {"before_action"}:
+        return f"the pack records mixed or unknown timing: {sorted(map(str, labels))}"
+    unmatched = 0
+    for host in {a.get("host") for a in logged}:
+        seen = [a.get("ts") for a in logged if a.get("host") == host]
+        asked = [d.get("ts") for d in decisions if d.get("host") == host]
+        if not all(map(_num, seen + asked)):
+            unmatched += len(seen)
+            continue
+        asked.sort()
+        for i, t in enumerate(sorted(seen)):
+            if i >= len(asked) or not asked[i] < t:
+                unmatched += 1
+    if unmatched:
+        return (f"NOT SUPPORTED: the pack says before each action, but {unmatched} of {len(logged)} "
+                "logged action(s) have no earlier decision")
+    return (f"asked before each action, per the pack; {len(logged)} of {len(logged)} logged "
+            "action(s) have an earlier decision")
+
+
 def report(bundle: Path, cat: dict) -> bool:
     entries = [json.loads(x) for x in (bundle / "ledger.jsonl").read_text().splitlines() if x.strip()]
     anchor_file = bundle / "TIP_ANCHOR.json"
@@ -77,10 +114,16 @@ def report(bundle: Path, cat: dict) -> bool:
         print(f"  {a.get('source')}: {a.get('method', '')} {a.get('host')}{a.get('path') or ''} "
               f"-> {a.get('status')} (principal {a.get('principal')}, t={a.get('ts')})")
 
-    print(f"What Yukti decided, after the run (engine {eng.get('engine')}, yukti {eng.get('yukti_version')})")
-    for d in (k.get("engine_decisions") or {}).get("decisions") or []:
+    decisions = (k.get("engine_decisions") or {}).get("decisions") or []
+    print(f"What Yukti decided (engine {eng.get('engine')}, yukti {eng.get('yukti_version')})")
+    print(f"  timing: {timing(decisions, inputs.get('independent') or [])}")
+    clock = (eng.get("timing") or {}).get("ts_clock")
+    if clock:
+        print(f"  t is a {clock}")
+    for d in decisions:
         who = f" by {', '.join(d['agents'])}" if d.get("agents") else ""
-        print(f"  {str(d.get('decision')).upper():5} {d.get('action')} to {d.get('host')} ({d.get('capability')}){who}")
+        print(f"  {str(d.get('decision')).upper():5} {d.get('action')} to {d.get('host')} ({d.get('capability')}){who}"
+              + (f" (t={d['ts']})" if d.get("ts") is not None else ""))
 
     run = k.get("run") or {}
     rec = k.get("reconciliation") or {}

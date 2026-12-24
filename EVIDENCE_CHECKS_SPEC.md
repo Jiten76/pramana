@@ -129,3 +129,7 @@ areas that already fail.
 The TR.CN01 failure on the delegation fixtures is a real finding, not a test artefact:
 Sakshi's `engine_decisions` record says who acted and what was done, but not when. The fix
 belongs in Sakshi (stamp each governed decision with its time), not in this check.
+
+Update, 2026-12-24: Sakshi 0.2.0 made that fix. The two real-model bundles under
+`demo/live/` were replaced with packs it recorded, and they pass TR.CN01. The two
+delegation fixtures are unchanged and still fail it, so the check stays tested both ways.
