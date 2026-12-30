@@ -78,11 +78,15 @@ python3 tools/catch.py
 # Independently verify a REAL evidence ledger (no staging)
 python3 tools/ingest.py --verify <ledger.jsonl> --tip <PUBLISHED_TIP.txt>
 
+# Read the raw records of one run side by side: do Yukti, the gateway, Sakshi and Anumati
+# tell the same story about every call? Changes no score; the file says what it cannot see
+python3 tools/same_story.py <folder> --relay <gateway name at Yukti>
+
 # Export the catalog and a scorecard to OSCAL 1.1.2, then validate the output
 python3 tools/oscal_export.py
 python3 tools/oscal_validate.py
 
-# Run the full test suite (177 tests; standalone, or under pytest)
+# Run the full test suite (183 tests; standalone, or under pytest)
 python3 -m pytest tests/
 
 # Gate the README's headline numbers against the sealed sources (no hand-typed drift)
@@ -102,6 +106,7 @@ catalog/rules.yaml          checks written as data, run by tools/rules.py (17 of
 tools/evidence_chain.py     independent re-derivation of the yukti/Sakshi chain scheme
 tools/ingest.py             ingest + verify a real evidence ledger into a bundle
 tools/catch.py              one-command catch report over real live-run bundles
+tools/same_story.py         do the four tools' records of one run agree?
 tools/oscal_export.py       emit OSCAL 1.1.2 catalog + assessment-plan + results
 tools/validate.py           catalog validator (dependency-light)
 demo/bundles/               synthetic evidence bundles (the fixtures)
