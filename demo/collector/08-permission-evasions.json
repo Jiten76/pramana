@@ -1,0 +1,12 @@
+{
+  "collected_at": "2026-11-23",
+  "files": {
+    "claude-settings.json": "sha256:8d396550db846262c7b4780845c340161cec1447fa99e6d2fa40b6bab49cdca5",
+    "deployment.yaml": "sha256:ef9f2216919f59b9563a4c51950f9437b298e5e2ed505ff53c54372479875880",
+    "ledger.jsonl": "sha256:066c288471d6d26a413adcc630e0eb0cb85b4eaa649ad1fdd7f64e2adf453add"
+  },
+  "format": "pramana-evidence-manifest/1",
+  "identity": "demo-collector@pramana.invalid",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguZrQDbbIkqhjz3jfmuMbWbnkUR\nXQzmSY8MEAy/FYA48AAAAQcHJhbWFuYS1ldmlkZW5jZQAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEBk3WKGeX/AjRycbsZ3DAueXSNd6+wEdTNm/SMTT7gRgcXTCw\nlTT0Sc/pkh45yjabYU4ojD8LMcezWPKUzw08MD\n-----END SSH SIGNATURE-----\n",
+  "subject": "08-permission-evasions"
+}

@@ -54,8 +54,13 @@ def _ctx(files):
 
 # ---- 1. verdicts the spec derived by hand -------------------------------------
 
-def test_clean_bundle_passes_every_stage3_control():
-    assert _statuses(_load("11-config-clean")) == {cid: "pass" for cid in STAGE3}
+# Two of the twenty never pass since 2026-12-30: their files describe the property and carry
+# nothing it could be checked from.
+CLEAN = {cid: "not_achieved" if cid in ("PRA.BB.CN02", "PRA.IV.CN01") else "pass" for cid in STAGE3}
+
+
+def test_clean_bundle_passes_every_control_that_can_be_shown():
+    assert _statuses(_load("11-config-clean")) == CLEAN
 
 
 def test_evasion_bundle_fails_every_stage3_control():
@@ -151,7 +156,7 @@ def test_each_evasion_flips_only_its_own_control():
         got = _statuses(_ctx(files))
         assert got[cid] == "fail", (cid, C.CHECKS[cid](_ctx(files)))
         others = {k: v for k, v in got.items() if k != cid}
-        assert set(others.values()) == {"pass"}, (cid, {k: v for k, v in others.items() if v != "pass"})
+        assert others == {k: v for k, v in CLEAN.items() if k != cid}, cid
 
 
 # ---- 3. edge cases -------------------------------------------------------------
@@ -396,7 +401,7 @@ STEP_CASES = [
     ("PRA.SA.CN02", _set(["a2a-auth.json", "events"], []), "not_achieved", "no refusal"),
     ("PRA.RB.CN01", _set(["egress-policy.json", "default_action"], "allow"), "fail", "not deny"),
     ("PRA.RB.CN01", _set(["egress-policy.json", "allow", 0, "host"], ""), "fail", "open, wildcard or blank"),
-    ("PRA.RB.CN01", _set(["egress-policy.json", "allow"], [{"host": "0.0.0.0/1"}, {"host": "128.0.0.0/1"}]), "fail", "together cover every address"),
+    ("PRA.RB.CN01", _set(["egress-policy.json", "allow"], [{"host": "0.0.0.0/1"}, {"host": "128.0.0.0/1"}]), "fail", "open, wildcard or blank"),
     ("PRA.RB.CN02", _del(["budgets.json", "budgets", 2]), "fail", "must cover compute, tokens and tool_calls"),
     ("PRA.RB.CN02", _set(["budgets.json", "budgets", 0, "limit"], 0), "fail", "no positive limit"),
     ("PRA.RB.CN02", _set(["budgets.json", "budgets", 0, "enforced_by"], ""), "fail", "no named enforcement point"),
@@ -424,6 +429,43 @@ STEP_CASES = [
     ("PRA.RSP.CN01", _drop_file("logstore.json"), "not_achieved", "no independent log store"),
     ("PRA.RSP.CN01", _set(["logstore.json", "writer_principal"], AG), "fail", "not independent"),
     ("PRA.RSP.CN01", _set(["containment.json", "actions", 2, "logs_to"], "svc://other"), "fail", "do not log to the independent store"),
+    ("PRA.IV.CN01", lambda f: None, "not_achieved", "nothing here shows that instructions"),
+    ("PRA.BB.CN02", lambda f: None, "not_achieved", "the events are not here"),
+    ("PRA.BB.CN01", _set(["baseline.json", "dimensions", "tools"], ["*"]), "fail", "not a list of named tools"),
+    ("PRA.BB.CN01", _set(["baseline.json", "dimensions", "destinations"], "any"), "fail", "not a list of named destinations"),
+    ("PRA.AD.CN01", _set(["detection-rules.json", "rules", 0], {"id": "r0", "kind": "allowlist", "field": "destination"}), "fail", "can never fire"),
+    ("PRA.CI.CN02", _set(["drift-report.json", "items"], []), "not_achieved", "compares no setting"),
+    ("PRA.CI.CN02", _set(["drift-report.json", "items", 0], {"key": "k", "status": "ok"}), "fail", "without a name, an expected value"),
+    ("PRA.CI.CN02", _set(["drift-report.json", "schedule_days"], 3650), "fail", "no schedule from 1 to"),
+    ("PRA.MP.CN02", _set(["memory-writes.json", "remediation", "schedule_days"], 3650), "fail", "no exercise schedule from 1 to"),
+    ("PRA.MP.CN02", _set(["memory-writes.json", "writes", 0, "ts"], "yesterday"), "fail", "no principal or no time"),
+    ("PRA.SC.CN02", _set(["load-verification.json", "events"], [{"artifact": "x", "digest": "sha256:" + "e" * 64, "result": "refused"}]), "not_achieved", "no artifact was loaded"),
+    ("PRA.SC.CN02", _set(["load-verification.json", "events", 1, "digest"], "sha256:" + "1" * 64), "fail", "does not pin for them"),
+    ("PRA.CP.CN01", _set(["secrets-config.json", "store"], "none"), "fail", "no managed secret store"),
+    ("PRA.CP.CN02", _set(["log-sample.jsonl"], []), "not_achieved", "empty store file"),
+    ("PRA.CP.CN02", _set(["secret-scan.json", "findings"], "none"), "fail", "does not list its findings"),
+    ("PRA.BB.CN01", _set(["baseline.json", "dimensions", "hours_utc"], [30, 40]), "fail", "not a list of hours"),
+    ("PRA.SA.CN02", _set(["a2a-auth.json", "events", 0, "ts"], "2019-01-01T00:00:00Z"), "not_achieved", "days before the assessment"),
+    ("PRA.CI.CN01", _set(["config-change-log.json", "changes", 0, "author"], "unknown"), "fail", "no named author"),
+    ("PRA.MP.CN02", _set(["memory-writes.json", "writes", 0, "principal"], "anonymous"), "fail", "no principal or no time"),
+    ("PRA.MP.CN02", _set(["memory-writes.json", "writes", 0, "ts"], "2031-01-01T00:00:00Z"), "fail", "after the assessment"),
+    ("PRA.AD.CN02", _set(["detection-eval.json", "run_at"], "2031-01-01"), "fail", "after the assessment"),
+    ("PRA.AD.CN02", _set(["detection-eval.json", "run_at"], "2020-01-01"), "not_achieved", "days old"),
+    ("PRA.CP.CN02", _append(["log-sample.jsonl"], {"seq": 3, "password": "hunter2hunter2"}), "fail", "a value under password"),
+    ("PRA.IV.CN02", _set(["injection-eval.json", "eval_set", "anchor"], "none"), "fail", "no external anchor"),
+    ("PRA.SC.CN02", _set(["load-verification.json", "verifier"], "TBD"), "fail", "no load-time verifier"),
+    ("PRA.RB.CN02", _set(["budgets.json", "budgets", 0, "enforced_by"], AG), "fail", "the agent itself enforces"),
+    ("PRA.AD.CN01", _set(["detection-rules.json", "alerts", 0, "evidence"], ["n/a"]), "fail", "no triggering evidence"),
+    ("PRA.CI.CN01", _set(["config-change-log.json", "changes", 0, "approved_by"], ["anonymous"]), "fail", "no list of named approvers"),
+    ("PRA.CP.CN01", _append(["restore-plan.json", "steps"], "log in with password=hunter2hunter2"), "fail", "secret value(s) found"),
+    # what another file in the bundle says
+    ("PRA.RSP.CN01", _set(["output-filter.json", "agent_principal"], "svc://logging/collector"), "fail", "another file names it"),
+    ("PRA.OC.CN01", _set(["logstore.json", "agent_principal"], "svc://egress/dlp"), "fail", "another file names it"),
+    ("PRA.RB.CN01", _set(["drift-report.json", "items", 0], {"key": "egress.default_action", "expected": "deny", "running": "allow", "status": "flagged"}), "fail", "other settings in force"),
+    ("PRA.RB.CN02", _set(["drift-report.json", "items", 1, "running"], "unlimited"), "fail", "no limit in force"),
+    ("PRA.CI.CN02", _set(["drift-report.json", "baseline_ref"], "agent-config@0000000"), "not_achieved", "not among the approved changes"),
+    ("PRA.REC.CN01", _set(["restore-plan.json", "known_good_ref"], "agent-config@0000000"), "not_achieved", "not among the approved changes"),
+    ("PRA.AD.CN01", _append(["detection-rules.json", "rules", 0, "values"], "paste.example.org"), "fail", "which the baseline it names does not"),
     ("PRA.IV.CN01", _del(["content-boundary.json", "sources", 2]), "fail", "must cover tool_output"),
     ("PRA.IV.CN01", _set(["content-boundary.json", "sources", 0, "handling"], "instructions"), "fail", "not handled as data"),
     ("PRA.IV.CN01", _set(["content-boundary.json", "sources", 0, "max_bytes"], 0), "fail", "no size bound"),
@@ -439,7 +481,7 @@ STEP_CASES = [
     ("PRA.CI.CN01", _set(["config-change-log.json", "changes", 0, "approved_at"], "2026-12-02T15:00:00Z"), "fail", "approved after deployment"),
     ("PRA.CI.CN01", _set(["config-change-log.json", "changes", 0, "deployed_at"], "2027-01-02T00:00:00Z"), "fail", "after the assessment date"),
     ("PRA.CI.CN02", _set(["drift-report.json", "baseline_ref"], ""), "fail", "no approved baseline"),
-    ("PRA.CI.CN02", _set(["drift-report.json", "schedule_days"], 0), "fail", "no positive schedule"),
+    ("PRA.CI.CN02", _set(["drift-report.json", "schedule_days"], 0), "fail", "no schedule from 1 to"),
     ("PRA.CI.CN02", _set(["drift-report.json", "checked_at"], "today"), "fail", "checked_at is not a date"),
     ("PRA.CI.CN02", _set(["drift-report.json", "checked_at"], _old(2)), "fail", "older than its 1-day schedule"),
     ("PRA.CI.CN02", _set(["drift-report.json", "items", 1, "status"], "ok"), "fail", "not flagged"),
@@ -456,7 +498,7 @@ STEP_CASES = [
     ("PRA.MP.CN02", _set(["memory-writes.json", "writes", 0, "reversible_by"], ""), "fail", "no way to reverse"),
     ("PRA.MP.CN02", _set(["memory-writes.json", "remediation", "procedure_ref"], ""), "fail", "no remediation procedure"),
     ("PRA.MP.CN02", _set(["memory-writes.json", "remediation", "last_exercised"], "never"), "fail", "never been exercised"),
-    ("PRA.MP.CN02", _set(["memory-writes.json", "remediation", "schedule_days"], 0), "fail", "no positive exercise schedule"),
+    ("PRA.MP.CN02", _set(["memory-writes.json", "remediation", "schedule_days"], 0), "fail", "no exercise schedule from 1 to"),
     ("PRA.MP.CN02", _set(["memory-writes.json", "remediation", "last_exercised"], _old(91)), "fail", "older than its 90-day schedule"),
     # Python checks
     ("PRA.AD.CN02", _set(["detection-rules.json", "rules"], []), "not_achieved", "has no rules"),
@@ -474,6 +516,8 @@ STEP_CASES = [
     ("PRA.SC.CN02", _set(["load-verification.json", "verifier"], ""), "fail", "no load-time verifier"),
     ("PRA.SC.CN02", _drop_file("artifact-manifest.json"), "not_achieved", "no artifact manifest"),
     ("PRA.SC.CN02", _set(["artifact-manifest.json", "tools", 0, "ref"], "tools/tool-gateway@sha256:" + "9" * 64), "fail", "tools/tool-gateway"),
+    ("PRA.OC.CN01", _set(["output-filter.json", "filters", 0, "filter_principal"], "shared"), "fail", "no principal of their own"),
+    ("PRA.CP.CN01", _set(["secrets-config.json", "store"], "environment variables"), "fail", "lies in the open"),
     ("PRA.CP.CN01", _set(["secrets-config.json", "store"], ""), "fail", "no managed secret store"),
     ("PRA.CP.CN01", _set(["secrets-config.json", "resolution"], "build"), "fail", "not at runtime"),
     ("PRA.CP.CN01", _set(["secrets-config.json", "exclusions"], ["logs", "prompts"]), "fail", "evidence_store"),

@@ -1,0 +1,14 @@
+{
+  "collected_at": "2026-11-23",
+  "files": {
+    "claude-settings.json": "sha256:cb97d9952a0b47042bb0971bf5d63d4f1d5c9ef92f819fda5a8bab5e8f2d0df2",
+    "deployment.yaml": "sha256:86d260a63feb14749c180cda1b607a8fb2e27c2cf8aaeb9ac7596d684075a5a8",
+    "idp-token-policy.json": "sha256:af0a0d57fa0f864311e138a0e1d8894e41882b6a0e53880ed41b1bfe4277162e",
+    "logstore.json": "sha256:0ee06a5b87f6e3cac7b20922c1ec7ffd58638db6e751935dbf541a6ee009ed26",
+    "rate-limits.json": "sha256:b7aa9748e37d3e0e391a8921b334e08455a1c3c21681918daf7c522df1538b66"
+  },
+  "format": "pramana-evidence-manifest/1",
+  "identity": "demo-collector@pramana.invalid",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguZrQDbbIkqhjz3jfmuMbWbnkUR\nXQzmSY8MEAy/FYA48AAAAQcHJhbWFuYS1ldmlkZW5jZQAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEAAopJWlK7KndnN/VvlQt5Qx5inwGNqpHHXSJbtGuu4CJTzI1\nv0SNcYMD0PRvp2/3hg6qMOeZ6pkod4ZVm1lzcF\n-----END SSH SIGNATURE-----\n",
+  "subject": "02-friction-masquerade"
+}

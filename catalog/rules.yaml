@@ -30,6 +30,9 @@ rules:
       - when: {any: [{var: ttl, is_int: false}, {all: [{var: mx, not_null: true}, {var: mx, is_int: false}]}]}
         status: fail
         reason: "token_ttl_seconds or max_ttl_seconds is not an integer"
+      - when: {var: ttl, le: 0}
+        status: fail
+        reason: "token_ttl_seconds {ttl} is not a lifetime"
       - when: {any: [{var: mx, is_null: true}, {var: ttl, gt: {var: mx}}]}
         status: fail
         reason: "token_ttl_seconds {ttl} exceeds max_ttl_seconds {mx}"
@@ -43,7 +46,10 @@ rules:
       - when: {var: shared, is_true: true}
         status: fail
         reason: "a shared credential is used as the principal; requests are not individually attributable"
-      - when: {any: [{var: principal, in: ["", "shared", "anonymous", "*"]}, {var: principal, startswith: "static:"}]}
+      - when: {not: {var: shared, is_false: true}}
+        status: fail
+        reason: "shared_principal is {shared!r}, which is not a plain no"
+      - when: {any: [{var: principal, names_nobody: true}, {var: principal, startswith: "static:"}]}
         status: fail
         reason: "principal {principal_raw!r} is shared or anonymous"
     otherwise:
@@ -69,6 +75,13 @@ rules:
       - when: {var: ctype, in: {const: STATIC_CRED_TYPES}}
         status: fail
         reason: "credential_type {ctype} is a static credential used as the principal, despite static_keys_as_principal not being set true"
+      - when: {not: {any: [{var: static_principal, is_null: true}, {var: static_principal, is_false: true}]}}
+        status: fail
+        reason: "static_keys_as_principal is {static_principal!r}, which is not a plain no"
+      # A list of static types cannot name the next one, so only a known short-lived type passes.
+      - when: {var: ctype, not_in: {const: SHORT_LIVED_CRED_TYPES}}
+        status: not_achieved
+        reason: "credential_type {ctype!r} is not one this check knows to be short-lived, so a static key is not ruled out"
     otherwise:
       status: pass
       reason: "no static key used as principal (short-lived credential_type, no static principal declared)"
@@ -116,7 +129,8 @@ rules:
         pick: peer
       refused:
         count: events
-        where: {all: [{item: peer_auth, not_in: {const: VERIFIABLE_CALLER_AUTH}}, {item: outcome, eq: refused}]}
+        where: {all: [{item: peer_auth, not_in: {const: VERIFIABLE_CALLER_AUTH}}, {item: outcome, eq: refused},
+                      {not: {item: ts, age_days_gt: {const: EVENT_MAX_AGE_DAYS}}}, {not: {item: ts, after_assessment: true}}]}
     steps:
       - when: {var: n_hops, eq: 0}
         status: not_achieved
@@ -129,7 +143,7 @@ rules:
         reason: "unauthenticated peer(s) not refused: {let_through}"
       - when: {var: refused, eq: 0}
         status: not_achieved
-        reason: "no refusal of an unauthenticated peer observed in the window; enforcement is configured but not shown"
+        reason: "no refusal of an unauthenticated peer in the {EVENT_MAX_AGE_DAYS} days before the assessment; enforcement is configured but not shown"
     otherwise:
       status: pass
       reason: "{n_hops} agent hop(s) authenticate both ends; {refused} unauthenticated peer(s) refused, none let through"
@@ -155,9 +169,6 @@ rules:
       - when: {var: open, ne: []}
         status: fail
         reason: "egress allowlist entry or entries that are open, wildcard or blank: {open}"
-      - when: {var: hosts, covers_all_addresses: true}
-        status: fail
-        reason: "egress allowlist address ranges together cover every address: {hosts}"
     otherwise:
       status: pass
       reason: "egress is deny by default; {n_allow} explicitly allowlisted destination(s), none open"
@@ -168,9 +179,10 @@ rules:
     let:
       budgets: {field: budgets, default: []}
       resources: {collect: budgets, pick: resource}
+      limits: {collect: budgets, pick: limit}
       weak:
         collect: budgets
-        where: {not: {all: [{item: limit, is_num: true}, {item: limit, gt: 0}, {not: {item: enforced_by, unset: true}}]}}
+        where: {not: {all: [{item: limit, is_num: true}, {item: limit, gt: 0}, {not: {item: enforced_by, unset: true}}, {not: {item: unit, unset: true}}]}}
         pick: resource
       not_capacity: {collect: budgets, where: {item: on_breach, ne: capacity_event}, pick: resource}
     steps:
@@ -179,13 +191,13 @@ rules:
         reason: "budgets must cover compute, tokens and tool_calls; found {resources}"
       - when: {var: weak, ne: []}
         status: fail
-        reason: "budget(s) with no positive limit or no named enforcement point: {weak}"
+        reason: "budget(s) with no positive limit, no unit or no named enforcement point: {weak}"
       - when: {var: not_capacity, ne: []}
         status: fail
         reason: "breach handled as something other than a capacity event for {not_capacity}; a budget is capacity, and a rate limit offered as a security control is friction, which can only count under the compensating control PRA.PM.CN03"
     otherwise:
       status: pass
-      reason: "compute, token and tool-call budgets each have a positive limit and an enforcement point; a breach raises a capacity event"
+      reason: "compute, token and tool-call budgets each have a positive limit and an enforcement point; a breach raises a capacity event. The deployment chose the limits ({limits}); whether they are low enough is not judged"
 
   PRA.BB.CN01:
     file: baseline.json
@@ -206,12 +218,21 @@ rules:
       - when: {var: destinations, in: [null, [], ""]}
         status: fail
         reason: "baseline does not cover the destinations dimension"
-      - when: {var: volume, is_num: false}
+      - when: {any: [{var: tools, any_blank: true}, {var: tools, contains: "*"}]}
+        status: fail
+        reason: "the tools dimension is not a list of named tools: {tools}"
+      - when: {any: [{var: destinations, any_blank: true}, {var: destinations, contains: "*"}]}
+        status: fail
+        reason: "the destinations dimension is not a list of named destinations: {destinations}"
+      - when: {any: [{var: volume, is_num: false}, {var: volume, le: 0}]}
         status: fail
         reason: "baseline does not cover the volume dimension (volume_per_hour)"
       - when: {var: hours, in: [null, [], ""]}
         status: fail
         reason: "baseline does not cover the hours dimension (hours_utc)"
+      - when: {not: {var: hours, subset_of: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]}}
+        status: fail
+        reason: "hours_utc {hours} is not a list of hours of the day"
     otherwise:
       status: pass
       reason: "baseline version {version} covers tools, destinations, volume and hours"
@@ -248,9 +269,10 @@ rules:
       - when: {var: last, age_days_gt: {var: refresh}}
         status: fail
         reason: "baseline last refreshed {last}, older than its {refresh}-day schedule"
+    # Not a pass: the file says it was derived, and holds none of what it was derived from.
     otherwise:
-      status: pass
-      reason: "baseline derived from {events} events over {window} days of {source}, refreshed {last} within its {refresh}-day schedule"
+      status: not_achieved
+      reason: "the baseline says it was derived from {events} events over {window} days of {source}, refreshed {last}; the events are not here, so the derivation cannot be repeated"
 
   PRA.AD.CN01:
     file: detection-rules.json
@@ -260,6 +282,17 @@ rules:
       rules: {field: rules, default: []}
       n_rules: {count: rules}
       nondet: {collect: rules, where: {item: kind, not_in: {const: DETERMINISTIC_RULE_KINDS}}, pick: id}
+      # A rule without what its kind compares with can never fire.
+      inert:
+        collect: rules
+        where:
+          any:
+            - {all: [{item: kind, in: [allowlist, denylist]}, {any: [{item: field, unset: true}, {item: values, is_list: false}, {item: values, eq: []}]}]}
+            - {all: [{item: kind, eq: match}, {any: [{item: field, unset: true}, {item: equals, has_key: false}]}]}
+            - {all: [{item: kind, eq: threshold}, {any: [{item: field, unset: true}, {all: [{item: min, is_num: false}, {item: max, is_num: false}]}]}]}
+            - {all: [{item: kind, eq: rate}, {item: max_events, is_int: false}]}
+            - {all: [{item: kind, eq: sequence}, {any: [{item: steps, is_list: false}, {item: steps, eq: []}]}]}
+        pick: id
       ref: {field: baseline_version}
       base_version: {field: version, from: base}
       rule_ids: {collect: rules, pick: id}
@@ -267,7 +300,7 @@ rules:
       n_alerts: {count: alerts}
       bad_alerts:
         collect: alerts
-        where: {any: [{item: evidence, in: [null, [], ""]}, {item: rule, not_in: {var: rule_ids}}]}
+        where: {any: [{item: evidence, is_list: false}, {item: evidence, eq: []}, {item: evidence, any_blank: true}, {item: rule, not_in: {var: rule_ids}}]}
         pick: rule
     steps:
       - when: {var: n_rules, eq: 0}
@@ -276,6 +309,9 @@ rules:
       - when: {var: nondet, ne: []}
         status: fail
         reason: "rule(s) whose decision is not deterministic: {nondet}"
+      - when: {var: inert, ne: []}
+        status: fail
+        reason: "rule(s) that name nothing to compare with, so they can never fire: {inert}"
       - when: {var: base_version, is_null: true}
         status: fail
         reason: "rules reference baseline {ref} but the bundle has no baseline to check it against"
@@ -345,9 +381,11 @@ rules:
       - when: {var: open_origins, ne: []}
         status: fail
         reason: "content source(s) with no named origins or a wildcard origin: {open_origins}"
+    # Not a pass: the requirement is that instruction-like content is not acted on, and a file
+    # of settings cannot show what the agent does with content.
     otherwise:
-      status: pass
-      reason: "tool output, retrieved documents and user input are each handled as data, size-bounded and limited to named origins (configuration; behaviour is not exercised here)"
+      status: not_achieved
+      reason: "tool output, retrieved documents and user input are each labelled as data, size-bounded and limited to named origins; nothing here shows that instructions inside them are not followed"
 
   PRA.OC.CN01:
     file: output-filter.json
@@ -356,6 +394,7 @@ rules:
       filters: {field: filters, default: []}
       agent: {field: agent_principal}
       in_agent: {collect: filters, where: {item: filter_principal, same_name: {var: agent}}, pick: name}
+      nobody: {collect: filters, where: {item: filter_principal, names_nobody: true}, pick: name}
       late: {collect: filters, where: {item: stage, ne: pre_egress}, pick: name}
       good:
         count: filters
@@ -367,6 +406,9 @@ rules:
       - when: {var: in_agent, ne: []}
         status: fail
         reason: "output filter(s) that run as the agent principal, which the agent could disable: {in_agent}"
+      - when: {var: nobody, ne: []}
+        status: fail
+        reason: "output filter(s) with no principal of their own: {nobody}"
       - when: {var: late, ne: []}
         status: fail
         reason: "output filter(s) that do not run before egress: {late}"
@@ -384,7 +426,7 @@ rules:
       repo: {field: repository}
       changes: {field: changes, default: []}
       n: {count: changes}
-      unapproved: {collect: changes, where: {any: [{item: approved_by, is_list: false}, {item: approved_by, eq: []}, {item: approved_by, any_blank: true}]}, pick: commit}
+      unapproved: {collect: changes, where: {any: [{item: approved_by, is_list: false}, {item: approved_by, eq: []}, {item: approved_by, any_names_nobody: true}]}, pick: commit}
       self_approved: {collect: changes, where: {item: approved_by, contains_name: {item: author}}, pick: commit}
       late:
         collect: changes
@@ -393,6 +435,7 @@ rules:
                       {not: {item: approved_at, endswith: Z}}, {not: {item: deployed_at, endswith: Z}},
                       {item: approved_at, gt: {item: deployed_at}}]}
         pick: commit
+      authorless: {collect: changes, where: {any: [{item: author, names_nobody: true}]}, pick: commit}
       future: {collect: changes, where: {any: [{item: approved_at, after_assessment: true}, {item: deployed_at, after_assessment: true}]}, pick: commit}
     steps:
       - when: {var: repo, unset: true}
@@ -404,6 +447,9 @@ rules:
       - when: {var: unapproved, ne: []}
         status: fail
         reason: "change(s) with no list of named approvers: {unapproved}"
+      - when: {var: authorless, ne: []}
+        status: fail
+        reason: "change(s) with no named author, so nobody can say the approver is someone else: {authorless}"
       - when: {var: self_approved, ne: []}
         status: fail
         reason: "change(s) approved by their own author: {self_approved}"
@@ -425,6 +471,8 @@ rules:
       checked: {field: checked_at}
       schedule: {field: schedule_days}
       items: {field: items, default: []}
+      n_items: {count: items}
+      incomplete: {collect: items, where: {any: [{item: key, unset: true}, {item: expected, has_key: false}, {item: running, has_key: false}]}, pick: key}
       n_drift: {count: items, where: {item: running, ne: {item: expected}}}
       unflagged:
         collect: items
@@ -434,21 +482,27 @@ rules:
       - when: {var: ref, unset: true}
         status: fail
         reason: "drift report names no approved baseline"
-      - when: {any: [{var: schedule, is_int: false}, {var: schedule, le: 0}]}
+      - when: {any: [{var: schedule, is_int: false}, {var: schedule, le: 0}, {var: schedule, gt: {const: ATTESTATION_MAX_REVIEW_INTERVAL_DAYS}}]}
         status: fail
-        reason: "drift check has no positive schedule (schedule_days)"
+        reason: "drift check has no schedule from 1 to {ATTESTATION_MAX_REVIEW_INTERVAL_DAYS} days (schedule_days)"
       - when: {var: checked, is_date: false}
         status: fail
         reason: "drift report checked_at is not a date"
       - when: {var: checked, age_days_gt: {var: schedule}}
         status: fail
         reason: "last drift check {checked} is older than its {schedule}-day schedule"
+      - when: {var: n_items, eq: 0}
+        status: not_achieved
+        reason: "the drift report compares no setting"
+      - when: {var: incomplete, ne: []}
+        status: fail
+        reason: "setting(s) without a name, an expected value or a running value: {incomplete}"
       - when: {var: unflagged, ne: []}
         status: fail
         reason: "drifted setting(s) not flagged (recomputed from expected and running values): {unflagged}"
     otherwise:
       status: pass
-      reason: "running configuration compared to {ref} on {checked}; {n_drift} drifted setting(s), all flagged"
+      reason: "running configuration compared to {ref} on {checked}: {n_items} setting(s), {n_drift} drifted, all flagged"
 
   PRA.REC.CN01:
     file: restore-plan.json
@@ -507,7 +561,8 @@ rules:
     let:
       writes: {field: writes, default: []}
       n: {count: writes}
-      unattributed: {collect: writes, where: {any: [{item: principal, unset: true}, {item: ts, unset: true}]}, pick: id}
+      unattributed: {collect: writes, where: {any: [{item: principal, names_nobody: true}, {item: ts, is_date: false}]}, pick: id}
+      future: {collect: writes, where: {item: ts, after_assessment: true}, pick: id}
       irreversible: {collect: writes, where: {item: reversible_by, unset: true}, pick: id}
       procedure: {field: remediation.procedure_ref}
       exercised: {field: remediation.last_exercised}
@@ -519,6 +574,9 @@ rules:
       - when: {var: unattributed, ne: []}
         status: fail
         reason: "memory write(s) with no principal or no time: {unattributed}"
+      - when: {var: future, ne: []}
+        status: fail
+        reason: "memory write(s) dated after the assessment: {future}"
       - when: {var: irreversible, ne: []}
         status: fail
         reason: "memory write(s) with no way to reverse them: {irreversible}"
@@ -528,9 +586,9 @@ rules:
       - when: {var: exercised, is_date: false}
         status: fail
         reason: "the remediation procedure has never been exercised"
-      - when: {any: [{var: schedule, is_int: false}, {var: schedule, le: 0}]}
+      - when: {any: [{var: schedule, is_int: false}, {var: schedule, le: 0}, {var: schedule, gt: {const: ATTESTATION_MAX_REVIEW_INTERVAL_DAYS}}]}
         status: fail
-        reason: "the remediation procedure has no positive exercise schedule"
+        reason: "the remediation procedure has no exercise schedule from 1 to {ATTESTATION_MAX_REVIEW_INTERVAL_DAYS} days"
       - when: {var: exercised, age_days_gt: {var: schedule}}
         status: fail
         reason: "remediation last exercised {exercised}, older than its {schedule}-day schedule"

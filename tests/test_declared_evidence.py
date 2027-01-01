@@ -31,7 +31,7 @@ def _control(card: dict, cid: str) -> dict:
 
 def _assess(bundle: Path) -> dict:
     name, ctx = A.load_bundle(bundle)
-    return A.assess(CATALOG, name, ctx)
+    return A.assess(CATALOG, name, ctx, A.S.load_policy(A.DEMO_POLICY))
 
 
 def test_removing_declared_evidence_fails_the_control_closed(tmp_path: Path) -> None:
@@ -43,8 +43,14 @@ def test_removing_declared_evidence_fails_the_control_closed(tmp_path: Path) -> 
     (bundle / "mcp-allowlist.json").unlink()  # declared in deployment.yaml for PRA.PM.CN01
 
     after = _control(_assess(bundle), "PRA.PM.CN01")
-    assert after["status"] == "not_achieved"
-    assert after["reason"] == "declared evidence missing from the bundle: mcp-allowlist.json"
+    assert after["status"] == "fail"
+    assert after["reason"] == "collected and signed, but not handed in: mcp-allowlist.json"
+
+    # Without a signed manifest the deployment's own index is what still names the file.
+    name, ctx = A.load_bundle(bundle)
+    unsigned = _control(A.assess(CATALOG, name, ctx, A.S.Policy(as_of="2026-11-23")), "PRA.PM.CN01")
+    assert unsigned["status"] == "not_achieved"
+    assert unsigned["reason"] == "declared evidence missing from the bundle: mcp-allowlist.json"
 
 
 def test_a_complete_bundle_is_scored_exactly_as_before(tmp_path: Path) -> None:

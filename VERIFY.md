@@ -45,7 +45,7 @@ git -c gpg.ssh.allowedSignersFile=/tmp/pramana_allowed_signers verify-tag "$TAG"
 Expected output:
 
 ```
-tag: freeze-instruments-2026-12-20
+tag: freeze-instruments-2026-12-30
 Good "git" signature for 34012423+Jiten76@users.noreply.github.com with ED25519 key SHA256:H7P0E5VGLTFE3/1sLrzFUiwXZ0q9FZ6Jyklpz0+xv3E
 ```
 
@@ -61,11 +61,24 @@ shasum -a 256 demo/instruments.lock.yaml
 recorded in the tag message, which you can read in full with `git tag -v "$TAG"`:
 
 ```
-66e8e451bd90909c8d2883b7fbce1847f0eeee7c9c5a6f6c11e37401d8d53721  demo/instruments.lock.yaml
+9820d1e6a06423fc82b97d884cc9c3c6ff8fbaa002102ffa88aab4cf1703d7fb  demo/instruments.lock.yaml
 ```
 
-If both match, the oracle you are about to reproduce is the sealed, signed one, byte for
-byte.
+Last, confirm that the files on disk are the ones the lock names:
+
+```bash
+python3 tools/freeze.py --check
+```
+
+Expected:
+
+```
+every instrument on disk is the one in the lock
+```
+
+If all three match, the oracle you are about to reproduce is the sealed, signed one, byte for
+byte. If the newest tag is `freeze-instruments-2026-12-20`, the owner has not yet signed the
+lock of 2026-12-30: that older tag seals the older lock file, and the two hashes differ.
 
 ## 2. Run the test suite
 
@@ -76,7 +89,7 @@ python3 -m pytest tests/ -q
 Expected (last line):
 
 ```
-183 passed
+217 passed
 ```
 
 No pytest installed? Each test file also runs standalone, for example
@@ -125,6 +138,9 @@ the same verifier refuses to stage it at all.)
 - The suite passes and the assessor reproduces every frozen scorecard deterministically
   (steps 2 and 3).
 - A barrier control fails closed on insufficient evidence (step 4).
+
+What this does not prove: that Pramana cannot be misled. `python3 tests/semantic_sweep.py`
+tries the known ways, and the README lists what can still be faked.
 
 No step trusts Pramana's own say-so: the oracle is checked against an independent
 signature, and the real ledger is re-verified from its raw bytes.

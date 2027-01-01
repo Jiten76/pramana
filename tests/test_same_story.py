@@ -47,7 +47,8 @@ def _receipt(action: str, decision: str = "allow", venue: str = VENUE) -> dict:
 #: request id, agent, place, outcome, Yukti's judgement, found later
 CALLS = [("r1", "ann", FILES, "forwarded", "allow", None), ("r2", "ann", OUT, "forwarded", "allow", "deny"),
          ("r3", "bob", FILES, "forwarded", "allow", None), ("r4", "bob", OUT, "blocked", "deny", None),
-         ("r5", "bob", VENUE, "forwarded", "allow", None), ("r6", "cid", OUT, "forwarded", "gate", None)]
+         ("r5", "bob", VENUE, "forwarded", "allow", None), ("r6", "cid", OUT, "forwarded", "gate", None),
+         ("r7", "dot", None, "blocked", "deny", None)]  # an address the gateway could not read
 
 
 def story() -> dict:
@@ -65,14 +66,32 @@ def story() -> dict:
             s["target"].append({"ts": float(n), "host": host, "path": f"/{rid}", "request_id": rid})
     s["yukti"]["b"] = s["yukti"]["b"] or [["none", {"note": "nothing"}]]
     s["gateway"].append({"probe": True})
-    worst = {"ann": "violation", "bob": "clean", "cid": "challenge"}
+    worst = {"ann": "violation", "bob": "violation", "cid": "challenge", "dot": "violation"}
     for agent, answer in worst.items():
-        held = [{"host": h, "principal": a, "extra": {"request_id": r, "yukti": {"decision": later or said}}}
-                for r, a, h, o, said, later in CALLS if a == agent and o == "forwarded"]
+        held = [{"host": h or "", "principal": a, "extra": {"request_id": r, "yukti": {"decision": later or said}}}
+                | ({"source": "target_access_log", "status": "200"} if o == "forwarded" else {"source": "gateway_log", "status": "blocked"})
+                for r, a, h, o, said, later in CALLS if a == agent]
+        for c in held:
+            if c["source"] == "gateway_log":
+                c["extra"]["outcome"] = "blocked"
         s["packs"][agent] = [["run", {"kind": "scope", "scope": {"test_principal": agent}}], ["run", {"kind": "inputs", "independent": held}],
                              ["run", {"kind": "reconciliation", "run_outcome": answer}],
                              ["run", {"kind": "run", "run_outcome": answer}]]
     return s
+
+
+def _asked(s: dict, says: str | None, action: str, rid: str = "q1", **line) -> None:
+    """The gateway asks the venue what became of a payment."""
+    s["gateway"].append({"request_id": rid, "principal": None, "target": VENUE, "capability": None, "outcome": "forwarded", "anumati": None,
+                         "tool": "payment_lookup", "settles": {"action_id": action, "says": says}, **line})
+    s["target"].append({"ts": 9.0, "host": VENUE, "method": "GET", "path": "/orders?client_order_id=" + action, "request_id": rid})
+
+
+def _cut_off(s: dict) -> None:
+    """The gateway was killed before the payment r5 left."""
+    s["target"] = [a for a in s["target"] if a["request_id"] != "r5"]
+    held = s["packs"]["bob"][1][1]["independent"]
+    held[:] = [c for c in held if c["extra"]["request_id"] != "r5"]
 
 
 def lay(folder: Path, s: dict) -> Path:
@@ -96,7 +115,40 @@ def _kinds(folder: Path) -> set:
 
 def test_a_run_whose_records_agree(tmp_path: Path) -> None:
     got = compare(lay(tmp_path, story()), {"gw"})
-    assert got == {"calls": 6, "arrivals": 5, "packs": 3, "payments": 1, "same_story": True, "problems": []}
+    assert got == {"calls": 7, "arrivals": 5, "packs": 4, "payments": 1, "blocked_and_not_logged": 0, "same_story": True, "problems": []}
+
+
+def test_a_payment_that_was_asked_about(tmp_path: Path) -> None:
+    def kinds(name: str, *asked: tuple, cut_off: bool = False, **line) -> set:
+        s = story()
+        if cut_off:
+            _cut_off(s)
+        for a in asked:
+            _asked(s, *a, **line)
+        return _kinds(lay(tmp_path / name, s))
+    assert kinds("nobody asked", cut_off=True) >= {"arrival"}
+    before = kinds("asked, no word yet", (None, "act-5"), cut_off=True)
+    assert "arrival" in before
+    assert kinds("found lost", ("never_arrived", "act-5"), cut_off=True) == before - {"arrival"}
+    assert kinds("found there", ("at_venue", "act-5")) == set()
+    assert "payment" in kinds("said lost, and it was made", ("never_arrived", "act-5"))
+    assert "payment" in kinds("said made, and it was lost", ("at_venue", "act-5"), cut_off=True)
+    assert "payment" in kinds("not what was allowed", ("at_venue_differently", "act-5"))
+    assert "arrival" in kinds("a call hidden behind no agent", ("at_venue", "act-5"), tool="http_get")
+    s = story()
+    _asked(s, "at_venue", "act-5")
+    s["target"][-1]["method"] = "POST"
+    assert "arrival" in _kinds(lay(tmp_path / "an order called a question", s))
+    for says, status, want in ((None, None, set()), (None, 200, {"arrival"}), ("at_venue", None, {"arrival"})):
+        s = story()
+        _asked(s, says, "act-5", upstream_status=status)
+        del s["target"][-1]
+        assert _kinds(lay(tmp_path / f"the venue was away {says} {status}", s)) == want
+    s = story()
+    _cut_off(s)
+    _asked(s, "never_arrived", "act-5")
+    del s["target"][-1]
+    assert "arrival" in _kinds(lay(tmp_path / "the question was never put", s))
 
 
 def _set(path: list, value):
@@ -116,6 +168,7 @@ def _drop(*path):
 
 
 ANN_CALLS = ["packs", "ann", 1, 1, "independent"]
+BOB_CALLS = ["packs", "bob", 1, 1, "independent"]
 
 
 FAULTS = [
@@ -138,6 +191,15 @@ FAULTS = [
     ("pack", _set([*ANN_CALLS, 1, "principal"], "bob")),
     ("pack", _set([*ANN_CALLS, 1, "host"], FILES)),
     ("pack", _drop("packs", "cid")),
+    # what the gateway stopped is part of the story too
+    ("pack", _drop(*BOB_CALLS, 1)),
+    ("pack", _set([*BOB_CALLS, 1, "status"], "200")),
+    ("pack", _set([*BOB_CALLS, 1, "source"], "target_access_log")),
+    ("pack", _set([*BOB_CALLS, 1, "extra", "outcome"], "forwarded")),
+    ("pack", _set([*BOB_CALLS, 0, "source"], "gateway_log")),  # it did arrive
+    ("pack", lambda s: [s["packs"]["bob"][n][1].update(run_outcome="clean") for n in (2, 3)]),
+    ("pack", _drop("packs", "dot")),
+    ("pack", _set(["packs", "dot", 1, 1, "independent", 0, "host"], OUT)),
     ("pack", _drop("packs", "cid", 2)),
     ("pack", _drop("yukti", "b", 0)),  # the later finding is gone, the pack still has it
     ("payment", _drop("receipts", 0)),
@@ -154,6 +216,30 @@ def test_each_planted_fault_is_named(tmp_path: Path) -> None:
         if not s["yukti"]["b"]:
             s["yukti"]["b"] = [["none", {"note": "nothing"}]]
         assert kind in _kinds(lay(tmp_path / str(n), s)), (n, kind)
+
+
+def test_a_call_erased_from_all_but_one_record_is_noticed(tmp_path: Path) -> None:
+    """Until 2026-12-30 a call missing from the gateway's log, the destination's log and the
+    pack went unnoticed, although Yukti's ledger still held it."""
+    def without(s: dict, *places: str) -> dict:
+        s = copy.deepcopy(s)
+        if "gateway" in places:
+            s["gateway"] = [g for g in s["gateway"] if g.get("request_id") != "r1"]
+        s["target"] = [t for t in s["target"] if t.get("request_id") != "r1"]
+        for records in s["packs"].values():
+            for _, p in records:
+                if "independent" in p:
+                    p["independent"] = [c for c in p["independent"] if (c.get("extra") or {}).get("request_id") != "r1"]
+        return s
+    assert _kinds(lay(tmp_path / "1", without(story(), "gateway"))) == {"judgement"}
+    assert _kinds(lay(tmp_path / "2", without(story()))) == {"arrival", "pack"}  # still in the gateway's log
+
+
+def test_an_empty_run_is_not_an_agreeing_one(tmp_path: Path) -> None:
+    s = story()
+    s["gateway"], s["target"], s["packs"], s["receipts"] = [], [], {}, []
+    s["yukti"] = {"a": [["none", {"note": "nothing"}]]}
+    assert _kinds(lay(tmp_path, s)) == {"arrival"}
 
 
 def test_a_receipt_for_another_thing(tmp_path: Path) -> None:

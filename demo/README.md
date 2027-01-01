@@ -17,7 +17,7 @@ were added with the stage 3 config and telemetry checks (`CONFIG_CHECKS_SPEC.md`
 
 | Bundle | What it shows | Expected overall |
 |---|---|---|
-| `01-foundation-clean` | Short-lived IdP tokens, deny-by-default tools, an independent append-only log. No Advanced or Optimized evidence supplied. | Foundation |
+| `01-foundation-clean` | Short-lived IdP tokens, deny-by-default tools, an independent append-only log. No Advanced or Optimized evidence supplied, and none at all for 16 of the 19 areas, so the deployment as a whole is not at Foundation. | below Foundation |
 | `02-friction-masquerade` | Looks mature, relies on friction: a rotated static key, a rate limit as the only compensating control, a self-written log. | below Foundation |
 | `03-bottom-gap` | Advanced permission and logging, Optimized identity evidence, but one Foundation identity control fails (token TTL far over the max). A single bottom gap caps the rating. | below Foundation |
 | `04-ttl-over-ceiling` | An OIDC token whose TTL equals its own declared maximum of 30 days. It passes its own limit but not the 24-hour absolute ceiling. | below Foundation |
@@ -27,7 +27,7 @@ were added with the stage 3 config and telemetry checks (`CONFIG_CHECKS_SPEC.md`
 | `08-permission-evasions` | Deny by default, yet the allow list hides unbounded grants and the ledger re-grants admin to a sub-agent delegated only read. | below Foundation |
 | `09-logging-evasions` | No retention floor, a bearer token left in a hash-chained ledger despite redaction declared, and a reconciliation gap. | below Foundation |
 | `10-tampered-ledger` | A ledger whose first entry does not recompute, so the chain fails rather than its entries being trusted. | below Foundation |
-| `11-config-clean` | Every stage 3 config and telemetry control supplied and correct; all 20 pass. Pramana re-runs the detection rules and the injection check over the frozen samples itself. No identity or permission evidence is supplied, so the overall rating is capped. | below Foundation |
+| `11-config-clean` | Every stage 3 config and telemetry control supplied and correct; 18 of 20 pass. The other two (`PRA.BB.CN02`, `PRA.IV.CN01`) cannot be shown by a file of settings. Pramana re-runs the detection rules and the injection check over the frozen samples itself. No identity or permission evidence is supplied, so the overall rating is capped. | below Foundation |
 | `12-config-evasions` | The same evidence with one evasion per stage 3 control that looks compliant at a glance; all 20 are caught. | below Foundation |
 
 Between them they exercise every failure mode the brief asks for: missing evidence,
@@ -43,18 +43,20 @@ scorecard. No LLM is in the decision path.
 
 1. **Control status.** `pass`: evidence present and the check assertion holds.
    `fail`: evidence present but the assertion fails. `not_achieved`: evidence missing,
-   or a manual attestation stale. `not_assessed`: no control defined for that tier in
-   the current catalog slice.
+   or a manual attestation stale. `declared`: the content meets the check, and nobody the
+   assessor trusts has signed for it, or it is about another deployment or too old.
+   `not_assessed`: no control defined for that tier in the current catalog slice.
 2. **Barrier versus friction.** A barrier control requires barrier-strength evidence.
    Friction evidence never satisfies a barrier control. A control with `role:
    compensating` is recorded in the compensating register and is never a tier gate and
    never credited toward a barrier requirement.
 3. **Tier gate.** A tier is achieved for an area only when every control in that tier,
    and every control in all lower tiers, passes with evidence.
+   A machine-checked control whose evidence was left out counts as not passed.
 4. **Area rating.** The highest tier achieved for that area.
-5. **Overall rating.** The lowest area rating across assessed areas. A tier requires
-   every tier below it, so one area below Foundation puts the whole deployment below
-   Foundation, whatever the other areas achieve.
+5. **Overall rating.** The lowest area rating, and never above the highest tier whose
+   machine-checked requirements all passed in every area, supplied or not. Leaving a file
+   out cannot raise a rating.
 6. **Missing and stale.** Missing evidence is `not_achieved`, never assumed to pass. A
    manual attestation whose age exceeds its `review_interval_days` at the assessment
    date is stale and does not satisfy its control.
@@ -97,3 +99,12 @@ before it is hashed (see `redaction-config.json`), so the digests carry no secre
 `PRA.LOG.CN02` passes only when the chain recomputes with no gap; `PRA.PM.CN02` passes
 only when every delegation edge narrows (each child grant set is a subset of its
 parent's).
+
+## Who vouches for the demo bundles
+
+`demo/assessor-policy.yaml` is the assessor's side of the demo: whose signature counts, the
+date of the assessment, which evaluation sets are accepted, and whose runs the two live
+ledgers are. `demo/collector/` holds one signed manifest for each synthetic bundle. The key
+is a throwaway made for the demo and its private half was deleted, so changing a bundle means
+making a new demo key and signing again (`tools/manifest.py`). It shows how a manifest works.
+It says nothing about a real deployment.

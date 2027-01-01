@@ -1,0 +1,11 @@
+{
+  "collected_at": "2026-11-23",
+  "files": {
+    "deployment.yaml": "sha256:b6bd6fa76a42a345213ed9f802778992fbdc9611e83ac7a5c03f19dee415d648",
+    "idp-token-policy.json": "sha256:1077e52d3c6d4de340126375d3c5b533a8071c99628d5eed2d28402d7891bfdd"
+  },
+  "format": "pramana-evidence-manifest/1",
+  "identity": "demo-collector@pramana.invalid",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguZrQDbbIkqhjz3jfmuMbWbnkUR\nXQzmSY8MEAy/FYA48AAAAQcHJhbWFuYS1ldmlkZW5jZQAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEDAMw+2uMSAbbk05mfbUEZ0FnYmMAnwtGEB7fheS3zjfV7TLC\n/thZ8jKOGcw2U1Q5BX9j8kkk2lWGp+Q2imwLsI\n-----END SSH SIGNATURE-----\n",
+  "subject": "06-static-key-crosswire"
+}

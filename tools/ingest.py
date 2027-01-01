@@ -59,7 +59,7 @@ except ImportError:
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evidence_chain import (  # noqa: E402
-    ChainVerification, is_yukti_chain, verify_chain,
+    ChainVerification, is_yukti_chain, strict_loads, verify_chain,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,7 +67,7 @@ _HEX64 = re.compile(r"\b([0-9a-f]{64})\b")
 
 
 def _load_entries(path: Path) -> list:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [strict_loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def _read_tip(tip_path: Path | None) -> str | None:

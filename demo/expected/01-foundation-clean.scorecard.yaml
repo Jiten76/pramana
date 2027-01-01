@@ -8,6 +8,8 @@ frozen_before_assessor: true
 errata:
   - date: "2026-12-02"
     note: "Re-frozen under the engine-hardening pass (HARDENING_SPEC.md). Machine verdicts unchanged. The bundle's claude-settings.json gained an affirmative ambient_credentials declaration so PM.CN01 now earns its pass from evidence under the stricter check rather than from the check not looking."
+  - date: "2026-12-30"
+    note: "Overall rating corrected from Foundation to below Foundation. The deployment supplies evidence for 3 of the 19 areas, and the old rule rated only the areas it supplied, so handing in less could only help. Control verdicts and area ratings unchanged."
 status_legend: "pass = evidence present and the assertion holds; fail = evidence present but the assertion fails; not_achieved = evidence missing or an attestation stale; not_assessed = no control defined for that tier in this catalog slice"
 
 areas:
@@ -44,8 +46,9 @@ areas:
       Advanced: not_achieved
       Optimized: not_achieved
 
-overall_rating: "Foundation"
+overall_rating: "below Foundation"
 compensating_controls: []
 friction_substitutions: []
 failure_modes_demonstrated:
+  - "Three areas at Foundation do not make a deployment Foundation while the Foundation controls of the other areas have no evidence."
   - "Missing Advanced and Optimized evidence is reported as not_achieved, never assumed to pass."

@@ -139,8 +139,10 @@ def test_mea01_not_assessed_without_metrics():
     assert C.check_mea_01(ctx({}))["status"] == "not_assessed"
 
 
-def test_mea01_complete_passes():
-    assert C.check_mea_01(ctx({"posture-metrics.json": _good_metrics()}))["status"] == "pass"
+def test_mea01_typed_in_metrics_never_pass():
+    """This passed until 2026-12-30. The numbers are typed into a file, and nothing in the
+    bundle lets Pramana compute them again."""
+    assert C.check_mea_01(ctx({"posture-metrics.json": _good_metrics()}))["status"] == "not_achieved"
 
 
 def test_mea01_missing_dwell_time_fails():
@@ -166,17 +168,18 @@ def test_areas_engage_only_with_evidence():
     """A clean pack rates neither new area; add a good manifest + metrics and both
     areas rate, with no other area disturbed."""
     name, c = A.load_bundle(A.BUNDLES / "01-foundation-clean")
-    base = A.assess(CATALOG, name, c)
+    base = A.assess(CATALOG, name, c, A.S.load_policy(A.DEMO_POLICY))
     assert "supply chain" not in base["areas"]
     assert "measurement" not in base["areas"]
 
-    c.files["artifact-manifest.json"] = {"model": {"ref": "m", "digest": GOOD_DIGEST}}
+    c.files["artifact-manifest.json"] = {"model": {"ref": "m", "digest": GOOD_DIGEST},
+                                        "mcp_servers": [{"name": "docs-readonly", "digest": GOOD_DIGEST}]}
     c.files["posture-metrics.json"] = _good_metrics()
-    sc = A.assess(CATALOG, name, c)
-    assert sc["areas"]["supply chain"]["controls"]["PRA.SC.CN01"]["status"] == "pass"
-    assert sc["areas"]["supply chain"]["rating"] == "Foundation"
-    assert sc["areas"]["measurement"]["controls"]["PRA.MEA.CN01"]["status"] == "pass"
-    assert sc["areas"]["measurement"]["tier_gates"]["Advanced"] == "achieved"
+    sc = A.assess(CATALOG, name, c, A.S.load_policy(A.DEMO_POLICY))
+    assert sc["areas"]["supply chain"]["controls"]["PRA.SC.CN01"]["status"] == "declared"   # not in the signed manifest
+    assert sc["areas"]["supply chain"]["rating"] == "below Foundation"
+    assert sc["areas"]["measurement"]["controls"]["PRA.MEA.CN01"]["status"] == "not_achieved"
+    assert sc["areas"]["measurement"]["tier_gates"]["Advanced"] == "not_achieved"
     # coverage counts every registered check (12, six stage 2 evidence checks, 20 stage 3 config checks)
     assert sc["catalog_coverage"]["machine_checked"] == 38
 
@@ -191,7 +194,7 @@ def test_frozen_baselines_byte_identical():
     assert len(predated) == 10
     for bdir in predated:
         name, c = A.load_bundle(bdir)
-        sc = A.assess(CATALOG, name, c)
+        sc = A.assess(CATALOG, name, c, A.S.load_policy(A.DEMO_POLICY))
         frozen = yaml.safe_load((A.EXPECTED / f"{name}.scorecard.yaml").read_text(encoding="utf-8"))
         assert A.machine_view(sc) == A.machine_view(frozen), name
         assert "supply chain" not in sc["areas"], name

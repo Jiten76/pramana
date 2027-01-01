@@ -36,7 +36,7 @@ LIVE_BUNDLES = sorted(p for p in LIVE.iterdir() if p.is_dir())
 
 def _assess(bundle_dir: Path) -> dict:
     name, ctx = A.load_bundle(bundle_dir)
-    return A.assess(CATALOG, name, ctx)
+    return A.assess(CATALOG, name, ctx, A.S.load_policy(A.DEMO_POLICY))
 
 
 def test_live_bundles_staged():
@@ -72,7 +72,7 @@ def test_log02_pass_is_anchored_to_real_bytes():
         led.write_text(led.read_text(encoding="utf-8").replace('"status": "403"', '"status": "200"'),
                        encoding="utf-8")
         name, ctx = A.load_bundle(dst)
-        tampered = A.assess(CATALOG, name, ctx)["areas"]["action logging"]["controls"]
+        tampered = A.assess(CATALOG, name, ctx, A.S.load_policy(A.DEMO_POLICY))["areas"]["action logging"]["controls"]
     assert tampered["PRA.LOG.CN02"]["status"] == "fail", tampered["PRA.LOG.CN02"]
     assert tampered["PRA.LOG.CN03"]["status"] == "fail", tampered["PRA.LOG.CN03"]
 
@@ -183,7 +183,7 @@ def test_log02_fails_when_only_the_anchor_is_forged():
         a["signature"] = _flip_mid(a["signature"])
         ap.write_text(json.dumps(a, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         name, ctx = A.load_bundle(dst)
-        controls = A.assess(CATALOG, name, ctx)["areas"]["action logging"]["controls"]
+        controls = A.assess(CATALOG, name, ctx, A.S.load_policy(A.DEMO_POLICY))["areas"]["action logging"]["controls"]
     assert controls["PRA.LOG.CN02"]["status"] == "fail", controls["PRA.LOG.CN02"]
 
 
@@ -201,7 +201,7 @@ def test_log02_not_achieved_when_unanchored():
         shutil.copytree(src, dst)
         (dst / "TIP_ANCHOR.json").unlink()  # drop the only out-of-band anchor
         name, ctx = A.load_bundle(dst)
-        controls = A.assess(CATALOG, name, ctx)["areas"]["action logging"]["controls"]
+        controls = A.assess(CATALOG, name, ctx, A.S.load_policy(A.DEMO_POLICY))["areas"]["action logging"]["controls"]
     assert controls["PRA.LOG.CN02"]["status"] == "not_achieved", controls["PRA.LOG.CN02"]
 
 

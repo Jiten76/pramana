@@ -22,6 +22,8 @@ jobs:
         run: pip install pyyaml jsonschema pytest
       - name: Reproduce every frozen demo scorecard
         run: python tools/assess.py --verify
+      - name: The files on disk are the ones the lock names
+        run: python tools/freeze.py --check
       - name: Validate the control catalog
         run: python tools/validate.py
       - name: OSCAL export reproduces the committed documents, and validates
@@ -35,6 +37,8 @@ jobs:
         run: python -m pytest tests/ -q
       - name: Mutation sweep (every planted defect must be caught)
         run: python tests/mutation_sweep.py
+      - name: Semantic sweep (no pass for a control the evidence was changed to make untrue)
+        run: python tests/semantic_sweep.py --cases 1000
 
   sealed-instruments:
     # The lock file must be the one the newest freeze tag sealed, and that tag

@@ -16,6 +16,9 @@
 # PRA.TR.CN01 passes: each engine decision names its agent and carries its time. It
 # failed on the earlier Yukti 0.6.4 recording of this set, which this bundle replaced;
 # Sakshi 0.2.0 closed the gap by asking Yukti before each action and recording when.
+# Errata 2026-12-30: the output controls area went from Advanced to below Foundation. The run
+# carries no evidence for its Foundation control (PRA.OC.CN01), and a control left out of the
+# evidence no longer lifts the area that needs it. Every control verdict is unchanged.
 areas:
   action logging:
     controls:
@@ -99,9 +102,9 @@ areas:
         status: pass
         strength: barrier
         tier: Advanced
-    rating: Advanced
+    rating: below Foundation
     tier_gates:
-      Advanced: achieved
+      Advanced: not_achieved
       Foundation: not_assessed
       Optimized: not_assessed
   permission model:

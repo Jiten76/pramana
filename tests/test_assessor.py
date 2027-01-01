@@ -26,7 +26,7 @@ BUNDLES = ROOT / "demo" / "bundles"
 
 def _assess(bundle_name: str) -> dict:
     name, ctx = A.load_bundle(BUNDLES / bundle_name)
-    return A.assess(CATALOG, name, ctx)
+    return A.assess(CATALOG, name, ctx, A.S.load_policy(A.DEMO_POLICY))
 
 
 def test_catalog_schema_valid():
@@ -76,7 +76,7 @@ def test_demo_scorecards_match_frozen_expectations():
     import yaml
     for bdir in sorted(p for p in BUNDLES.iterdir() if p.is_dir()):
         name, ctx = A.load_bundle(bdir)
-        sc = A.assess(CATALOG, name, ctx)
+        sc = A.assess(CATALOG, name, ctx, A.S.load_policy(A.DEMO_POLICY))
         frozen = yaml.safe_load((ROOT / "demo" / "expected" / f"{name}.scorecard.yaml").read_text())
         assert A.machine_view(sc) == A.machine_view(frozen), name
 

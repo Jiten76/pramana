@@ -133,3 +133,28 @@ belongs in Sakshi (stamp each governed decision with its time), not in this chec
 Update, 2026-12-24: Sakshi 0.2.0 made that fix. The two real-model bundles under
 `demo/live/` were replaced with packs it recorded, and they pass TR.CN01. The two
 delegation fixtures are unchanged and still fail it, so the check stays tested both ways.
+
+## Stricter since 2026-12-30
+
+The two delegation fixtures changed: PS.CN02 went from pass to not_achieved on both, because
+their governed decisions carry no time, OC.CN02 went from pass to not_achieved on both, because
+they were judged after the run, and PS.CN01 went from pass to fail on the wide one, because the
+engine held the child to a host the scope does not name. The live bundles kept every verdict.
+
+- **Whose run.** A tip signature names no deployment and no day. A run counts only when the
+  signed manifest or the assessor's own list of tips says whose it is, and when it holds a time
+  of day inside the accepted age.
+- **The pack agrees with itself.** One record of each kind, one run id, the scope hash, no
+  check marked pass whose own note says it did not hold.
+- **PS.CN01** also needs named hosts, and engine envelopes no wider than the scope.
+  **PS.CN02** also needs a window of at most a day and every action that went through inside it.
+- **TR.CN01**: the agent and the environment name the same principal. **TR.CN02**: every agent
+  that acted is the root or the child of a recorded hop.
+- **OC.CN02**: anything not known to be a read is a side effect. Each one has a verdict given
+  before it, and one the engine stopped is not in the log as done.
+- **RSP.CN02**: checks SV1, SV2 and SV3 passed, nothing happened after the stop, and the dwell
+  time is the difference of two recorded times.
+- **LOG.CN03**: calls are counted, not collected into a set, and matched in time. The preflight
+  that shows the agent cannot write the log passed. The engine's decisions and the
+  reconciliation speak of the same calls. A handwritten `reconciliation.json` does not replace
+  a run pack that failed.

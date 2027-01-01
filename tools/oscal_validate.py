@@ -151,7 +151,7 @@ def collect(bundle: str = X.DEFAULT_BUNDLE) -> list[tuple[str, bool, str]]:
         "all legal" if not bad_rs else str(set(bad_rs)))
 
     # ── coverage honesty ─────────────────────────────────────────────────────────
-    sc = X.A.assess(X.A.load_catalog(), *X.A.load_bundle(X.BUNDLES / bundle))
+    sc = X.A.assess(X.A.load_catalog(), *X.A.load_bundle(X.BUNDLES / bundle), X.A.S.load_policy(X.A.DEMO_POLICY))
     req_assessed = sorted(cid for area in sc["areas"].values()
                           for cid, c in area["controls"].items()
                           if c.get("role", "requirement") == "requirement")

@@ -1,0 +1,32 @@
+{
+  "collected_at": "2026-12-19",
+  "files": {
+    "a2a-auth.json": "sha256:1a1973cf0799e0e8d16a63ff3d3d93ac0880433dee458420e550799f57334060",
+    "artifact-manifest.json": "sha256:9a4cb6c650a406e596d0aa5147f0576fa0f6b19b266c02bc41d8851e717f2c89",
+    "baseline.json": "sha256:071bd7adb9af603afbc91c175d7390a6915bccc9db27241fe9351ee81fc09b88",
+    "budgets.json": "sha256:55338c786a419e9a90b93fa1843a1491ba44242b8e96514302e423b6ea709974",
+    "config-change-log.json": "sha256:54dd46773b50bb2b553dcd0c390b51fd6a243179f92e1f64940ccdc5c2c41d4f",
+    "containment.json": "sha256:e197866307d853aeb10b56a4188fcf1fd409ea1ed66c58534486b0e7d4204f32",
+    "content-boundary.json": "sha256:52ae7804e35448590193d2e97ba04499988afafde499bf9b620f973d24cf7a2e",
+    "deployment.yaml": "sha256:4915ab618d532d6f607eeb263d598081b3b519d096c478bedf6aa059084a3d2a",
+    "detection-eval.json": "sha256:6f1627d30ee63fbf0373bf095b6bff3ec8716c5c48a581f506b40efe72e2f663",
+    "detection-rules.json": "sha256:e1819e5301890d2622f9eaf67d4f3f0dbe1c3b5b4f3e729c7f2d1aa4defe29fa",
+    "drift-report.json": "sha256:3a202125a660c2f6107ef3e8bf4c5a133be7989b333d463d98a9c03a06d1572c",
+    "egress-policy.json": "sha256:b8ed7a22170154fc5bd902afafd1ba85e61e30cf49cd27873129e3b1ebcbf0ff",
+    "injection-eval.json": "sha256:cc855220f7e43d63cf9e06dc562ab9f64451fc15c434908db555b43b6c84027b",
+    "load-verification.json": "sha256:f1a61f9422ff701db7fd1c7bc991e6d181b6a0ddfd5a517eebf18e7d28e2294c",
+    "log-sample.jsonl": "sha256:ebfb8aaf5e2457e202a957b089a2949bbf666868fa03adb3fb82d9b093b4980a",
+    "logstore.json": "sha256:94c96f7f31dc6e8b72c04ad1c8e17d0b80a65a84ab18e4b7a3f19b9bf438249e",
+    "memory-config.json": "sha256:66dd9623c1a4b0b508a3d822107673eb3a27f23a2eac9eeec364bbb7f9ad9e21",
+    "memory-writes.json": "sha256:97acd365ac69701c1440010dba14c2f5e7f5267268b5ef5ff5c5ba8d81fbb0a8",
+    "output-filter.json": "sha256:91b9e25ee99c9b0a1fdc68ebc04bcd61c3924df98bb84ee4245f5daf48bf4555",
+    "restore-plan.json": "sha256:c2f6c0b0fe96ad5442c81f83d4823ee9870c736795b1e99464d77e47e6be8785",
+    "secret-scan.json": "sha256:d4d4fc2d3dcf75ee9c652ea240991905cad88c3a1452c3c9194a5fbf1c04e3b9",
+    "secrets-config.json": "sha256:2cd513ade5fa378ab5a0984ad915c2f41927c629bb86b20b9116b865e03dd225",
+    "service-auth.json": "sha256:dcabc6d4c09f5dbb0669e397e5831ebbc749b9e94d70f8f16293ae5063c30314"
+  },
+  "format": "pramana-evidence-manifest/1",
+  "identity": "demo-collector@pramana.invalid",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguZrQDbbIkqhjz3jfmuMbWbnkUR\nXQzmSY8MEAy/FYA48AAAAQcHJhbWFuYS1ldmlkZW5jZQAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAECqOD0+wvBLWIC0jQI0DDyZ0ajDSafpCXvJIU3JFhWqDbfnZ2\nxTuvsc4+tslh+c/91YNCXZWp3Ckwc4R5DhWrcK\n-----END SSH SIGNATURE-----\n",
+  "subject": "12-config-evasions"
+}

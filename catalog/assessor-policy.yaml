@@ -1,0 +1,26 @@
+# The assessor's own inputs. Never read from the bundle being assessed.
+# Give another file with: tools/assess.py <bundle> --policy <file> [--as-of YYYY-MM-DD]
+#
+# OWNER DECISION: the two numbers below are proposals, not findings.
+name: default
+
+# Whose signature on an evidence manifest counts: an OpenSSH allowed_signers file, relative to
+# this file. Empty means the trust root pinned in tools/evidence_chain.py.
+signers_file:
+
+# Evidence older than this on the assessment date earns no pass.
+max_evidence_age_days: 90
+
+# The shortest log retention that can pass, whatever minimum the deployment states for itself.
+# 184 days is six months; Article 26(6) of Regulation (EU) 2024/1689 asks deployers of
+# high-risk systems to keep logs for at least six months.
+min_retention_days: 184
+
+# Evaluation sets the assessor has looked at and accepts, by the hash recorded in
+# eval_set.sha256. The hash covers the samples and the pass marks together. A set that is not
+# listed was chosen, and its pass mark set, by the deployment itself: it earns no pass.
+accepted_eval_sets: []
+
+# Run ledgers whose tip the assessor received from outside the bundle, and whose run it was:
+#   <tip>: {subject: <deployment name>}
+ledger_tips: {}

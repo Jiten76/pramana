@@ -1,0 +1,12 @@
+{
+  "collected_at": "2026-11-23",
+  "files": {
+    "deployment.yaml": "sha256:e7cd24a223a16a374f8938bd3ed083a409f92b46e8cefa41501ef927642e4361",
+    "issuance-monitor.json": "sha256:65e86ea1bf2b125f8d5b0f24dbace7ef8a21e6725601ce9052e0d6e67065f013",
+    "issuance.jsonl": "sha256:1a2fc25aff41b44c0360355ebded324b3bfde56b2218d76ff73e6ade1a2755fe"
+  },
+  "format": "pramana-evidence-manifest/1",
+  "identity": "demo-collector@pramana.invalid",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguZrQDbbIkqhjz3jfmuMbWbnkUR\nXQzmSY8MEAy/FYA48AAAAQcHJhbWFuYS1ldmlkZW5jZQAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEAU6FnNtf0p5LQT7f/XOm049k/jMggjAT43N6bgXIOkTYdG4P\npvttgnpyxUynFeY0rpZR0qsrtAgvpdEkdNjgwI\n-----END SSH SIGNATURE-----\n",
+  "subject": "07-issuance-llm"
+}

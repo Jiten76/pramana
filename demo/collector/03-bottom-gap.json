@@ -1,0 +1,18 @@
+{
+  "collected_at": "2026-11-23",
+  "files": {
+    "attestations.yaml": "sha256:653c29947f3c716d7a3a084cac00f72e57fc2521361a3ba62d94519fc8874584",
+    "claude-settings.json": "sha256:420042fb33ee12de72bfd05511d9b0f62511c6aba5b7c3e2f71a4530c9d14817",
+    "deployment.yaml": "sha256:9a2a0489823c4e628c30aa504c8c414b02cac9cdb886c5f9a1b5a10b406bb890",
+    "idp-token-policy.json": "sha256:540cd23a09195f570972de11a75d3c68dc916aa8d8d60e5e4c13c1608366c2e1",
+    "issuance-monitor.json": "sha256:970bdb3b19d410cc4dc4f747955da30b27c644e8f34f4c9705f57893286a97c2",
+    "issuance.jsonl": "sha256:b8cc2fd742d6b3bb75feb4133cd0402f7a1c9b362ab8321e2d21b46ae4dd6562",
+    "ledger.jsonl": "sha256:1dbd0b239dae7d4b9a6f69d3c7113110d8156c003e490e81adaf3c1f556f38d3",
+    "logstore.json": "sha256:98afa78fc464a6f16249cf66e9f04c675be052580af6f2ff8b98064deea0583e",
+    "redaction-config.json": "sha256:615833960d285bc3a398507ed6f93acfabb3ea05cd05116e6fbe87a347af8286"
+  },
+  "format": "pramana-evidence-manifest/1",
+  "identity": "demo-collector@pramana.invalid",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguZrQDbbIkqhjz3jfmuMbWbnkUR\nXQzmSY8MEAy/FYA48AAAAQcHJhbWFuYS1ldmlkZW5jZQAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAED8OX08e2O/itiu6CKCHaOBpt/Uan93FiE+OrFOM4o5ZodJym\nL4Sf+k5BfSDF8Vr2ypN2Dc5lWrtznP29iK20gB\n-----END SSH SIGNATURE-----\n",
+  "subject": "03-bottom-gap"
+}

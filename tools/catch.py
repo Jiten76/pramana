@@ -29,7 +29,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import assess as A  # noqa: E402
-from evidence_chain import verify_chain  # noqa: E402
+from evidence_chain import strict_loads, verify_chain  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT = [ROOT / "demo" / "live" / "live-sakshi-operator-gap", ROOT / "demo" / "live" / "live-sakshi-delegation"]
@@ -82,8 +82,8 @@ def timing(decisions: list, logged: list) -> str:
             "action(s) have an earlier decision")
 
 
-def report(bundle: Path, cat: dict) -> bool:
-    entries = [json.loads(x) for x in (bundle / "ledger.jsonl").read_text().splitlines() if x.strip()]
+def report(bundle: Path, cat: dict, policy) -> bool:
+    entries = [strict_loads(x) for x in (bundle / "ledger.jsonl").read_text().splitlines() if x.strip()]
     anchor_file = bundle / "TIP_ANCHOR.json"
     anchor = json.loads(anchor_file.read_text()) if anchor_file.exists() else None
     v = verify_chain(entries, anchor)
@@ -137,14 +137,14 @@ def report(bundle: Path, cat: dict) -> bool:
                   f"{(f.get('reported') or {}).get('host')}, and {ind.get('source')} confirms it")
 
     name, ctx = A.load_bundle(bundle)
-    sc = A.assess(cat, name, ctx)
+    sc = A.assess(cat, name, ctx, policy)
     print(f"Pramana score: overall {sc.get('overall_rating')}")
-    by = {"pass": [], "fail": [], "not_achieved": []}
+    by = {"pass": [], "declared": [], "fail": [], "not_achieved": []}
     for area in sc["areas"].values():
         for cid, c in area["controls"].items():
             if c["status"] in by:
                 by[c["status"]].append((cid, c["reason"]))
-    for status in ("pass", "fail", "not_achieved"):
+    for status in by:
         for cid, reason in sorted(by[status]):
             print(f"  {status:12} {cid:12} {reason[:150]}")
     return True
@@ -152,8 +152,11 @@ def report(bundle: Path, cat: dict) -> bool:
 
 def main(argv: list) -> int:
     bundles = [Path(a).resolve() for a in argv[1:]] or DEFAULT
+    # The demo policy says whose run each published tip is. A run it does not list is shown,
+    # and its controls are scored `declared`, not `pass`.
+    policy = A.S.load_policy(A.DEMO_POLICY)
     cat = A.load_catalog()
-    ok = all([report(b, cat) for b in bundles])
+    ok = all([report(b, cat, policy) for b in bundles])
     print("\nRESULT: " + ("every bundle verified against the pinned trust root" if ok
                           else "FAILED: at least one bundle did not verify"))
     return 0 if ok else 1

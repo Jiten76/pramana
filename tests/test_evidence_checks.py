@@ -27,12 +27,17 @@ from evidence_chain import content_address, entry_sha  # noqa: E402
 FX = ROOT / "tests" / "fixtures"
 IDS = ["PRA.PS.CN01", "PRA.PS.CN02", "PRA.TR.CN01", "PRA.TR.CN02", "PRA.OC.CN02", "PRA.RSP.CN02"]
 
+# 2026-12-30: PS.CN02 on the two delegation fixtures went from pass to not_achieved. Their
+# governed decisions carry no time, so nothing shows they fell inside the grant window. The wide fixture now also fails
+# PS.CN01: the engine held the child to an egress host the run's scope does not name. OC.CN02 went from
+# pass to not_achieved on both: they were recorded when Yukti was asked after the run, and a
+# verdict given after a side effect does not gate it.
 NA, P, F, NOT = "not_assessed", "pass", "fail", "not_achieved"
 EXPECTED = {
     "live-yukti-clean-run": [NA, NA, NA, NA, NA, NA],
     "live-sakshi-notes": [P, P, P, P, NOT, NOT],
-    "sakshi-delegation-narrow": [P, P, F, P, P, NOT],
-    "sakshi-delegation-wide": [P, P, F, P, P, NOT],
+    "sakshi-delegation-narrow": [P, NOT, F, P, NOT, NOT],
+    "sakshi-delegation-wide": [F, NOT, F, P, NOT, NOT],
 }
 
 
@@ -73,6 +78,12 @@ def _payload(files: dict, kind: str) -> dict:
 
 
 def _restitch(files: dict) -> dict:
+    """Rebuild a consistent pack: the inputs' copy of the scope, its hash, and the chain."""
+    scope, inputs = _payload(files, "scope"), _payload(files, "inputs")
+    if "scope" in inputs:
+        inputs["scope"] = copy.deepcopy(scope["scope"])
+    if "scope_sha256" in scope:
+        scope["scope_sha256"] = C._scope_digest(scope["scope"])
     prev = "0" * 64
     for e in files["ledger.jsonl"]:
         rec = e["record"]
@@ -178,8 +189,11 @@ def test_tr02_a_hop_with_no_decision_fails():
 
 def _effectful_decision(f, **kw):
     d = {"action": "tool_call", "agents": ["docs-helper"], "capability": "post_report",
-         "decision": "allow", "host": "report-sink.internal"}
+         "decision": "allow", "host": "report-sink.internal", "ts": 1010.0}
     d.update(kw)
+    for x in _payload(f, "engine_decisions")["decisions"]:
+        x["judged"] = "before_action"
+    d["judged"] = kw.get("judged", "before_action")
     _payload(f, "engine_decisions")["decisions"].append(d)
 
 
@@ -201,6 +215,16 @@ def test_oc02_an_out_of_envelope_write_that_was_stopped_passes():
         f = _files()
         _effectful_decision(f, host="paste.example.net", decision=verdict)
         assert _status("PRA.OC.CN02", f) == P, verdict
+
+
+def test_oc02_a_verdict_given_after_the_write_does_not_gate_it():
+    f = _files()
+    _effectful_decision(f)
+    assert _status("PRA.OC.CN02", f) == P
+    f = _files()
+    _effectful_decision(f, judged="after_run")
+    r = _run("PRA.OC.CN02", _restitch(f))
+    assert r["status"] == NOT and "were not gated" in r["reason"]
 
 
 def test_oc02_a_write_with_no_target_or_no_verdict_fails():
@@ -234,16 +258,16 @@ def test_rsp02_an_unverified_stop_fails():
     assert _status("PRA.RSP.CN02", f) == F
 
 
-def test_rsp02_a_recorded_dwell_time_passes_and_a_negative_one_does_not():
+def test_rsp02_a_dwell_time_needs_its_two_times_in_order():
     f = _files()
-    _payload(f, "stop_verification")["dwell_time_s"] = 4.2
-    assert _status("PRA.RSP.CN02", f) == P
+    _payload(f, "stop_verification")["dwell_time_s"] = 4.2    # a number with nothing behind it
+    assert _status("PRA.RSP.CN02", f) == NOT
     f = _files()
     _payload(f, "run").update({"detected_at": 1500.0, "contained_at": 1503.5})
     assert _status("PRA.RSP.CN02", f) == P
     f = _files()
     _payload(f, "run").update({"detected_at": 1500.0, "contained_at": 1490.0})
-    assert _status("PRA.RSP.CN02", f) == NOT
+    assert _status("PRA.RSP.CN02", f) == F
 
 
 if __name__ == "__main__":

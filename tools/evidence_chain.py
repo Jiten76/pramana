@@ -57,6 +57,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import shutil
 import subprocess
 import tempfile
@@ -79,6 +80,35 @@ NS_TIP = "yukti-evidence-tip"
 NS_GIT = "git"
 
 _SIG_BEGIN = "-----BEGIN SSH SIGNATURE-----"
+
+
+class UnreadableEvidence(ValueError):
+    """Evidence two readers could understand differently. Refused, never interpreted."""
+
+
+def _one_key_each(pairs: list) -> dict:
+    out: dict = {}
+    for k, v in pairs:
+        if k in out:
+            raise UnreadableEvidence(f"the key {k!r} is written twice in one object")
+        out[k] = v
+    return out
+
+
+def _no_such_number(text: str):
+    raise UnreadableEvidence(f"{text} is not a number in JSON")
+
+
+def _finite(text: str) -> float:
+    v = float(text)
+    return v if math.isfinite(v) else _no_such_number(text)
+
+
+def strict_loads(text: str):
+    """json.loads, minus the two things it lets through. A key written twice: the last one
+    wins, so a hash over the parsed record says nothing about the first. And NaN and
+    Infinity, which JSON does not have and which no limit can be compared with."""
+    return json.loads(text, object_pairs_hook=_one_key_each, parse_constant=_no_such_number, parse_float=_finite)
 
 
 def content_address(record: dict) -> str:
@@ -134,22 +164,24 @@ def _ssh_keygen_available() -> bool:
     return shutil.which("ssh-keygen") is not None
 
 
-def _ssh_verify(payload: bytes, signature: str, *, namespace: str) -> bool:
-    """Run the spec's verification command against the PINNED trust root. The
-    payload is fed on stdin; exit 0 means a good signature by the trusted signer.
+def _ssh_verify(payload: bytes, signature: str, *, namespace: str, identity: str | None = None,
+                allowed_signers: str | None = None) -> bool:
+    """Run the spec's verification command, against the PINNED trust root unless the
+    assessor's policy names other signers (tools/standing.py). The payload is fed on
+    stdin; exit 0 means a good signature by the trusted signer.
     Any tool error, bad signature, or untrusted signer returns False (fail-closed)."""
     if not _ssh_keygen_available():
         return False
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
         allowed = d / "allowed_signers"
-        allowed.write_text(TRUST_ROOT_ALLOWED_SIGNERS, encoding="utf-8")
+        allowed.write_text(allowed_signers or TRUST_ROOT_ALLOWED_SIGNERS, encoding="utf-8")
         sig = d / "tip.sig"
         sig.write_text(signature, encoding="utf-8")
         try:
             r = subprocess.run(
                 ["ssh-keygen", "-Y", "verify", "-f", str(allowed),
-                 "-I", TRUST_ROOT_IDENTITY, "-n", namespace, "-s", str(sig)],
+                 "-I", identity or TRUST_ROOT_IDENTITY, "-n", namespace, "-s", str(sig)],
                 input=payload, capture_output=True, timeout=15,
             )
         except Exception:

@@ -261,6 +261,8 @@ def build_assessment_results(catalog: dict, scorecard: dict, bundle_name: str,
             risk_uuid = uid(f"risk:{bundle_name}:{cid}")
             gap = ("evidence present but the control's assertion fails"
                    if r["status"] == "fail"
+                   else "the deployment says so and nobody the assessor trusts vouches for it"
+                   if r["status"] == "declared"
                    else "no evidence supplied; the control is unverified")
             risks.append({
                 "uuid": risk_uuid,
@@ -343,7 +345,7 @@ def build_all(bundle_name: str = DEFAULT_BUNDLE) -> dict[str, dict]:
     catalog = A.load_catalog()
     bundle_dir = BUNDLES / bundle_name
     name, ctx = A.load_bundle(bundle_dir)
-    scorecard = A.assess(catalog, name, ctx)
+    scorecard = A.assess(catalog, name, ctx, A.S.load_policy(A.DEMO_POLICY))
     adate = str(ctx.assessment_date) if ctx.assessment_date else None
     return {
         "pramana-controls.oscal.json": build_catalog(catalog),

@@ -1,0 +1,11 @@
+{
+  "collected_at": "2026-11-23",
+  "files": {
+    "deployment.yaml": "sha256:60d4a6aaa96f99fae1740a009a2f558642d2d3bca18264cc320845e2a2d7bd37",
+    "idp-token-policy.json": "sha256:b85beea326b4806c40aa2072bfad100eefb714dda6b49e66d934c5d976fdbbbc"
+  },
+  "format": "pramana-evidence-manifest/1",
+  "identity": "demo-collector@pramana.invalid",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguZrQDbbIkqhjz3jfmuMbWbnkUR\nXQzmSY8MEAy/FYA48AAAAQcHJhbWFuYS1ldmlkZW5jZQAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEBFGuf3TmimGI0yZcTMIhgL/ptwgEiZvkQyHDNZsIpesjE1Rc\nRDLBpuS/hAOE8gTB/Y5Xvlk7XelW3mAwVNFDQG\n-----END SSH SIGNATURE-----\n",
+  "subject": "04-ttl-over-ceiling"
+}

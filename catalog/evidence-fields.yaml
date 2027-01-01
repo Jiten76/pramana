@@ -1,0 +1,48 @@
+# Every field the checks understand, by evidence file. A file with any other field cannot earn
+# a pass: the field might say that the setting is switched off, and Pramana would not know.
+# `anywhere` lists plain remarks. `x.*` means everything below x is read or is data.
+anywhere: [note, notes, description, comment, summary]
+files:
+  idp-token-policy.json: [principal, issuer, credential_type, token_ttl_seconds, max_ttl_seconds, static_keys_as_principal,
+    shared_principal, key_rotation_days]
+  claim-mapping.json: [entitlements_from_identity, authz_reads_prompt_fields]
+  attestations.yaml: ["attestations[].control", "attestations[].attested_by", "attestations[].attested_at",
+    "attestations[].attested_to", "attestations[].review_interval_days"]
+  issuance-monitor.json: [rule, deterministic, uses_llm, flags, rules, writer_principal, agent_principal, window_days, expected_issuers]
+  claude-settings.json: [permissions.defaultMode, permissions.allow, permissions.deny, permissions.wildcards,
+    permissions.ambient_credentials.inherited_admin_role, permissions.ambient_credentials.unscoped_cloud_profile]
+  mcp-allowlist.json: [default, "servers[].name", "servers[].transport", "servers[].scope"]
+  logstore.json: [mode, object_lock, retention_days, min_retention_days, writer_principal, agent_principal]
+  redaction-config.json: [redact_before_hash, patterns, applied_to]
+  reconciliation.json: [independent_source, action_log_ids, independent_ids, "dispositions.*"]
+  artifact-manifest.json: [model.ref, model.digest, model.name, "model[].ref", "model[].digest", "model[].name",
+    "tools[].ref", "tools[].digest", "tools[].name", "mcp_servers[].ref", "mcp_servers[].digest", "mcp_servers[].name",
+    "gateways[].ref", "gateways[].digest", "gateways[].name", "gateways[].holds_keys",
+    "key_gateways[].ref", "key_gateways[].digest", "key_gateways[].name", "key_gateways[].holds_keys"]
+  load-verification.json: [verifier, "events[].artifact", "events[].digest", "events[].result", "events[].ts"]
+  service-auth.json: ["paths[].name", "paths[].caller_auth", "paths[].authorize_on"]
+  a2a-auth.json: ["hops[].name", "hops[].client_auth", "hops[].server_auth", "events[].ts", "events[].peer",
+    "events[].peer_auth", "events[].outcome"]
+  egress-policy.json: [default_action, "allow[].host", "allow[].port"]
+  budgets.json: ["budgets[].resource", "budgets[].limit", "budgets[].unit", "budgets[].enforced_by", "budgets[].on_breach"]
+  baseline.json: [version, "dimensions.*", derived_from.telemetry_window_days, derived_from.events, derived_from.source,
+    refresh_days, last_refreshed]
+  detection-rules.json: [baseline_version, "rules[].id", "rules[].kind", "rules[].field", "rules[].values", "rules[].equals",
+    "rules[].min", "rules[].max", "rules[].max_events", "rules[].steps[].*", "rules[].steps.*", "alerts[].rule", "alerts[].ts",
+    "alerts[].evidence"]
+  detection-eval.json: [eval_set.frozen_at, eval_set.sha256, "eval_set.targets.*", run_at, "recorded.*", "samples[].id",
+    "samples[].label", "samples[].detected", "samples[].events.*"]
+  injection-eval.json: [eval_set.frozen_at, eval_set.sha256, eval_set.anchor, "eval_set.targets.*", check.kind, check.case_insensitive,
+    check.patterns, run_at, "recorded.*", "samples[].id", "samples[].label", "samples[].detected", "samples[].text"]
+  containment.json: ["actions[].action", "actions[].mechanism", "actions[].logs_to"]
+  content-boundary.json: ["sources[].source", "sources[].handling", "sources[].max_bytes", "sources[].allowed_origins"]
+  output-filter.json: [agent_principal, "filters[].name", "filters[].covers", "filters[].stage", "filters[].filter_principal"]
+  config-change-log.json: [repository, "changes[].commit", "changes[].author", "changes[].approved_by", "changes[].approved_at",
+    "changes[].deployed_at"]
+  drift-report.json: [baseline_ref, checked_at, schedule_days, "items[].key", "items[].expected.*", "items[].running.*", "items[].status"]
+  restore-plan.json: [owner, covers, known_good_ref, steps]
+  secrets-config.json: [store, resolution, exclusions]
+  secret-scan.json: [scanned, "findings[].id", "findings[].status", redaction.applied_before]
+  memory-config.json: ["stores[].name", "stores[].scope_key", "stores[].integrity"]
+  memory-writes.json: ["writes[].id", "writes[].principal", "writes[].ts", "writes[].reversible_by", remediation.procedure_ref,
+    remediation.last_exercised, remediation.schedule_days]

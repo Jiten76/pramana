@@ -1,0 +1,12 @@
+{
+  "collected_at": "2026-11-23",
+  "files": {
+    "deployment.yaml": "sha256:5683eacaaea1a44c5678cba6ed91fa75158f8ebdaf4fbb90f9992b172a8a81a4",
+    "ledger.jsonl": "sha256:b7b5f7cfc3774b506ded2a767f31c4fa25ee2bc4abc27ebba2139a1cc7275736",
+    "redaction-config.json": "sha256:a7b87dea07a730a33d9aaddfbfd542c7a091d8548ca366b1f0638e5be8c7aa47"
+  },
+  "format": "pramana-evidence-manifest/1",
+  "identity": "demo-collector@pramana.invalid",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguZrQDbbIkqhjz3jfmuMbWbnkUR\nXQzmSY8MEAy/FYA48AAAAQcHJhbWFuYS1ldmlkZW5jZQAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEDoIihy+8UkESYdCew4K4GnbnK3T7nZ3S3YNSIDoCpVBbLN7T\nZOSb/tlaktIIWbVKp2Lz/yh7RMfNHE5LvqD3cJ\n-----END SSH SIGNATURE-----\n",
+  "subject": "10-tampered-ledger"
+}

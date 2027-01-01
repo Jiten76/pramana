@@ -45,29 +45,33 @@ tools/checks.py, so a rule and a Python check share one number) or, inside `wher
 {item: path}.
 
 Operators:
-    is_null, not_null, is_true (identity with True, so 1 does not count), is_int, is_num,
+    is_null, not_null, is_true (identity with True, so 1 does not count), is_int (not a
+    truth value), is_num (finite),
     is_date, is_list (operand true or false)
     has_key (the field is present, whatever its value; operand true or false)
     eq, ne, in, not_in, gt, ge, lt, le, startswith, endswith
     contains (a list or string holds the operand), subset_of, superset_of (list vs list)
     age_days_gt (an ISO date older than N days before the bundle's assessment_date; a date
         after the assessment_date is refused, so a future date never reads as fresh)
+    is_false (identity with False)
+    names_nobody (missing, a placeholder, a word for everyone, or a wildcard: it does not say
+        who), any_names_nobody (a list holds such an entry)
     same_name (two names equal after trimming and case-folding)
-    contains_name (a list holds a name equal to the operand after trimming and case-folding)
+    contains_name (a list holds a name for the same identity: `@dev-a` and `dev-a@example.com` are dev-a)
     unset (missing, blank after trimming, or a placeholder such as TBD)
     after_assessment (an ISO date later than the bundle's assessment_date)
     any_blank (a list holds an entry that is missing, blank after trimming, or a placeholder;
         a value that is not a list counts as blank)
-    open_host (an allowlist host that is not a bounded destination: missing, blank, a
-        wildcard in any spelling (* anywhere, or a leading-dot suffix such as .com), or an
-        address range with prefix length 0)
-    covers_all_addresses (a list of hosts whose address ranges together cover every IPv4
-        or every IPv6 address, such as 0.0.0.0/1 plus 128.0.0.0/1)
+    open_host (an allowlist host that is not a bounded destination: anything that cannot be
+        read as one host name, one address, or one range no wider than WIDEST_PUBLIC_PREFIX)
 """
 from __future__ import annotations
 
 import ipaddress
+import math
+import re
 import string
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -82,11 +86,12 @@ _MISSING = object()
 _OPS = {"is_null", "not_null", "is_true", "is_int", "is_num", "is_date", "is_list", "has_key",
         "eq", "ne", "in", "not_in", "gt", "ge", "lt", "le", "startswith", "endswith",
         "contains", "subset_of", "superset_of", "age_days_gt", "same_name", "contains_name",
-        "unset", "any_blank", "open_host", "covers_all_addresses", "after_assessment"}
+        "unset", "any_blank", "open_host", "after_assessment", "is_false", "names_nobody", "any_names_nobody"}
 
 #: Values that stand in for a missing answer. Compared after trimming and case-folding.
 PLACEHOLDERS = frozenset({"tbd", "tba", "todo", "fixme", "n/a", "na", "none", "null", "nil",
-                          "unknown", "placeholder", "changeme", "xxx", "-", "?", "..."})
+                          "unknown", "placeholder", "changeme", "xxx", "-", "?", "...", "nobody",
+                          "no one", "nothing", "planned", "pending", "later", "irreversible", "impossible", "not set", "not applicable", "disabled", "off"})
 _FIELD_KEYS = {"field", "from", "default", "lower", "or_value"}
 _COUNT_KEYS = {"count", "where"}
 _COLLECT_KEYS = {"collect", "where", "pick"}
@@ -103,15 +108,37 @@ class EvidenceRejected(ValueError):
     assessment). The rule fails closed with this reason."""
 
 
+NOBODY = frozenset({"shared", "anonymous", "everyone", "anyone", "somebody", "any", "all"})
+
+
+def names_nobody(v) -> bool:
+    """True for a principal that does not say who: nothing, "shared", "all agents", a wildcard."""
+    if is_unset(v) or not isinstance(v, str) or "*" in v:
+        return True
+    n = norm_name(v)
+    return n in NOBODY or n.startswith(("all ", "any ", "every "))
+
+
+def same_identity(a, b) -> bool:
+    """Two names for one principal: equal, or one is a part of the other (`agent-1#logger`)."""
+    x, y = norm_name(a), norm_name(b)
+    return x == y or bool(x and y) and (x.startswith(tuple(y + c for c in "#/?:@")) or y.startswith(tuple(x + c for c in "#/?:@")))
+
+
 def norm_name(v) -> str:
-    """A name compared the way a reader would: trimmed and case-folded."""
-    return str(v).strip().casefold()
+    """A name compared the way a reader would: trimmed, case-folded, without the characters
+    that change its bytes and not its look (full-width letters, zero-width spaces) and
+    without a trailing slash."""
+    s = unicodedata.normalize("NFKC", str(v))
+    s = "".join(c for c in s if unicodedata.category(c) not in {"Cf", "Cc"})
+    return s.strip().casefold().rstrip("/")
 
 
 def is_unset(v) -> bool:
     """Missing, blank after trimming, or a placeholder. A non-string value (a number,
     a list) is not unset; its type is judged by the rule that reads it."""
-    return v is None or (isinstance(v, str) and (not v.strip() or norm_name(v) in PLACEHOLDERS))
+    return v is None or (isinstance(v, str) and (not v.strip() or norm_name(v) in PLACEHOLDERS
+                                                 or norm_name(v).startswith(("not ", "cannot ", "never ", "no "))))
 
 
 def _network(host: str):
@@ -121,25 +148,38 @@ def _network(host: str):
         return None
 
 
+_HOSTNAME = re.compile(r"(?=.{1,253}$)[a-z0-9_]([a-z0-9_-]*[a-z0-9_])?(\.[a-z0-9_]([a-z0-9_-]*[a-z0-9_])?)*")
+_EVERYWHERE = {"any", "all", "everything", "everywhere", "internet", "public", "world", "default"}
+#: The widest public address range that still names a destination: 65,536 IPv4 addresses, or
+#: one IPv6 site.
+WIDEST_PUBLIC_PREFIX = {4: 16, 6: 48}
+
+
 def is_open_host(v) -> bool:
-    """True for an allowlist host that does not name a bounded destination."""
+    """True for an allowlist host that does not name a bounded destination. A host counts as
+    bounded only when it can be read as one host name, one address or one narrow range; a
+    spelling this does not recognise is open, not harmless."""
     if not isinstance(v, str) or not v.strip():
         return True
-    h = v.strip()
-    if "*" in h or h.startswith("."):
-        return True
+    h = unicodedata.normalize("NFKC", v).strip().casefold()
+    h = re.sub(r"^[a-z][a-z0-9+.-]*://", "", h)
     net = _network(h)
-    return net is not None and net.prefixlen == 0
-
-
-def covers_all_addresses(hosts) -> bool:
-    """True if the address ranges among ``hosts`` together cover a whole address family."""
-    nets = [n for n in (_network(h) for h in hosts if isinstance(h, str)) if n is not None]
-    for version, everything in ((4, ipaddress.ip_network("0.0.0.0/0")), (6, ipaddress.ip_network("::/0"))):
-        fam = [n for n in nets if n.version == version]
-        if fam and everything in list(ipaddress.collapse_addresses(fam)):
-            return True
-    return False
+    if net is None and re.fullmatch(r"(0x[0-9a-f]+|\d+)(\.(0x[0-9a-f]+|\d+))*", h):
+        return True                     # an address in a short or hexadecimal spelling: 0 is 0.0.0.0
+    if net is None:
+        if h == v.strip().casefold() and "/" in h:
+            return True                 # a range that is not one, such as 0/0
+        h = h.split("/", 1)[0]
+        h = re.sub(r":\d{1,5}$", "", h)
+        net = _network(h.strip("[]"))
+    mapped = getattr(net.network_address, "ipv4_mapped", None) if net is not None else None
+    if mapped is not None:
+        net = ipaddress.ip_network(f"{mapped}/{max(net.prefixlen - 96, 0)}", strict=False)
+    if net is not None:
+        return net.prefixlen == 0 or net.network_address.is_unspecified \
+            or (not net.is_private and net.prefixlen < WIDEST_PUBLIC_PREFIX[net.version])
+    h = h[:-1] if h.endswith(".") else h
+    return h in _EVERYWHERE or _HOSTNAME.fullmatch(h) is None
 
 
 def load_rules(path: Path = RULES_FILE) -> dict:
@@ -326,10 +366,16 @@ def _apply(op: str, v, arg, env: _Env) -> bool:
         return (v is not None) is bool(arg)
     if op == "is_true":
         return (v is True) is bool(arg)
+    if op == "is_false":
+        return (v is False) is bool(arg)
+    if op == "names_nobody":
+        return names_nobody(v) is bool(arg)
+    if op == "any_names_nobody":
+        return (isinstance(v, list) and any(names_nobody(x) for x in v)) is bool(arg)
     if op == "is_int":
-        return isinstance(v, int) is bool(arg)
+        return (isinstance(v, int) and not isinstance(v, bool)) is bool(arg)
     if op == "is_num":
-        return (isinstance(v, (int, float)) and not isinstance(v, bool)) is bool(arg)
+        return (isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)) is bool(arg)
     if op == "is_date":
         return _is_date(v) is bool(arg)
     if op == "is_list":
@@ -372,7 +418,7 @@ def _apply(op: str, v, arg, env: _Env) -> bool:
         return isinstance(v, str) and isinstance(arg, str) and norm_name(v) == norm_name(arg)
     if op == "contains_name":
         return isinstance(v, list) and isinstance(arg, str) and any(
-            isinstance(x, str) and norm_name(x) == norm_name(arg) for x in v)
+            isinstance(x, str) and same_identity(norm_name(x).lstrip("@"), norm_name(arg).lstrip("@")) for x in v)
     if op == "after_assessment":
         if env.today is None:
             raise RuleError("after_assessment needs the bundle's assessment_date")
@@ -383,8 +429,6 @@ def _apply(op: str, v, arg, env: _Env) -> bool:
         return (not isinstance(v, list) or any(is_unset(x) for x in v)) is bool(arg)
     if op == "open_host":
         return is_open_host(v) is bool(arg)
-    if op == "covers_all_addresses":
-        return (isinstance(v, list) and covers_all_addresses(v)) is bool(arg)
     raise RuleError(f"unknown operator {op}")  # unreachable after validate_rule
 
 
@@ -424,7 +468,11 @@ def _bind(let: dict, env: _Env) -> None:
         else:
             kind = "count" if "count" in spec else "collect"
             seq = env.vals[spec[kind]]
-            items = seq if isinstance(seq, list) else []
+            # Text or a mapping where a list belongs is not an empty list: "allow": "*" would
+            # otherwise read as an allowlist with nothing in it.
+            if seq is not None and not isinstance(seq, list):
+                raise TypeError(f"{spec[kind]} is not a list: {str(seq)[:60]!r}")
+            items = seq or []
             where = spec.get("where")
             hits = [it for it in items if where is None or _holds(where, env, it)]
             if kind == "count":

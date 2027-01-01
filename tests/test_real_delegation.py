@@ -21,17 +21,11 @@ sys.path.insert(0, str(ROOT / "tools"))
 import assess as A  # noqa: E402
 import checks as C  # noqa: E402
 
-CATALOG = A.load_catalog()
 FX = ROOT / "tests" / "fixtures"
 
 
 def _pm02(bundle: Path) -> dict:
-    name, ctx = A.load_bundle(bundle)
-    card = A.assess(CATALOG, name, ctx)
-    for area in card["areas"].values():
-        if "PRA.PM.CN02" in area["controls"]:
-            return area["controls"]["PRA.PM.CN02"]
-    raise KeyError("PRA.PM.CN02")
+    return C.CHECKS["PRA.PM.CN02"](A.load_bundle(bundle)[1])
 
 
 def test_narrowing_delegation_in_a_real_pack_passes() -> None:

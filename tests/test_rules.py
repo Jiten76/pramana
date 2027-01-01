@@ -47,7 +47,7 @@ def _policies():
     rot = ["<absent>", None, 30, 0]
     static_p = ["<absent>", None, True, False, 1]
     for ct, ttl, mx, sh, pr, ro, sp in itertools.product(ctypes, ttls, maxes, shared, principals, rot, static_p):
-        p = {}
+        p = {} if sh == "yes" else {"issuer": "https://idp.example.com"}
         for key, val in (("credential_type", ct), ("token_ttl_seconds", ttl), ("max_ttl_seconds", mx),
                          ("shared_principal", sh), ("principal", pr), ("key_rotation_days", ro),
                          ("static_keys_as_principal", sp)):
@@ -95,12 +95,12 @@ def test_absent_evidence_is_never_a_pass():
         assert C.CHECKS[cid](ctx({}))["status"] == "not_achieved"
 
 
-def test_one_as_true_does_not_count_as_true():
+def test_only_a_plain_no_rules_out_sharing():
     base = {"credential_type": "oidc", "token_ttl_seconds": 600, "max_ttl_seconds": 900,
             "principal": "agent-7"}
     r = C.CHECKS["PRA.ID.CN01"](ctx({"idp-token-policy.json": {**base, "shared_principal": 1}}))
     assert r == R.check_id_01(ctx({"idp-token-policy.json": {**base, "shared_principal": 1}}))
-    assert r["status"] == "pass"   # same as the Python: only literal true declares sharing
+    assert r["status"] == "fail"   # it passed until 2026-12-30: only a literal true counted as sharing
 
 
 def _good_rule():

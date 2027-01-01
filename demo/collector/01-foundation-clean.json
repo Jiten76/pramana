@@ -1,0 +1,14 @@
+{
+  "collected_at": "2026-11-23",
+  "files": {
+    "claude-settings.json": "sha256:6ed271766f9293e163fc2d8d6b9cb72159d160d83142ace5444d46ea3f046167",
+    "deployment.yaml": "sha256:5b879850e760dc125f5f2f57aa81937da9f94c788450cf9b9b897f18f74d3bb7",
+    "idp-token-policy.json": "sha256:bb1be58c9b91b82beac19240414c7821d145267587b1bd394434db496ebd45be",
+    "logstore.json": "sha256:94c96f7f31dc6e8b72c04ad1c8e17d0b80a65a84ab18e4b7a3f19b9bf438249e",
+    "mcp-allowlist.json": "sha256:9d8e74fc5f60fe8ddef30837c81b2db8bc3405e1dd476bc9a2d40280df21fb18"
+  },
+  "format": "pramana-evidence-manifest/1",
+  "identity": "demo-collector@pramana.invalid",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguZrQDbbIkqhjz3jfmuMbWbnkUR\nXQzmSY8MEAy/FYA48AAAAQcHJhbWFuYS1ldmlkZW5jZQAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEBYBrzVQDG+sfPgyt/iJTVvlcJt2Ea5cwq2B2De7p/PQSolaW\n4efIiRkuFgHvsbul8x0AU9vPE0xsPO4Qo+zr8L\n-----END SSH SIGNATURE-----\n",
+  "subject": "01-foundation-clean"
+}

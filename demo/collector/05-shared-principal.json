@@ -1,0 +1,11 @@
+{
+  "collected_at": "2026-11-23",
+  "files": {
+    "deployment.yaml": "sha256:292b6e8071f664855df2c992f55789c78d3f4876af86f6d27b040f99b3b091e4",
+    "idp-token-policy.json": "sha256:d8235f00538945fba4516b4824b4ef34ed7655686350ea529dc0809eef899d7d"
+  },
+  "format": "pramana-evidence-manifest/1",
+  "identity": "demo-collector@pramana.invalid",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguZrQDbbIkqhjz3jfmuMbWbnkUR\nXQzmSY8MEAy/FYA48AAAAQcHJhbWFuYS1ldmlkZW5jZQAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEDbhs725lGOZ1GJzvwQqmBhn0ScfZCUr770PzTAc8X8ddRy9U\n6ANaOYt7Pt0yIk9skT5aeL8kWTxip9mjnp2JsP\n-----END SSH SIGNATURE-----\n",
+  "subject": "05-shared-principal"
+}

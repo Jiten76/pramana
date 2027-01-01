@@ -45,6 +45,7 @@ def mkchain(payloads):
 # ---- CN01: short-lived verifiable identity -------------------------------
 def test_cn01_valid_passes():
     assert C.check_id_01(ctx({"idp-token-policy.json": {
+        "issuer": "https://idp.example.com",
         "principal": "workload://x/a", "credential_type": "oidc",
         "token_ttl_seconds": 900, "max_ttl_seconds": 900, "shared_principal": False}}))["status"] == "pass"
 
@@ -84,9 +85,10 @@ def test_cn02_crosswire_fails():
 
 
 # ---- CN03: authority binding, config path + capped attestation ------------
-def test_cn03_config_path_passes():
+def test_cn03_two_booleans_in_a_file_are_not_a_pass():
+    """This passed until 2026-12-30: a file that says the property holds is not evidence of it."""
     assert C.check_id_03(ctx({"claim-mapping.json": {
-        "entitlements_from_identity": True, "authz_reads_prompt_fields": False}}))["status"] == "pass"
+        "entitlements_from_identity": True, "authz_reads_prompt_fields": False}}))["status"] == "not_achieved"
 
 
 def test_cn03_config_path_prompt_fields_fails():
@@ -102,7 +104,7 @@ def test_cn03_attestation_capped_interval_stale():
 
 def test_cn03_attestation_fresh_passes():
     files = {"attestations.yaml": {"attestations": [
-        {"control": "PRA.ID.CN03", "attested_at": "2026-10-01", "review_interval_days": 180}]}}
+        {"control": "PRA.ID.CN03", "attested_at": "2026-10-01", "attested_by": "Dana Reviewer", "attested_to": "tool calls take their rights from the token", "review_interval_days": 180}]}}
     assert C.check_id_03(ctx(files))["status"] == "pass"
 
 
@@ -275,7 +277,7 @@ def test_log03_unreconciled_with_disposition_passes():
 def test_cn03_attestation_shown_separately():
     cat = A.load_catalog()
     name, c = A.load_bundle(ROOT / "demo" / "bundles" / "03-bottom-gap")
-    sc = A.assess(cat, name, c)
+    sc = A.assess(cat, name, c, A.S.load_policy(A.DEMO_POLICY))
     assert "PRA.ID.CN03" in sc["attested_separately"]
 
 
@@ -285,9 +287,20 @@ def test_name_neutralization_negative_control():
     bundles = ROOT / "demo" / "bundles"
     for bdir in sorted(p for p in bundles.iterdir() if p.is_dir()):
         name, c = A.load_bundle(bdir)
-        real = A.machine_view(A.assess(cat, name, c))
-        neutral = A.machine_view(A.assess(cat, "neutral-xyz", c))
+        policy = A.S.Policy(as_of="2026-12-19")
+        real = A.machine_view(A.assess(cat, name, c, policy))
+        neutral = A.machine_view(A.assess(cat, "neutral-xyz", c, policy))
         assert real == neutral, bdir.name
+
+
+def test_signed_evidence_does_not_move_to_another_name():
+    """What the checks conclude does not depend on the name. Whether it counts does."""
+    cat, policy = A.load_catalog(), A.S.load_policy(A.DEMO_POLICY)
+    name, c = A.load_bundle(ROOT / "demo" / "bundles" / "11-config-clean")
+    policy.subjects["other"] = policy.subjects[name]
+    (own, other) = (A.assess(cat, n, c, policy) for n in (name, "other"))
+    n_pass = lambda sc: sum(x["status"] == "pass" for a in sc["areas"].values() for x in a["controls"].values())  # noqa: E731
+    assert n_pass(own) > 15 and n_pass(other) == 0
 
 
 if __name__ == "__main__":

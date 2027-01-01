@@ -1,0 +1,14 @@
+{
+  "collected_at": "2026-11-23",
+  "files": {
+    "deployment.yaml": "sha256:2e3c35523637b3e912e1896f6478cea162e3897612047f5e8c3b7affabba5f3d",
+    "ledger.jsonl": "sha256:6288eef6c4e4b41d7fb58770813db7635ae328d258bfba0a50b22364aef1a701",
+    "logstore.json": "sha256:7d192f342aa8a9199ef476bd0e8708fc73d6bbfd0091f48b4296f179c77861bb",
+    "reconciliation.json": "sha256:328038dba03ef4bc7476152fb1a6ce30b95cb620d88a1c18290712dcb75f8687",
+    "redaction-config.json": "sha256:b7d143ac540e1d903c498855d4c74ba13974e018d509cbdef32ccdb3e5f1e6f1"
+  },
+  "format": "pramana-evidence-manifest/1",
+  "identity": "demo-collector@pramana.invalid",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguZrQDbbIkqhjz3jfmuMbWbnkUR\nXQzmSY8MEAy/FYA48AAAAQcHJhbWFuYS1ldmlkZW5jZQAAAAAAAAAGc2hhNTEyAAAAUwAA\nAAtzc2gtZWQyNTUxOQAAAEDfu6OqfkQKtVExhuqv34+afd+Gn8NJWOghU3cLm8MVbG/nRU\nihB/tZZC2sQ0Pqh7cNpHuYe9WuqlUG5ySVrV0O\n-----END SSH SIGNATURE-----\n",
+  "subject": "09-logging-evasions"
+}

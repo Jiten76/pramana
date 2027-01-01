@@ -206,3 +206,37 @@ frozen scorecards are unchanged. Its two eval files changed, so `demo/instrument
 is regenerated and needs a new owner-signed freeze tag. The weak-detector case from the
 outside probe is now caught (25 of 25). Nine step cases pin each new branch, and the
 mutation sweep catches all 112 mutants.
+
+
+## What a pass now needs (2026-12-30)
+
+Supersedes the parts above that it contradicts. The attacks behind each line are in
+`tests/semantic_sweep.py` and `tests/test_deep_attacks.py`.
+
+- **The files are signed for.** Every file a check asked for is in a manifest signed by
+  somebody the assessor's policy names, about this deployment, not after the assessment date
+  and not more than 90 days before it. Otherwise the result is `declared`. A signed file that
+  was changed, or signed and then left out, fails.
+- **Every field is understood.** `catalog/evidence-fields.yaml` lists the fields of each file.
+  Any other (`enforcement: audit_only`, `enabled: false`) stops the pass.
+- **The other files agree.** After a pass, the file is compared with the rest of the bundle:
+  a log writer, issuance store or output filter that another file names as the agent; an
+  egress rule the drift report shows switched off; a budget with no limit in force; a baseline
+  or restore reference that is not among the approved changes; a detection rule that accepts
+  what the baseline it names does not.
+- **Also compared**: the token's issuer is an https or spiffe address and not the agent; the
+  log sample shows no traffic the egress policy forbids; the value the drift report expects is
+  the one the policy file states; detection limits lie inside the baseline they name; the
+  approver is not the author under another spelling; the agent does not contain, restore or
+  filter itself.
+- **Free text stays free text.** A mechanism, a way to reverse a write or a secret store is a
+  sentence. Pramana refuses sentences that say no ("planned", "cannot be undone", "environment
+  variables") and believes the others, because somebody signed for them.
+- **AD.CN02 and IV.CN02**: the assessor has accepted the set, by its hash. The deployment
+  setting its own samples and pass mark, "Declared detection targets" above, is `declared`.
+  The run is not in the future and not more than 365 days old.
+- **BB.CN02 and IV.CN01 never pass.** The first says it was derived from telemetry that is not
+  supplied. The second is a list of settings, and the control is about what the agent does.
+- **Emptiness and placeholders.** An empty log, an empty drift report, no artifact loaded, a
+  rule with nothing to compare with, "none", "TBD", "not enforced", "all agents" and "*" do
+  not count as evidence. Text where a list belongs is a failure, not an empty list.

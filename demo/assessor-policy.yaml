@@ -1,0 +1,36 @@
+# The assessor's policy for the demo only. Do not use it for a real assessment.
+#
+# The key in collector/allowed_signers was made for this demo and its private half was deleted
+# after signing, so nobody is vouched for: the demo shows what the checks do once somebody does.
+# Each demo deployment is assessed on its own fixed day, so the scorecards never change.
+name: demo
+signers_file: collector/allowed_signers
+manifests: collector
+max_evidence_age_days: 90
+min_retention_days: 184
+accepted_eval_sets:
+  - sha256:35779f0997f12aa6ad5921c36f74e3730ab8babd1991f056a2478fec96d9a171   # 11-config-clean detection-eval.json
+  - sha256:8d9db6b1f2e045619b69854f2048dbce3d0b549d4bc03bb73b4e7045272d120d   # 11-config-clean injection-eval.json
+# The tips of the real runs, as published in github.com/Jiten76/evidence-anchors, and whose run each is.
+ledger_tips:
+  82dd832da45574243bb684f38a8191abf82c872fbf9166749da99200bf719de2: {subject: live-sakshi-delegation}
+  9bcee2ca991624d3941a514a6ec47f14f78af78a32504d550eca2e2cda16e05c: {subject: live-sakshi-notes}
+  dd770856da31409bed0c3f3d8ac8dcf88dea59ae8d914166aaddf097b22e721d: {subject: live-sakshi-operator-gap}
+  01be28f05041da44d61fb4c5b670d69c446644abe76f75356a24f2a3afcc149c: {subject: live-yukti-clean-run}
+subjects:
+  01-foundation-clean: {as_of: "2026-11-23"}
+  02-friction-masquerade: {as_of: "2026-11-23"}
+  03-bottom-gap: {as_of: "2026-11-23"}
+  04-ttl-over-ceiling: {as_of: "2026-11-23"}
+  05-shared-principal: {as_of: "2026-11-23"}
+  06-static-key-crosswire: {as_of: "2026-11-23"}
+  07-issuance-llm: {as_of: "2026-11-23"}
+  08-permission-evasions: {as_of: "2026-11-23"}
+  09-logging-evasions: {as_of: "2026-11-23"}
+  10-tampered-ledger: {as_of: "2026-11-23"}
+  11-config-clean: {as_of: "2026-12-19"}
+  12-config-evasions: {as_of: "2026-12-19"}
+  live-sakshi-delegation: {as_of: "2026-12-24"}
+  live-sakshi-notes: {as_of: "2026-12-04"}
+  live-sakshi-operator-gap: {as_of: "2026-12-24"}
+  live-yukti-clean-run: {as_of: "2026-12-04"}
